@@ -299,13 +299,45 @@
       win: "一番最初のキルで死亡すると単独勝利。"
       options: ["勝利優先度"]
     }
+    {
+      name: "ニート"
+      en: "Neet"
+      team: "ニュートラル"
+      color: "#eeeeee"
+      tags: ["ニュートラル","通常役職","移植"]
+      intro: "全てを他の人に任せて、宇宙の旅を楽しもう"
+      desc: "何もできない第三陣営。タスクはなく、カメラ・アドミン・バイタル・ベントが使えない。\n設定で、緊急会議とサボタージュの修理もできない。\nゲーム終了時に生きていれば追加勝利（設定で単独勝利にもできる）。"
+      win: ゲーム終了時に生きていれば追加勝利(または単独勝利)
+      options: ["緊急会議を起こせない","サボタージュを治せない","単独勝利にする","勝利優先度"]
+    },
+    {
+      name: "ステファインダー"
+      en: "Stefinder"
+      team: "ニュートラル"
+      color: "#eeeeee"
+      tags: ["ニュートラル","通常役職","移植"]
+      intro: "一回だけ犯罪をしよう"
+      desc: "1回だけキルできる（サボタージュ不可・ベントは設定）。\nインポスターとは互いに分からない。\nキルしていない間は名前がライム色で、クルーの勝利を乗っ取る。\nキルすると名前が赤くなり、インポスターの勝利を乗っ取る（生きていれば・勝利優先度で比べる）。\n（SuperNewRolesから移植）"
+      options: ["ベントが使える","勝利優先度","追加勝利にする"]
+    },
+    {
+      name: "スカーレット"
+      en: "Scarlet"
+      team: "ニュートラル"
+      color: "#eeeeee"
+      tags: ["ニュートラル","通常役職","移植"]
+      intro: "「それでも、愛してる」"
+      desc: "[ファントムボタン]：一番近くの人を本命にする（1人だけ）。\n[キルボタン]：相手をキープにする（設定人数まで・キルはしない）。キープの役職は自分に見える。\n本命・キープと自分の間にはハートが付く。\n本命とスカーレットは、どちらかが死ぬともう一方も後追いする。\n会議で自投票してから投票すると、深紅の号令で本命とキープの投票先も同じ人にできる。\n本命と自分が生きていて本命が勝つと、スカーレットと本命の勝利で上書きする。\nベント・サボタージュ不可。\n（Nebula on the Shipから移植）"
+      win: "本命と自分が生きていて本命が勝つと、スカーレットと本命の勝利で上書きする。"
+      options: ["勝利優先度","本命指定クール","キープ指定クール","キープの最大人数","号令の最大使用回数"]
+    }
   ]
   </script>
   <script src="https://cdn.jsdelivr.net/npm/hjson@3.2.2/bundle/hjson.min.js"></script>
 
   <script>
     const LOGO_PATH = "logo.png"
-    const GITHUB_URL = "https://github.com/";
+    const GITHUB_URL = "https://github.com/botsu221211/TownOfHost_Zero";
     document.getElementById('github').href = GITHUB_URL;
     if (LOGO_PATH) {
       const img = document.createElement('img');
@@ -333,6 +365,7 @@
       "ニュートラル": "#969696",
       "通常役職": "#bbbbbb",
       "ネタ役職": "#ff5cf7",
+      "移植": "#dc82ff",
       "コンビネーション": "#a3e635"
     };
     const TAG_PALETTE = ["#4a90d9", "#2e9e6a", "#e08a2e", "#2aa3b8", "#c28a1f", "#d05f9c", "#6f7fd0", "#4f9d4f"];
@@ -343,7 +376,7 @@
       return TAG_PALETTE[h % TAG_PALETTE.length];
     }
 
-    const TEAMS = ["クルーメイト", "インポスター", "マッドメイト", "ニュートラル", "通常役職", "ネタ役職"];
+    const TEAMS = ["クルーメイト", "インポスター", "マッドメイト", "ニュートラル"];
     const list = document.getElementById('list');
     const content = document.getElementById('content');
     const search = document.getElementById('search');
