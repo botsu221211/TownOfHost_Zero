@@ -293,12 +293,6 @@ namespace TownOfHostY
             writer.Write((byte)sound);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
-        public static void ExileAsync(PlayerControl player)
-        {
-            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.Exiled, Hazel.SendOption.Reliable, -1);
-            AmongUsClient.Instance.FinishRpcImmediately(writer);
-            player.Exiled();
-        }
         /// <summary>
         /// 自分のバージョンを全員に送る。自分のキャラクターがまだいない時は 0.5 秒ごとに待つ。
         /// (前は await Task.Delay で待っていたが、続きがメインスレッド以外で動き、ゲームの通信を触って落ちることがあった。

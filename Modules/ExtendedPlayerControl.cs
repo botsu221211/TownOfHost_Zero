@@ -72,16 +72,21 @@ static class ExtendedPlayerControl
     public static void RpcExile(this PlayerControl player)
     {
         // 参考　→　TOH-K
-        if (player.AmOwner)
+        if (player.IsAlive() || !(player.Data.Role.Role is RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost or RoleTypes.GuardianAngel or RoleTypes.SpiritGuide))
         {
-            if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
-                DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
+            if (player.AmOwner)
+            {
+                if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
+                    DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
+            }
+            else
+            {
+                player.RpcMeetingKill(SendtoClient: true);
+            }
         }
-        else
-        {
-            player.RpcMeetingKill(SendtoClient: true);
-        }
-        RPC.ExileAsync(player);
+        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.Exiled, Hazel.SendOption.Reliable, -1);
+        AmongUsClient.Instance.FinishRpcImmediately(writer);
+        player.Exiled();
     }
     public static InnerNet.ClientData GetClient(this PlayerControl player)
     {
@@ -542,18 +547,21 @@ static class ExtendedPlayerControl
     }
     public static void RpcExileV2(this PlayerControl player)
     {
+        // 参考　→　TOH-K
+        if (player.IsAlive() || !(player.Data.Role.Role is RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost or RoleTypes.GuardianAngel or RoleTypes.SpiritGuide))
+        {
+            if (player.AmOwner)
+            {
+                if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
+                    DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
+            }
+            else
+            {
+                player.RpcMeetingKill(SendtoClient: true);
+            }
+        }
         player.Exiled();
         player.Data.IsDead = true;
-        // 参考　→　TOH-K
-        if (player.AmOwner)
-        {
-            if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
-                DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
-        }
-        else
-        {
-            player.RpcMeetingKill(SendtoClient: true);
-        }
         MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.Exiled, SendOption.None, -1);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
     }
@@ -864,19 +872,22 @@ static class ExtendedPlayerControl
     public static void RpcExileV3(this PlayerControl player)
     {
         if (player == null) return;
+        // 参考　→　TOH-K
+        if (player.IsAlive() || !(player.Data.Role.Role is RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost or RoleTypes.GuardianAngel or RoleTypes.SpiritGuide))
+        {
+            if (player.AmOwner)
+            {
+                if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
+                    DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
+            }
+            else
+            {
+                player.RpcMeetingKill(SendtoClient: true);
+            }
+        }
         player.Exiled();
         PlayerState.GetByPlayerId(player.PlayerId).SetDead();
         player.Data.IsDead = true;
-        // 参考　→　TOH-K
-        if (player.AmOwner)
-        {
-            if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
-                DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
-        }
-        else
-        {
-            player.RpcMeetingKill(SendtoClient: true);
-        }
         GameDataSerializePatch.SerializeMessageCount++;
         RpcSyncAllNetworkedPlayer();
         GameDataSerializePatch.SerializeMessageCount--;
