@@ -71,6 +71,16 @@ static class ExtendedPlayerControl
 
     public static void RpcExile(this PlayerControl player)
     {
+        // 参考　→　TOH-K
+        if (player.AmOwner)
+        {
+            if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
+                DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
+        }
+        else
+        {
+            player.RpcMeetingKill(SendtoClient: true);
+        }
         RPC.ExileAsync(player);
     }
     public static InnerNet.ClientData GetClient(this PlayerControl player)
@@ -533,6 +543,17 @@ static class ExtendedPlayerControl
     public static void RpcExileV2(this PlayerControl player)
     {
         player.Exiled();
+        player.Data.IsDead = true;
+        // 参考　→　TOH-K
+        if (player.AmOwner)
+        {
+            if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
+                DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
+        }
+        else
+        {
+            player.RpcMeetingKill(SendtoClient: true);
+        }
         MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.Exiled, SendOption.None, -1);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
     }
@@ -846,9 +867,31 @@ static class ExtendedPlayerControl
         player.Exiled();
         PlayerState.GetByPlayerId(player.PlayerId).SetDead();
         player.Data.IsDead = true;
+        // 参考　→　TOH-K
+        if (player.AmOwner)
+        {
+            if (GameStates.IsMeeting is false && !PlayerControl.LocalPlayer.Is(CustomRoles.GM))
+                DestroyableSingleton<HudManager>.Instance.KillOverlay.ShowKillAnimation(player.Data, player.Data);
+        }
+        else
+        {
+            player.RpcMeetingKill(SendtoClient: true);
+        }
         GameDataSerializePatch.SerializeMessageCount++;
         RpcSyncAllNetworkedPlayer();
         GameDataSerializePatch.SerializeMessageCount--;
+    }
+    // 参考　→　TOH-K
+    public static void RpcMeetingKill(this PlayerControl killer, PlayerControl target = null, bool SendtoClient = false)
+    {
+        if (!GameStates.InGame) return;
+        if (target == null) target = killer;
+        if (target.IsModClient() && SendtoClient is false) return;
+
+        MessageWriter messageWriter = AmongUsClient.Instance.StartRpcImmediately(killer.NetId, (byte)RpcCalls.MurderPlayer, SendOption.None, target.GetClientId());
+        messageWriter.WriteNetObject(target);
+        messageWriter.Write((int)MurderResultFlags.Succeeded);
+        AmongUsClient.Instance.FinishRpcImmediately(messageWriter);
     }
     // 参考元: SuperNewRoles / TOH-K
     public static void RpcSyncAllNetworkedPlayer(int targetClientId = -1, SendOption sendOption = SendOption.None)

@@ -37,11 +37,6 @@ public sealed class Duelist : RoleBase, IAdditionalWinner
 
     private static HashSet<Duelist> Duelists = new(15);
     PlayerControl Archenemy;
-
-    public override void Add()
-    {
-
-    }
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
         // 既定値
