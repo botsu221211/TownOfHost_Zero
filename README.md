@@ -56,12 +56,9 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
 
 ## 開発協力者
 ### TOH_Zero
-- [akebono-1382]
-(https://github.com/akebono-1382)
-- [cafuelatte]
-(https://github.com/cafuelatte)
-- [yuki]
-(https://github.com/yuki-nekoha)
+- [akebono-1382](https://github.com/akebono1382)
+- [cafuelatte](https://github.com/cafuelatte)
+- [yuki](https://github.com/yuki-nekoha)
 
 ## 移植・参考クレジット (TOH_Yより継承)
 - [本家TOH](https://github.com/tukasa0001/TownOfHost)・[TOH_H](https://github.com/Hyz-sui/TownOfHost-H)
