@@ -26,10 +26,14 @@ public static class RoleButtonImages
         [CustomRoles.Charger] = new[] { (Slot.Kill, "Button.ChargerAbility.png") },
         [CustomRoles.BountyHunter] = new[] { (Slot.Ability, "Button.BountyHunterAbility.png") },
         [CustomRoles.Arsonist] = new[] { (Slot.Kill, "Button.ArsonistKill.png"), (Slot.Pet "Button.ArsonistPet.png") },
-        [CustomRoles.CharisMastar] = new[] { (Slot.Ability "Button.CharisMastarAbility.png") },
-        [CustomRoles.Penguin] = new[] { (Slot.Ability "Button.Timer.png") },
-        [CustomRoles.MadConnecter] = new[] { (Slot.Kill "Button.MadConnecterKill.png") },
-        [CustomRoles.EvilAnt] = new[] { (Slot.Ability "Button.EvilAntAbility.png") },
+        [CustomRoles.CharisMastar] = new[] { (Slot.Ability, "Button.CharisMastarAbility.png") },
+        [CustomRoles.Penguin] = new[] { (Slot.Ability, "Button.Timer.png") },
+        [CustomRoles.MadConnecter] = new[] { (Slot.Kill, "Button.MadConnecterKill.png") },
+        [CustomRoles.EvilAnt] = new[] { (Slot.Ability, "Button.EvilAntAbility.png") },
+        [CustomRoles.Santa] = new[] { (Slot.Kill, "Button.SantaKill.png") },
+        [CustomRoles.Jackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability "Button.JackalAbility.png") },
+        [CustomRoles.Stefinder] = new[] { (Slot.Kill, "Button.StefinderKill.png") },
+        [CustomRoles.Bestie] = new[] { (Slot.Kill, "Button.BestieKill.png") },
     };
 
     // ボタンごとの元の絵(差し替える前の絵)
