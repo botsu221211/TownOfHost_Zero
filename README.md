@@ -54,6 +54,14 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
 - [ゆめの/Yumenopai](https://github.com/Yumenopai)
 - TownOfHostの開発者様は省略。
 
+## 開発協力者
+### TOH_Zero
+- [akebono-1382]
+(https://github.com/akebono-1382)
+- [cafuelatte]
+(https://github.com/cafuelatte)
+- [yuki]
+(https://github.com/yuki-nekoha)
 
 ## 移植・参考クレジット (TOH_Yより継承)
 - [本家TOH](https://github.com/tukasa0001/TownOfHost)・[TOH_H](https://github.com/Hyz-sui/TownOfHost-H)
@@ -83,7 +91,7 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
 - TownOfHost-K
   - 勝利優先度の仕組み
 - [TownOfHost_L](https://github.com/haru03741-glitch/TownOfHost_L)
-  - ダミー(CustomNetObject)の仕組み(白狐のお皿)
+  - ダミー(CustomNetObject)の仕組み
 - [Nebula on the Ship](https://github.com/Dolly1016/Nebula-Public)
   - 白狐(妖狐を参考)・スカーレット
 - [ExtremeRoles](https://github.com/yukieiji/ExtremeRoles)
