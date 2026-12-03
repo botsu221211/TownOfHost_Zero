@@ -23,7 +23,7 @@ public sealed class FriedPotato : RoleBase
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewY + 2000,
             SetupOptionItem,
-            "フライドポテト",
+            "フライドチキン", // 期間限定(1月にフライドポテトに戻す)。表示名は string.Japanese.tsv の FriedPotato 系
             "#e8b84a"
         );
     public FriedPotato(PlayerControl player)
@@ -105,7 +105,7 @@ public sealed class MadFriedPotato : RoleBase
             CustomRoleTypes.Madmate,
             (int)Options.offsetId.MadY + 1100,
             SetupOptionItem,
-            "マッドフライドポテト"
+            "マッドフライドチキン" // 期間限定(1月にマッドフライドポテトに戻す)
         );
     public MadFriedPotato(PlayerControl player)
     : base(

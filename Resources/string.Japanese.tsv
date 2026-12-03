@@ -146,7 +146,7 @@ MadScientist	マッド科学者
 MadGuesser	マッドゲッサー
 MadConnecter	マッドコネクター
 MadUnknown	マッドアンノウン
-MadFriedPotato	マッドフライドポテト
+MadFriedPotato	マッドフライドチキン
 SKMadmate	サイドキックマッドメイト
 	
 MadmateInfo	インポスターの援助をしよう
@@ -160,7 +160,7 @@ MadScientistInfo	バイタルを見ながら援助しろ
 MadGuesserInfo	推測して撃ち抜こう
 MadConnecterInfo	インポスターと内通し合え
 MadUnknownInfo	さあ、正体不明の怪奇に怯えるがいい
-MadFriedPotatoInfo	悪い悪いフライドポテト
+MadFriedPotatoInfo	悪い悪いフライドチキン
 SKMadmateInfo	あなたはマッドに任命された
 	
 MadmateInfoLong	(インポスター陣営):\nクルーだがインポスターの味方をする。\nインポスターと互いに認識できない。\nベントが使え、タスクはない。
@@ -173,7 +173,7 @@ MadScientistInfoLong	[インポスター陣営]:\nクルーだがインポスタ
 MadGuesserInfoLong	(インポスター陣営):\n会議中に他のプレイヤーの役職を当てる事でそのプレイヤーを死亡(死因:射殺)させることができる。\nなお役職の推測をミスした場合、自身が死亡(死因:誤爆)する。
 MadConnecterInfoLong	[インポスター陣営]\nクルーだがインポスターの味方。\n専用タスク(表示されたベントに入る)を終えるとインポスターが分かる。その後インポスターにキルボタンを押すと、互いに認識でき、位置が矢印で表示される。\n設定で、タスク数に応じてインポスターの役職や死体への矢印が分かる。
 MadUnknownInfoLong	[インポスター陣営(マッドメイト)]\n[キルボタン]：インポスター陣営にだけ見える印(?)を付ける(キルはしない)。ベントに入ると自分にも付けられる。\n[ファントムボタン]：印の付いた人の色を変え、名前を「？？？」にする(自分が死ぬまで続く)。\n使う前に会議になると印は消える。
-MadFriedPotatoInfoLong	[インポスター陣営(マッドメイト)]\n判定はクルー。個人秘匿(/c)で送ると、名前が「フライドポテト」として届く(クルーのフライドポテトと見分けられない)。\nキルされると、次の会議で全員に通知される。\n設定でベントが使える。
+MadFriedPotatoInfoLong	[インポスター陣営(マッドメイト)]\n判定はクルー。個人秘匿(/c)で送ると、名前が「フライドチキン」として届く(クルーのフライドチキンと見分けられない)。\nキルされると、次の会議で全員に通知される。\n設定でベントが使える。
 SKMadmateInfoLong	(インポスター陣営):\n変身した際に一番近かった人がなれる役職。タスクはない。
 	
 # クルー役職	
@@ -197,7 +197,7 @@ Bakery	パン屋
 NBakery	(第三)覚醒パン屋
 Nekomata	猫又
 Express	エクスプレス
-FriedPotato	フライドポテト
+FriedPotato	フライドチキン
 SpeedStar	シフトスター
 MindReader	マインドリーダー
 GuardDog	番犬
@@ -248,7 +248,7 @@ NBakeryInfo	みんなに【毒入り】パンを届けよう
 TaskManagerInfo	タスクの数を見張ろう
 NekomataInfo	人外まで道連れしたい
 ExpressInfo	気持ちよく駆け回ろう
-FriedPotatoInfo	僕はフライドポテト!
+FriedPotatoInfo	僕はフライドチキン!
 SpeedStarInfo	見ろ私のこの速さを
 MindReaderInfo	私に隠し事は無駄よ
 GuardDogInfo	飼い主の"本当"は...?
@@ -299,7 +299,7 @@ NBakeryInfoLong	[ニュートラル]\n覚醒して第三陣営になったパン
 TaskManagerInfoLong	(タスクマネージャー)[クルー陣営]\n全員の合計タスク完了数が分かる(役職名横()にて)。
 NekomataInfoLong	[クルー陣営]\n自身が吊られた際、ランダムな1人を道連れにする。
 ExpressInfoLong	[クルー陣営]\nただ足が速い。
-FriedPotatoInfoLong	[クルー陣営]\n個人秘匿(/c)で送ると、自分の名前が「フライドポテト」として届く。\nキルされると、次の会議で「フライドポテトが捕食された」と全員に通知される。
+FriedPotatoInfoLong	[クルー陣営]\n個人秘匿(/c)で送ると、自分の名前が「フライドチキン」として届く。\nキルされると、次の会議で「フライドチキンが捕食された」と全員に通知される。
 SpeedStarInfoLong	[クルー陣営]\n設定秒数ごとに、自分の足の速さがランダムに変わる。\n速さは設定した最小倍率〜最大倍率の間で決まる。
 MindReaderInfoLong	[クルー陣営]\nタスクを設定数終えるまで自覚がない(クルーメイトに見える)。\n覚醒すると次の会議で全員に通知され(設定でオフ可)、ほかの人の個人秘匿(/c)の中身が見えるようになる。
 GuardDogInfoLong	[クルー陣営]\n会議で自投票してから投票した人を飼い主にする(設定ターン内に決めないと死亡)。\n番犬が生きている間、飼い主はキルされない。番犬は飼い主だけを噛み殺せる。\nペットでタスクモード⇔噛み殺しモードを切り替える(噛み殺しモードの時だけキル可能)。\n飼い主は誰か分かるが役職は分からない。占い・霊媒では「インポスター」と出る。
@@ -833,7 +833,7 @@ HunterKnowTargetIsImpostor	キルした時、敵陣営かどうか分かる
 HunterKnowTargetMadIsImpostor	マッドメイトはインポスター判定で表示する
 BakeryChangeChances	ニュートラルに変化する確率
 ExpressSpeed	スピード
-FriedPotatoHideNameInWhisper	秘匿のフライドポテト
+FriedPotatoHideNameInWhisper	秘匿のフライドチキン
 FriedPotatoNotifyEaten	通知
 MadFriedPotatoCanVent	ベントを使える
 FriedPotatoEatenNotice	{0}が捕食された
