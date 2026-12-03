@@ -377,6 +377,13 @@ namespace TownOfHostY
                         ShowLobbyTimer(PlayerControl.LocalPlayer);
                         break;
 
+                    // ゼウスの天罰の役職の指定(会議中)
+                    case "/zeus":
+                    case "/zs":
+                        canceled = true;
+                        Roles.Neutral.Zeus.Command(PlayerControl.LocalPlayer, args);
+                        break;
+
                     // 役職図鑑(/rc ・ /roles collection)
                     case "/rc":
                     case "/rolecollection":
@@ -1151,6 +1158,12 @@ namespace TownOfHostY
                 case "/ready":
                 case "/rd":
                     Modules.ReadyCheck.Toggle(player);
+                    break;
+
+                // ゼウスの天罰の役職の指定(会議中)
+                case "/zeus":
+                case "/zs":
+                    Roles.Neutral.Zeus.Command(player, args);
                     break;
 
                 // 役職図鑑(/rc ・ /roles collection)

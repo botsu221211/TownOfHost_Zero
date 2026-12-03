@@ -838,6 +838,16 @@ FriedPotatoNotifyEaten	通知
 MadFriedPotatoCanVent	ベントを使える
 FriedPotatoEatenNotice	{0}が捕食された
 MadFriedPotatoEatenNotice	悪い{0}が捕食された
+Zeus	ゼウス
+ZeusInfo	我は全てを知っている...
+ZeusInfoLong	[ニュートラル]\n判定はタスクモードでクルー、天罰モードでインポスター。カウントはゼウス。\nペットでタスクモードと天罰(キル)モードを切り替える。\n\n★全知全能\n最初の会議の始めに、この試合にいる役職が全部分かる。\nタスクを設定数終えるたびに、生きている役職を設定数だけ知れる(設定回数まで)。タスクを全部終えると配り直される。\n\n△天罰\n会議中に「/cmd zeus 役職名」で役職を指定する。天罰を下した相手が指定した役職でなければ、キルは起きず自分が死ぬ(自殺)。\n\n死んだ人の陣営が分かる。\n\n・勝利条件\n設定数のキルをしている状態で、キルできる役職が全滅すると単独勝利。
+ZeusRevealTasks	全知全能が発動するタスク数
+ZeusRevealTimes	発動する回数
+ZeusRevealCount	知れる役職数
+ZeusRevealIncludeDead	死亡したプレイヤーも含めるか
+ZeusRequiredKills	勝利に必要なキル数
+ZeusCanFixSabotage	サボタージュを直せるか
+ZeusWinPriority	勝利優先度
 TaskmanagerSeeNowtask	会議時以外でもタスク数が見える
 ChairmanIgnoreSkip	強制スキップを無効化する
 CandleLighterStartVision	初めの視界(一番広い視界)

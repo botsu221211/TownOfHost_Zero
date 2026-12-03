@@ -341,4 +341,6 @@ public enum CountTypes
     NineTailedFox,
     /// <summary>トナカイ(覚醒・後悔したトナカイと、プレゼントしたサンタ)。勝利条件はジャッカルと同じ</summary>
     Reindeer,
+    /// <summary>ゼウス(設定数のキルをして、キルできる人が全員死んだら単独勝利)</summary>
+    Zeus,
 }

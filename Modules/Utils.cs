@@ -618,6 +618,7 @@ public static class Utils
         CountTypes.Pirate => GetRoleName(CustomRoles.Pirate).Color(GetRoleColor(CustomRoles.Pirate)),
         CountTypes.NineTailedFox => GetRoleName(CustomRoles.NineTailedFox).Color(GetRoleColor(CustomRoles.NineTailedFox)),
         CountTypes.Reindeer => GetRoleName(CustomRoles.Reindeer).Color(GetRoleColor(CustomRoles.Reindeer)),
+        CountTypes.Zeus => GetRoleName(CustomRoles.Zeus).Color(GetRoleColor(CustomRoles.Zeus)),
         _ => type.ToString(),
     };
     private static string BaseRoleText(RoleTypes type) => type switch
@@ -1267,6 +1268,7 @@ public static class Utils
         sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
         sb.Append("\n/tc <内容> - インポスターの仲間だけに送る(陣営チャット)");
         sb.Append("\n/lc ・ /jc ・ /rdc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
+        sb.Append("\n/zeus ・ /zs <役職名> - ゼウスの天罰の役職を指定(会議中)");
         sb.Append("\n/co <役職名> - 全員に CO を出す");
         sb.Append("\n/cl - これまでの CO の一覧");
         sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
@@ -1325,6 +1327,7 @@ public static class Utils
         sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
         sb.Append("\n/tc <内容> - インポスターの仲間だけに送る(陣営チャット)");
         sb.Append("\n/lc ・ /jc ・ /rdc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
+        sb.Append("\n/zeus ・ /zs <役職名> - ゼウスの天罰の役職を指定(会議中)");
         sb.Append("\n/co <役職名> - 全員に CO を出す");
         sb.Append("\n/cl - これまでの CO の一覧");
         sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
@@ -1814,6 +1817,7 @@ public static class Utils
                 || seer.Is(CustomRoles.NineTailedFox)
                 || seer.Is(CustomRoles.Reindeer) // トナカイからはサンタが分かる
                 || seer.Is(CustomRoles.Unconscious) // 信頼のゲージ
+                || seer.Is(CustomRoles.Zeus) // 死んだ人の陣営
                 || Roles.Crewmate.GuardDog.NeedsOthersNames(seer)
                 || Roles.Crewmate.Bestie.NeedsOthersNames(seer)
                 || Roles.Neutral.Scarlet.NeedsOthersNames(seer)

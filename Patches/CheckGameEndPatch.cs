@@ -74,6 +74,8 @@ namespace TownOfHostY
                     if (Infectioner.CheckWinOnGameEnd(originalWinnerTeam)) baseWinnerOverridden = true;
                     // ニート: 単独勝利の設定がオンで生きていれば、勝利優先度で置き換える
                     if (Neet.CheckWinOnGameEnd(CustomWinnerHolder.WinnerTeam)) baseWinnerOverridden = true;
+                    // ゼウス: 勝てる状態のゼウスがいれば、勝利優先度で置き換える
+                    if (TownOfHostY.Roles.Neutral.Zeus.CheckWinOnGameEnd(CustomWinnerHolder.WinnerTeam)) baseWinnerOverridden = true;
                     // ステファインダー: キル前はクルー、キル後はインポスターの勝利を乗っ取る
                     if (Stefinder.CheckWinOnGameEnd(originalWinnerTeam)) baseWinnerOverridden = true;
                     // スカーレット: 本命が勝っていて、2人とも生きていれば上書き
@@ -448,10 +450,11 @@ namespace TownOfHostY
                 int Pirate = Utils.AlivePlayersCount(CountTypes.Pirate);
                 int Fox = Utils.AlivePlayersCount(CountTypes.NineTailedFox);
                 int Reindeer = Utils.AlivePlayersCount(CountTypes.Reindeer);
+                int Zeus = Utils.AlivePlayersCount(CountTypes.Zeus);
                 int Crew = Utils.AlivePlayersCount(CountTypes.Crew);
                 // 九尾の狐が生きている間は、ほかの陣営は人数では勝てない(九尾の狐の勝ちは下で判定)
 
-                if (Imp == 0 && Crew == 0 && Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0) //全滅
+                if (Imp == 0 && Crew == 0 && Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0) //全滅
                 {
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
@@ -461,12 +464,12 @@ namespace TownOfHostY
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lovers);
                 }
-                else if (Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0 && Crew <= Imp) //インポスター勝利
+                else if (Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0 && Crew <= Imp) //インポスター勝利
                 {
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Impostor);
                 }
-                else if (Imp == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0 && Crew <= Jackal) //ジャッカル勝利
+                else if (Imp == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0 && Crew <= Jackal) //ジャッカル勝利
                 {
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Jackal);
@@ -474,7 +477,7 @@ namespace TownOfHostY
                     CustomWinnerHolder.WinnerRoles.Add(CustomRoles.JClient);
                     CustomWinnerHolder.WinnerRoles.Add(CustomRoles.JSidekick);
                 }
-                else if (Imp == 0 && Jackal == 0 && Fox == 0 && Reindeer == 0 && Crew <= Pirate) //海賊勝利
+                else if (Imp == 0 && Jackal == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0 && Crew <= Pirate) //海賊勝利
                 {
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Pirate);
@@ -482,19 +485,28 @@ namespace TownOfHostY
                     CustomWinnerHolder.WinnerRoles.Add(CustomRoles.Gang);
                     CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Gang);
                 }
-                else if (Imp == 0 && Jackal == 0 && Pirate == 0 && Reindeer == 0 && Fox > 0 && NineTailedFox.CanWinNow()) //九尾の狐勝利
+                else if (Imp == 0 && Jackal == 0 && Pirate == 0 && Reindeer == 0 && Zeus == 0 && Fox > 0 && NineTailedFox.CanWinNow()) //九尾の狐勝利
                 {
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.NineTailedFox);
                     CustomWinnerHolder.WinnerRoles.Add(CustomRoles.NineTailedFox);
                 }
-                else if (Imp == 0 && Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer > 0 && Crew <= Reindeer) //トナカイ勝利
+                else if (Imp == 0 && Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer > 0 && Zeus == 0 && Crew <= Reindeer) //トナカイ勝利
                 {
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Reindeer);
                     CustomWinnerHolder.WinnerRoles.Add(CustomRoles.Reindeer);
                 }
-                else if (Jackal == 0 && Pirate == 0 && Imp == 0 && Fox == 0 && Reindeer == 0) //クルー勝利
+                else if (Zeus > 0 && TownOfHostY.Roles.Neutral.Zeus.CheckWinByLivingPlayers()) //ゼウス勝利(設定数のキル・キルできる人が全滅)
+                {
+                    reason = GameOverReason.ImpostorsByKill;
+                }
+                else if (Zeus > 0 && Main.AllAlivePlayerControls.All(p => p.Is(CustomRoles.Zeus))) //ゼウスだけが残ったがキル数が足りない
+                {
+                    reason = GameOverReason.ImpostorsByKill;
+                    CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
+                }
+                else if (Jackal == 0 && Pirate == 0 && Imp == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0) //クルー勝利
                 {
                     reason = GameOverReason.CrewmatesByVote;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Crewmate);

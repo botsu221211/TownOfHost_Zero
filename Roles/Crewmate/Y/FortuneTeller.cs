@@ -166,7 +166,7 @@ public sealed class FortuneTeller : RoleBase
         {
             roleText = GetString("TeamImpostor").Color(Palette.ImpostorRed);
         }
-        else if (seen.GetCustomRole().IsNeutral() && !Roles.Neutral.Reindeer.JudgedAsCrew(seen)) // 覚醒前のトナカイはクルー
+        else if (seen.GetCustomRole().IsNeutral() && !Roles.Neutral.Reindeer.JudgedAsCrew(seen) && !Roles.Neutral.Zeus.JudgedAsCrew(seen)) // 覚醒前のトナカイ・タスクモードのゼウスはクルー
         {
             roleText = GetString("Neutral").Color(Palette.Orange);
         }

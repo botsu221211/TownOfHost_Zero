@@ -318,7 +318,7 @@ public sealed class GuardDog : RoleBase, IKiller
     /// </summary>
     public static bool SeesImpostorsAsCrew(PlayerControl seer)
         => seer != null && seer.IsAlive() && !seer.AmOwner
-            && (seer.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true || IsBiting(seer) || Santa.IsInPresentMode(seer) || Roles.Neutral.Reindeer.IsKillerNow(seer) || Bestie.IsKillerNow(seer));
+            && (seer.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true || IsBiting(seer) || Santa.IsInPresentMode(seer) || Roles.Neutral.Reindeer.IsKillerNow(seer) || Bestie.IsKillerNow(seer) || Roles.Neutral.Zeus.IsKillerNow(seer));
 
     /// <summary>本物のインポスター側の役職(本人以外の画面でもインポスター側に見える)か</summary>
     public static bool IsRealImpostorSide(PlayerControl pc)
@@ -357,7 +357,7 @@ public sealed class GuardDog : RoleBase, IKiller
 
     /// <summary>占い師・霊媒師の結果で「インポスター」と出すか</summary>
     public static bool ShowsAsImpostor(PlayerControl pc)
-        => pc != null && (pc.Is(CustomRoles.GuardDog) || Roles.Neutral.Reindeer.JudgedAsImpostor(pc));
+        => pc != null && (pc.Is(CustomRoles.GuardDog) || Roles.Neutral.Reindeer.JudgedAsImpostor(pc) || Roles.Neutral.Zeus.JudgedAsImpostor(pc));
     /// <summary>占い・霊媒の結果の文字(陣営を出す設定なら「インポスター陣営」、役職を出す設定なら「インポスター」)</summary>
     public static string FortuneText(bool confirmCamp)
         => (confirmCamp ? GetString("TeamImpostor") : Utils.GetRoleName(CustomRoles.Impostor)).Color(Palette.ImpostorRed);

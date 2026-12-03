@@ -172,6 +172,7 @@ public static class ZeroSettingUI
         CustomRoles.Bestie,
         CustomRoles.Reindeer,
         CustomRoles.Unconscious,
+        CustomRoles.Zeus,
         CustomRoles.Infectioner,
         CustomRoles.KitsuneSpirit,
         CustomRoles.NineTailedFox,

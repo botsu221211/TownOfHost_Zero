@@ -342,6 +342,7 @@ public enum CustomWinner
     FoxSpirit = CustomRoles.FoxSpirit,
     Pirate = CustomRoles.Pirate,
     NineTailedFox = CustomRoles.NineTailedFox,
+    Zeus = CustomRoles.Zeus,
 
     //CC
     RedL = CustomRoles.CCRedLeader,
