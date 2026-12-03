@@ -745,6 +745,13 @@ namespace TownOfHostY
         {
             InitRoleCommands();
 
+            // 役職名が空(/hr だけ)だと、名前が空の役職(HASFox など)に当たって止まっていた
+            if (string.IsNullOrWhiteSpace(role))
+            {
+                Utils.SendMessageAutoSplit(GetString("Message.HelpRoleNone"), true, sendTo: PlayerId);
+                return;
+            }
+
             foreach (var r in roleCommands)
             {
                 // 区切り(== マッドメイト == など)は役職ではない。役職名を引くと null になって止まり、

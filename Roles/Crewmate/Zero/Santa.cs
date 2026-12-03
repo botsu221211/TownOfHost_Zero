@@ -292,7 +292,9 @@ public sealed class Santa : RoleBase, IKiller
             }
             else
             {
-                Player.RpcSetRoleDesync(RoleTypes.Crewmate, clientId);
+                // 死んでいたら幽霊のクルーに戻す(生きたクルーを送ると、本人の画面で生き返って会議で投票できてしまい、
+                // インポスターの幽霊のままだとタスクが消える)
+                Player.RpcSetRoleDesync(Player.IsAlive() ? RoleTypes.Crewmate : RoleTypes.CrewmateGhost, clientId);
             }
         }
         Logger.Info($"{Player.GetNameWithRole()} : {(on ? "プレゼントモード" : "タスクモード")}", nameof(Santa));
@@ -303,6 +305,16 @@ public sealed class Santa : RoleBase, IKiller
                 if (presentMode && Player != null && Player.IsAlive() && GameStates.IsInTask) Player.SetKillCooldown();
             }, 0.3f, "Santa.Cooldown");
         Utils.NotifyRoles(SpecifySeer: Player);
+    }
+
+    // プレゼントモードのまま死んだら(自殺も)、すぐタスクモードに戻して幽霊のクルーにする(タスクを続けられるように)
+    public override void OnMurderPlayerAsTarget(MurderInfo info)
+    {
+        if (!AmongUsClient.Instance.AmHost || !presentMode) return;
+        _ = new LateTask(() =>
+        {
+            if (Player != null && !Player.IsAlive()) SetPresentMode(false);
+        }, 0.5f, "Santa.DeadReset");
     }
 
     // 会議の間はタスクモードにしておき(暗転対策とぶつからないように)、会議の後に戻す

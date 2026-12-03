@@ -562,7 +562,7 @@ static class ExtendedPlayerControl
         }
         player.Exiled();
         player.Data.IsDead = true;
-        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.Exiled, SendOption.None, -1);
+        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.Exiled, SendOption.Reliable, -1);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
     }
 
@@ -899,7 +899,9 @@ static class ExtendedPlayerControl
         if (target == null) target = killer;
         if (target.IsModClient() && SendtoClient is false) return;
 
-        MessageWriter messageWriter = AmongUsClient.Instance.StartRpcImmediately(killer.NetId, (byte)RpcCalls.MurderPlayer, SendOption.None, target.GetClientId());
+        // 本人の画面で死なせる(幽霊になって壁を抜けられるようにする)大事な RPC なので、届くまで送り直す Reliable で送る
+        // (None だと落ちた時に本人だけ生きたままの体になり、幽霊なのに壁を抜けられなかった)
+        MessageWriter messageWriter = AmongUsClient.Instance.StartRpcImmediately(killer.NetId, (byte)RpcCalls.MurderPlayer, SendOption.Reliable, target.GetClientId());
         messageWriter.WriteNetObject(target);
         messageWriter.Write((int)MurderResultFlags.Succeeded);
         AmongUsClient.Instance.FinishRpcImmediately(messageWriter);

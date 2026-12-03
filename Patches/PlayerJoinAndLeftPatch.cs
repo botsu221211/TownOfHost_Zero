@@ -157,8 +157,9 @@ namespace TownOfHostY
             {
                 if (data == null || data.Character == null)
                 {
-                    isFailure = true;
-                    Logger.Warn("退出者のPlayerInfoがnull", nameof(OnPlayerLeftPatch));
+                    // 入ってすぐ(キャラができる前)に抜けた人。片付けるものが無いのでエラーにはしない
+                    // (前は「ロビーを作り直してください」と出ていた)
+                    Logger.Warn($"退出者のPlayerInfoがnull - 名前:{data?.PlayerName ?? "(不明)"}, 理由:{reason}", nameof(OnPlayerLeftPatch));
                 }
                 else
                 {

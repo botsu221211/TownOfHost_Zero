@@ -1,4 +1,3 @@
-using Sentry;
 using TownOfHostY.Attributes;
 
 namespace TownOfHostY.Modules;

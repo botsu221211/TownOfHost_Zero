@@ -151,6 +151,9 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         //自殺ならスルー
         if (info.IsSuicide) return true;
 
+        // サンタのキルはプレゼント(殺さない)なので、猫の陣営は変えずにサンタの処理に任せる
+        if (killer.Is(CustomRoles.Santa)) return true;
+
         if (Team == TeamType.None && !killer.Is(CustomRoles.Pirate))
         {
             info.CanKill = false;

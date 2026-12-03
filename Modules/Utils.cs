@@ -700,7 +700,9 @@ public static class Utils
         if (!role.IsDontShowOptionRole() && role != CustomRoles.GM)
         {
             formatTag = "<size=65%><line-height=1.5pic>";
-            ShowChildrenSettings(Options.CustomRoleSpawnChances[role], ref sb);
+            // 設定が無い役職(かくれんぼの役職など)もある
+            if (!Options.CustomRoleSpawnChances.TryGetValue(role, out var roleOption)) return;
+            ShowChildrenSettings(roleOption, ref sb);
             if (sb.Length > 0)
             {
                 sb.Insert(0, formatTag);
