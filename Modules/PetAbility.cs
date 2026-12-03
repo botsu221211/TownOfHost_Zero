@@ -23,6 +23,8 @@ public static class PetAbility
     private const string DefaultPetId = "pet_test"; // 紫のペット
 
     public static OptionItem AutoGrantPet;
+    /// <summary>OnPet の中で true にすると、今回はクールダウンを数え直さない(何もしなかった時)</summary>
+    public static bool KeepCooldown;
 
     private static readonly Dictionary<byte, float> readyAt = new();
     private static readonly Dictionary<byte, float> lastPet = new();
@@ -94,8 +96,11 @@ public static class PetAbility
         if (role.PetCooldown >= Unusable || CooldownLeft(pc) > 0f) return;
 
         Logger.Info($"{pc.GetNameWithRole()} がペットを撫でて能力を使った", nameof(PetAbility));
+        KeepCooldown = false;
         role.OnPet();
-        ResetCooldown(pc); // ベントから出た時と同じく、使った後は数え直す
+        // ベントから出た時と同じく、使った後は数え直す(役職が「何もしなかった」とした時は数え直さない)
+        if (!KeepCooldown) ResetCooldown(pc);
+        KeepCooldown = false;
         Utils.NotifyRoles(SpecifySeer: pc);
     }
 

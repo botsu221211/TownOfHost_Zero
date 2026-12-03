@@ -622,6 +622,13 @@ class ReportDeadBodyPatch
         if (Options.CurrentGameMode == CustomGameMode.HideAndSeek || Options.IsStandardHAS) return false;
         if (Options.IsCCMode && CatchCat.Option.IgnoreReport.GetBool() && target != null) return false;
         // ニートは緊急会議を開けない(設定)
+        // シーフにボタンを全部盗まれた人は緊急会議を開けない
+        if (target == null && Roles.Crewmate.Thief.CannotCallEmergency(__instance))
+        {
+            Logger.Info("シーフにボタンを盗まれているので緊急会議を開けない", "ReportDeadBody");
+            Utils.SendMessageAutoSplit("緊急ボタンはシーフに盗まれてしまった…", true, Utils.ColorString(Utils.GetRoleColor(CustomRoles.Thief), "【シーフ】"), __instance.PlayerId);
+            return false;
+        }
         if (target == null && Roles.Neutral.Neet.CannotCallEmergency(__instance))
         {
             Logger.Info("ニートは緊急会議を開けない", "ReportDeadBody");
@@ -725,6 +732,8 @@ class ReportDeadBodyPatch
         {
             role.OnReportDeadBody(__instance, target);
         }
+        // シーフ: 誰が緊急ボタンを何回使ったか数える
+        if (target == null && !SpecialMeeting) Roles.Crewmate.Thief.OnEmergencyCalled(__instance);
 
         // 役職変更表示のリセット
         Main.ShowChangeMainRole.Clear();

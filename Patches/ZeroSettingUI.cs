@@ -182,6 +182,7 @@ public static class ZeroSettingUI
         CustomRoles.SignalAndCalling,
         CustomRoles.NoLimiter, // ネタ役(非表示の時は入らない)
         CustomRoles.FirstVictim, // ネタ役
+        CustomRoles.Thief, // ネタ役
     };
     private static int pendingAction = -1;
     private static float pendingTime;
