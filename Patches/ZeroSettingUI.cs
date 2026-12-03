@@ -327,12 +327,8 @@ public static class ZeroSettingUI
             var idx = i;
             list.Add((actionLabels[idx], () => RunAction(idx)));
         }
-        bool mixOn = !DesignatedMix.Active;
-        list.Add((mixOn ? "指定闇鍋をオンにする" : "指定闇鍋をオフにする", () =>
-        {
-            if (mixOn && !DesignatedMix.Active) DesignatedMix.TurnOn();
-            else if (!mixOn && DesignatedMix.Active) DesignatedMix.TurnOff();
-        }));
+        // 指定闇鍋: 選ばれたら指定闇鍋にする(もうオンなら何もしない)
+        list.Add(("指定闇鍋", () => { if (!DesignatedMix.Active) DesignatedMix.TurnOn(); }));
         bool jokeOn = !JokeRoles.Visible;
         list.Add((jokeOn ? "ネタ役を表示にする" : "ネタ役を非表示にする", () => JokeRoles.SetVisible(jokeOn)));
         bool vanillaOn = !VanillaRoles.Visible;

@@ -1276,7 +1276,7 @@ public static class Utils
 
         sb.Append("\n\n<color=#ffb347>■ ホスト用コマンド</color>");
         sb.Append("\n/map ・ /gr - マップ・ゲームルールの一覧(ロビー投票)");
-        sb.Append("\n/select <番号,番号> - 投票にかけるものを選んで投票を始める");
+        sb.Append("\n/select <番号,番号> ・ /select all - 投票にかけるものを選んで投票を始める");
         sb.Append("\n/vote end ・ /ve - 投票を締め切って結果を反映する");
         sb.Append("\n<size=90%>(モデレーターのコマンドは、ホストはいつでも全部使える)</size>");
         sb.Append("\n/mod <ID・色・名前> - モデレーターに追加・解除(/mod だけで一覧)");

@@ -94,7 +94,7 @@ public static class LobbyVote
         sb.Append($"{KindName(listedKind)}の一覧");
         for (int i = 0; i < listed.Count; i++)
             sb.Append($"\n{i + 1}: {listed[i].Label}");
-        sb.Append("\n\n/select 番号 で投票にかけるものを選んでください(複数は , で区切る 例: /select 1,3,5)");
+        sb.Append("\n\n/select 番号 で投票にかけるものを選んでください(複数は , で区切る 例: /select 1,3,5 ・ 全部は /select all)");
         if (IsVoting) sb.Append($"\n<color=#ffd84d>※今の{KindName(votingKind)}投票は、選び直すと取り消しになります</color>");
         SendTo(host, sb.ToString());
     }
@@ -110,10 +110,14 @@ public static class LobbyVote
             SendTo(host, "先に /map か /gr で一覧を出してください。");
             return;
         }
-        var numbers = ParseNumbers(string.Join(",", args.Skip(1)));
+        // /select all: 一覧の全部を候補にする
+        var rest = string.Join(",", args.Skip(1));
+        var numbers = rest.Trim().Equals("all", StringComparison.OrdinalIgnoreCase)
+            ? Enumerable.Range(1, listed.Count).ToList()
+            : ParseNumbers(rest);
         if (numbers == null || numbers.Count == 0)
         {
-            SendTo(host, "使い方: /select 番号(複数は , で区切る 例: /select 1,3,5)");
+            SendTo(host, "使い方: /select 番号(複数は , で区切る 例: /select 1,3,5 ・ 全部は /select all)");
             return;
         }
         var bad = numbers.Where(n => n < 1 || n > listed.Count).ToList();
