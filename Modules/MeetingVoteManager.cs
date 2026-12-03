@@ -134,8 +134,11 @@ public class MeetingVoteManager
     /// 無条件で会議を終了します
     /// </summary>
     /// <param name="applyVoteMode">スキップと同数投票の設定を適用するかどうか</param>
+    /// <summary>この会議の結果がもう出たか(結果の表示中に投票を消すと会議が止まるので、その確認用)</summary>
+    public bool Ended { get; private set; }
     public void EndMeeting(bool applyVoteMode = true, byte antiCompId = byte.MaxValue)
     {
+        Ended = true;
         var result = CountVotes(applyVoteMode, antiCompId != byte.MaxValue);
         //Y-anti
         var exiled = (antiCompId == byte.MaxValue) ? result.Exiled : Utils.GetPlayerInfoById(antiCompId);

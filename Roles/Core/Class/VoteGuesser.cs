@@ -7,6 +7,7 @@ using UnityEngine;
 
 using static TownOfHostY.Translator;
 using TownOfHostY.Roles.Neutral;
+using TownOfHostY.Modules;
 
 namespace TownOfHostY.Roles.Core.Class;
 
@@ -195,7 +196,9 @@ public abstract class VoteGuesser : RoleBase
         {
             _ = new LateTask(() =>
             {
-                if (MeetingHud.Instance != null)
+                // この投票で全員の投票がそろって会議が終わっていたら消さない。
+                // 結果の表示中に投票を消すと会議が「未投票」に戻って進まなくなる(全員の画面で会議が終わらない)
+                if (MeetingHud.Instance != null && MeetingVoteManager.Instance?.Ended != true)
                 {
                     MeetingHud.Instance.RpcClearVote(Player.PlayerId);
                 }
