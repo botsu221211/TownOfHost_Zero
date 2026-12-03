@@ -39,14 +39,15 @@ public static class CoCommand
     /// <summary>入力から役職を探す(日本語名・英語名どちらでも)</summary>
     private static CustomRoles? FindRole(string input)
     {
-        input = input.Trim().Replace("　", "");
-        if (input == "") return null;
+        var key = ChatCommands.RoleNameKey(input);
+        if (key == "") return null;
         foreach (CustomRoles role in Enum.GetValues(typeof(CustomRoles)))
         {
             if (role >= CustomRoles.MaxMain) continue; // 属性・モード専用の役職は除く
-            if (string.Equals(role.ToString(), input, StringComparison.OrdinalIgnoreCase)) return role;
-            var name = Utils.GetRoleName(role).RemoveHtmlTags().Replace("　", "").Replace(" ", "");
-            if (name != "" && string.Equals(name, input.Replace(" ", ""), StringComparison.OrdinalIgnoreCase)) return role;
+            // ひらがな/カタカナ・全角/半角・空白の違いは無視する
+            if (ChatCommands.RoleNameKey(role.ToString()) == key) return role;
+            var name = ChatCommands.RoleNameKey(Utils.GetRoleName(role).RemoveHtmlTags());
+            if (name != "" && name == key) return role;
         }
         return null;
     }

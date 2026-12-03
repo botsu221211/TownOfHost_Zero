@@ -1050,6 +1050,22 @@ public static class StandardIntroHelper
         Intoro();
     }
 
+    /// <summary>
+    /// 自分の画面でだけインポスターの人に、本物のインポスター側の人をクルーに見せる。
+    /// イントロの「仲間」の一覧に本物のインポスターが出てしまうので、イントロの前に送る(イントロの後にも同じものを送り直している)
+    /// </summary>
+    private static void HideRealImpostorsBeforeIntro(PlayerControl seer)
+    {
+        var clientId = seer.GetClientId();
+        if (clientId == -1) return;
+        foreach (var target in Main.AllPlayerControls)
+        {
+            if (target.PlayerId == seer.PlayerId) continue;
+            if (!Roles.Crewmate.GuardDog.IsRealImpostorSide(target)) continue;
+            target.RpcSetRoleDesync(RoleTypes.Crewmate, clientId);
+        }
+    }
+
     private static void Intoro()
     {
 
@@ -1071,6 +1087,7 @@ public static class StandardIntroHelper
                     if (viewer.GetClientId() == -1) continue;
                     pc.RpcSetRoleDesync(RoleTypes.Crewmate, viewer.GetClientId());
                 }
+                HideRealImpostorsBeforeIntro(pc);
                 continue;
             }
 
@@ -1083,6 +1100,8 @@ public static class StandardIntroHelper
             }
 
             pc.RpcSetRoleDesync(roleType, pc.GetClientId());
+            // 自分の画面でだけインポスターの人(ダークハイド・ジャッカルなど)には、イントロの前に本物のインポスターをクルーに見せる
+            if (roleInfo?.IsDesyncImpostor == true) HideRealImpostorsBeforeIntro(pc);
 
 
             foreach (var seen in Main.AllPlayerControls)

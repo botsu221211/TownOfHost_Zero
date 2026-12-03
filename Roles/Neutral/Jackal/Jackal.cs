@@ -82,10 +82,33 @@ namespace TownOfHostY.Roles.Neutral
             OptionCanCreateSidekick = BooleanOptionItem.Create(RoleInfo, 15, OptionName.JackalCanCreateSidekick, true, false);
             Options.SetUpAddOnOptions(RoleInfo.ConfigId + 20, RoleInfo.RoleName, RoleInfo.Tab);
         }
+        /// <summary>サイドキックモードか(false = キルモード)。ペットで切り替える (TOH_Zero。前はキルボタンを 2 回押すとサイドキック)</summary>
+        private bool sidekickMode;
+
         public override void Add()
         {
-            Player.AddDoubleTrigger();
+            sidekickMode = false;
         }
+
+        // ───── ペット: キルモード ⇔ サイドキックモード ─────
+        public override bool UsePetAbility => Player.IsAlive() && canSidekickCount > 0;
+        public override float PetCooldown => 1f;
+        public override void OnPet()
+        {
+            if (!AmongUsClient.Instance.AmHost || canSidekickCount <= 0) return;
+            sidekickMode = !sidekickMode;
+            Logger.Info($"{Player.GetNameWithRole()} : {(sidekickMode ? "サイドキックモード" : "キルモード")}", "Jackal");
+            Utils.NotifyRoles(SpecifySeer: Player);
+        }
+        public bool OverrideKillButtonText(out string text)
+        {
+            text = "サイドキック";
+            return sidekickMode && canSidekickCount > 0;
+        }
+        public override string GetProgressText(bool comms = false)
+            => canSidekickCount > 0
+                ? Utils.ColorString(RoleInfo.RoleColor, sidekickMode ? "(サイドキック)" : "(キル)")
+                : "";
 
         public float CalculateKillCooldown() => KillCooldown;
         public bool CanUseSabotageButton() => CanUseSabotage;
@@ -105,18 +128,14 @@ namespace TownOfHostY.Roles.Neutral
                 return;
             }
 
-            if (canSidekickCount <= 0) return;
+            // キルモードなら普通にキル
+            if (canSidekickCount <= 0 || !sidekickMode) return;
 
-            if (killer.CheckDoubleTrigger(target, () => { SetSidekick(killer, target); }))
-            {
-                sidekickTarget.Remove(target.PlayerId);
-                return;
-            }
-
-            //サイドキック中のターゲットはキルができない
-            sidekickTarget.Add(target.PlayerId);
-
+            // サイドキックモード: キルせずにサイドキックにする(作ったらキルモードに戻る)
             info.DoKill = false;
+            SetSidekick(killer, target);
+            sidekickMode = false;
+            Utils.NotifyRoles(SpecifySeer: Player);
         }
         public void SetSidekick(PlayerControl jackal, PlayerControl sidekick)
         {

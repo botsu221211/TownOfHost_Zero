@@ -649,6 +649,25 @@ namespace TownOfHostY
                 target.Data.PlayerName, Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))), true);
         }
 #endif
+        /// <summary>
+        /// 役職名を比べるための形にする (TOH_Zero)。ひらがな→カタカナ・全角英数→半角・空白を消す・大文字小文字をそろえる
+        /// (スマホでは「べ(ひらがな)スティー」のように打ちやすく、見た目が同じでも見つからなかった)
+        /// </summary>
+        public static string RoleNameKey(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            s = s.Normalize(System.Text.NormalizationForm.FormKC); // 全角英数・半角カナなどをそろえる
+            var sb = new StringBuilder(s.Length);
+            foreach (var c in s)
+            {
+                if (char.IsWhiteSpace(c)) continue;
+                // ひらがな(ぁ〜ゖ)はカタカナに
+                sb.Append(c >= '\u3041' && c <= '\u3096' ? (char)(c + 0x60) : c);
+            }
+            return sb.ToString().ToLowerInvariant();
+        }
+        private static bool SameRoleName(string a, string b) => RoleNameKey(a) == RoleNameKey(b);
+
         public static bool TryGetRoleByName(string input, out CustomRoles role)
         {
             InitRoleCommands();
@@ -656,7 +675,7 @@ namespace TownOfHostY
             {
                 if ((int)r.Key < 0) continue;
 
-                if (String.Compare(input, r.Key.ToString(), true) == 0 || String.Compare(input, r.Value, true) == 0)
+                if (SameRoleName(input, r.Key.ToString()) || SameRoleName(input, r.Value))
                 {
                     role = r.Key;
                     return true;
@@ -673,8 +692,8 @@ namespace TownOfHostY
             foreach (var r in roleCommands)
             {
                 if ((int)r.Key < 0) continue; // 区切り
-                if (String.Compare(name, r.Key.ToString(), true) == 0 || String.Compare(name, r.Value, true) == 0
-                    || String.Compare(name, Utils.GetRoleName(r.Key), true) == 0)
+                if (SameRoleName(name, r.Key.ToString()) || SameRoleName(name, r.Value)
+                    || SameRoleName(name, Utils.GetRoleName(r.Key)))
                     return r.Key;
             }
             return null;
@@ -689,7 +708,8 @@ namespace TownOfHostY
                 var roleName = r.Key.ToString();
                 var roleShort = r.Value;
 
-                if (String.Compare(role, roleName, true) == 0 || String.Compare(role, roleShort, true) == 0)
+                if (SameRoleName(role, roleName) || SameRoleName(role, roleShort)
+                    || SameRoleName(role, Utils.GetRoleName(r.Key).RemoveHtmlTags()))
                 {
                     Utils.ShowRoleInfoLong(r.Key, PlayerId);
                     return;

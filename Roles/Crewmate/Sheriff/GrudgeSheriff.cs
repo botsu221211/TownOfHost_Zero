@@ -17,7 +17,7 @@ public sealed class GrudgeSheriff : RoleBase
             typeof(GrudgeSheriff),
             player => new GrudgeSheriff(player),
             CustomRoles.GrudgeSheriff,
-            () => RoleTypes.Crewmate, // 能力はベントではなくペットで使う
+            () => RoleTypes.Engineer,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewSheriff + 300,
             SetupOptionItem,
@@ -136,12 +136,9 @@ public sealed class GrudgeSheriff : RoleBase
         && MyTaskState.CompletedTasksCount >= TaskTrigger
         && ShotLimit > 0;
 
-    // ===== ペットで対象を選ぶ(元はベント) =====
-    public override bool UsePetAbility => true;
-    public override float PetCooldown => CanUseKillButton() ? (IsCoolTimeOn ? KillCooldown : 0f) : PetAbility.Unusable;
-    public override void OnPet()
+    public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
-        if (!CanUseKillButton()) return;
+        if (!CanUseKillButton()) return false;
 
         IsCoolTimeOn = false;
         Player.MarkDirtySettings();
@@ -154,6 +151,7 @@ public sealed class GrudgeSheriff : RoleBase
         });
 
         Utils.NotifyRoles(SpecifySeer: Player);
+        return true;
     }
     public override void OnFixedUpdate(PlayerControl player)
     {

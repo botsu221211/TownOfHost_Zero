@@ -13,7 +13,7 @@ public sealed class Medic : RoleBase
             typeof(Medic),
             player => new Medic(player),
             CustomRoles.Medic,
-            () => RoleTypes.Crewmate, // 能力はベントではなくペットで使う
+            () => RoleTypes.Engineer,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewY + 900,
             SetupOptionItem,
@@ -98,12 +98,9 @@ public sealed class Medic : RoleBase
         return false;
     }
 
-    // ===== ペットで守る相手を選ぶ(元はベント) =====
-    public override bool UsePetAbility => true;
-    public override float PetCooldown => CanUseVent() ? 0f : PetAbility.Unusable;
-    public override void OnPet()
+    public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
-        if (!CanUseVent()) return;
+        if (!CanUseVent()) return false;
 
         GuardPlayer = Player.VentPlayerSelect(() =>
         {
@@ -111,6 +108,7 @@ public sealed class Medic : RoleBase
         });
 
         Utils.NotifyRoles(SpecifySeer: Player);
+        return true;
     }
 
     public override bool OnCompleteTask()
