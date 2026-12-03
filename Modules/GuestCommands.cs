@@ -27,6 +27,7 @@ public static class GuestCommands
         ("GuestCmdCo", new[] { "/co", "/cl", "/colist" }),
         ("GuestCmdAdd", new[] { "/add", "/追加" }),
         ("GuestCmdKillFlash", new[] { "/killflash", "/kf" }),
+        ("GuestCmdVote", new[] { "/vote" }),
     };
     private static readonly Dictionary<string, OptionItem> Options = new();
 

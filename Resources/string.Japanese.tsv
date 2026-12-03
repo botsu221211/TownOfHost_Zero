@@ -1785,6 +1785,7 @@ GuestCmdReady	/ready(準備OK・全員そろうと自動で開始)
 GuestCmdCo	/co /cl(CO)
 GuestCmdAdd	/add(指定闇鍋)
 GuestCmdKillFlash	/kf(キルフラッシュ)
+GuestCmdVote	/vote(ロビー投票)
 SantaKillCooldown	プレゼントクールタイム
 SantaGiftLimit	プレゼントの配布上限回数
 SantaCanTaskCount	能力を発揮するタスク数

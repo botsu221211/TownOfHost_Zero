@@ -26,6 +26,7 @@ class ChangeRoleSettings
         {
             Logger.Info("CoStartGame invoked: starting game initialization", "ChangeRoleSettings");
             Modules.ReadyCheck.OnGameStart();
+            Modules.LobbyVote.Reset();
 
             if (GameOptionsManager.Instance == null)
             {

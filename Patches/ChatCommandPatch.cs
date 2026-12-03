@@ -377,6 +377,29 @@ namespace TownOfHostY
                         ShowLobbyTimer(PlayerControl.LocalPlayer);
                         break;
 
+                    // ロビー投票(/map /gr で一覧 → /select で候補 → /vote で投票 → /ve で締め切り)
+                    case "/map":
+                        canceled = true;
+                        Modules.LobbyVote.ShowMaps(PlayerControl.LocalPlayer);
+                        break;
+                    case "/gamerule":
+                    case "/gr":
+                        canceled = true;
+                        Modules.LobbyVote.ShowRules(PlayerControl.LocalPlayer);
+                        break;
+                    case "/select":
+                        canceled = true;
+                        Modules.LobbyVote.Select(PlayerControl.LocalPlayer, args);
+                        break;
+                    case "/vote":
+                        canceled = true;
+                        Modules.LobbyVote.Vote(PlayerControl.LocalPlayer, args);
+                        break;
+                    case "/ve":
+                        canceled = true;
+                        Modules.LobbyVote.End(PlayerControl.LocalPlayer);
+                        break;
+
                     // CO(/co 役職名)・CO の一覧(/cl)
                     case "/co":
                         canceled = true;
@@ -1113,6 +1136,11 @@ namespace TownOfHostY
                 case "/ready":
                 case "/rd":
                     Modules.ReadyCheck.Toggle(player);
+                    break;
+
+                // ロビー投票(ゲストは /vote 番号 だけ。締め切りはホストのみ)
+                case "/vote":
+                    Modules.LobbyVote.Vote(player, args);
                     break;
 
                 case "/rename":

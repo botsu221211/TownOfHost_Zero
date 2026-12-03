@@ -1272,8 +1272,12 @@ public static class Utils
         sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
         sb.Append("\n/ready - 準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で開始");
         sb.Append($"\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
+        sb.Append("\n/vote <番号> - ロビー投票に投票する");
 
         sb.Append("\n\n<color=#ffb347>■ ホスト用コマンド</color>");
+        sb.Append("\n/map ・ /gr - マップ・ゲームルールの一覧(ロビー投票)");
+        sb.Append("\n/select <番号,番号> - 投票にかけるものを選んで投票を始める");
+        sb.Append("\n/vote end ・ /ve - 投票を締め切って結果を反映する");
         sb.Append("\n<size=90%>(モデレーターのコマンドは、ホストはいつでも全部使える)</size>");
         sb.Append("\n/mod <ID・色・名前> - モデレーターに追加・解除(/mod だけで一覧)");
         sb.Append("\n/kick ・ /ban <ID・色・名前> - キック・BAN");
@@ -1326,6 +1330,7 @@ public static class Utils
         sb.Append("\n/ready - 準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で開始");
         sb.Append("\n/rename <名前> - ロビーで自分の名前を変える");
         sb.Append("\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
+        sb.Append("\n/vote <番号> - ロビー投票に投票する");
         sb.Append("\n\n<color=#ffd84d>陣営で絞り込み</color>: /n ・ /n r ・ /a r ・ /h n の後ろに");
         sb.Append("\n I(インポスター) M(マッド) C(クルー) N(ニュートラル) U(コンビ) A(属性)");
         sb.Append("\n(例) /n r i ・ /a r c ・ /h n c");

@@ -284,22 +284,7 @@ public static class ZeroSettingUI
         // 誤操作防止: 4秒以内にもう一度押したら実行
         if (pendingAction == index && Time.time - pendingTime <= ConfirmSeconds)
         {
-            switch (index)
-            {
-                case ChaosIndex: SetAllRoles(includeRoles: true, includeAddons: false, on: true); break;
-                case ChaosAddonIndex: SetAllRoles(includeRoles: true, includeAddons: true, on: true); break;
-                case ZeroChaosIndex: SetAllRoles(includeRoles: true, includeAddons: true, on: true, onlyRoles: ZeroOriginalRoles); break;
-                case JokeChaosIndex:
-                    // ネタ役だけをオンにする(非表示なら表示にする)
-                    if (!JokeRoles.Visible) JokeRoles.SetVisible(true);
-                    SetAllRoles(includeRoles: true, includeAddons: true, on: true, onlyRoles: JokeRoles.Roles);
-                    break;
-                case ResetActionIndex: SetAllRoles(includeRoles: true, includeAddons: true, on: false); break;
-                case DesignatedMixIndex:
-                    if (DesignatedMix.Active) DesignatedMix.TurnOff();
-                    else DesignatedMix.TurnOn();
-                    break;
-            }
+            RunAction(index);
             UpdatePresetPanel();
             if (index != DesignatedMixIndex)
                 actionButtons[index].Label.text = $"{actionLabels[index]}　<color=#7dffa8>完了！</color>";
@@ -310,6 +295,56 @@ public static class ZeroSettingUI
         pendingAction = index;
         pendingTime = Time.time;
         actionButtons[index].Label.text = "<color=#ffd84d>もう一度押すと実行</color>";
+    }
+
+    /// <summary>プリセット画面のボタンの処理(確認なし)。ロビー投票(/gr)からも使う</summary>
+    private static void RunAction(int index)
+    {
+        switch (index)
+        {
+            case ChaosIndex: SetAllRoles(includeRoles: true, includeAddons: false, on: true); break;
+            case ChaosAddonIndex: SetAllRoles(includeRoles: true, includeAddons: true, on: true); break;
+            case ZeroChaosIndex: SetAllRoles(includeRoles: true, includeAddons: true, on: true, onlyRoles: ZeroOriginalRoles); break;
+            case JokeChaosIndex:
+                // ネタ役だけをオンにする(非表示なら表示にする)
+                if (!JokeRoles.Visible) JokeRoles.SetVisible(true);
+                SetAllRoles(includeRoles: true, includeAddons: true, on: true, onlyRoles: JokeRoles.Roles);
+                break;
+            case ResetActionIndex: SetAllRoles(includeRoles: true, includeAddons: true, on: false); break;
+            case DesignatedMixIndex:
+                if (DesignatedMix.Active) DesignatedMix.TurnOff();
+                else DesignatedMix.TurnOn();
+                break;
+        }
+    }
+
+    /// <summary>ロビー投票(/gr)で選べるゲームルール(役職をリセットは除く)。(表示名, 実行する処理)</summary>
+    public static List<(string label, Action apply)> VoteRules()
+    {
+        var list = new List<(string, Action)>();
+        foreach (var i in new[] { ChaosIndex, ChaosAddonIndex, ZeroChaosIndex, JokeChaosIndex })
+        {
+            var idx = i;
+            list.Add((actionLabels[idx], () => RunAction(idx)));
+        }
+        bool mixOn = !DesignatedMix.Active;
+        list.Add((mixOn ? "指定闇鍋をオンにする" : "指定闇鍋をオフにする", () =>
+        {
+            if (mixOn && !DesignatedMix.Active) DesignatedMix.TurnOn();
+            else if (!mixOn && DesignatedMix.Active) DesignatedMix.TurnOff();
+        }));
+        bool jokeOn = !JokeRoles.Visible;
+        list.Add((jokeOn ? "ネタ役を表示にする" : "ネタ役を非表示にする", () => JokeRoles.SetVisible(jokeOn)));
+        bool vanillaOn = !VanillaRoles.Visible;
+        list.Add((vanillaOn ? "バニラ役を表示にする" : "バニラ役を非表示にする", () => VanillaRoles.SetVisible(vanillaOn)));
+        return list;
+    }
+
+    /// <summary>ロビー投票で決まったルールを実行した後に、設定画面の表示を更新する</summary>
+    public static void AfterVoteApplied()
+    {
+        GameOptionsMenuPatch.RefreshChildSettings();
+        if (presetPanel != null) UpdatePresetPanel();
     }
 
     /// <summary>役職(と属性)の出現率・最大数をまとめて設定する</summary>
