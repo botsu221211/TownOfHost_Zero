@@ -728,6 +728,9 @@ namespace TownOfHostY
 
             foreach (var r in roleCommands)
             {
+                // 区切り(== マッドメイト == など)は役職ではない。役職名を引くと null になって止まり、
+                // そこから後ろ(インポスター以外)の役職が全部見つからなくなっていた
+                if ((int)r.Key < 0) continue;
                 var roleName = r.Key.ToString();
                 var roleShort = r.Value;
 
