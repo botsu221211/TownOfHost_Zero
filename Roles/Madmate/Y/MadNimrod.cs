@@ -3,6 +3,7 @@ using AmongUs.GameOptions;
 
 using TownOfHostY.Modules;
 using TownOfHostY.Roles.Core;
+using TownOfHostY.Roles.Crewmate;
 
 namespace TownOfHostY.Roles.Madmate;
 public sealed class MadNimrod : RoleBase
@@ -55,7 +56,7 @@ public sealed class MadNimrod : RoleBase
         if (Exiled == null || !playerIdList.Contains(Exiled.PlayerId)) return Exiled;
 
         // 会議終了後にニムロッド会議を開く
-        _ = new LateTask(() =>
+        Nimrod.RunAfterExileScreen(() =>
         {
             if (!Exiled.IsDead)
             {
@@ -64,9 +65,18 @@ public sealed class MadNimrod : RoleBase
                 Logger.Info($"{Utils.GetPlayerById(ExecutionMeetingPlayerId).GetNameWithRole()} : ニムロッド会議", "Nimrod");
                 // バニラ側の表示更新
                 Utils.NotifyRoles(true, ForceLoop: true);
-                Utils.GetPlayerById(Exiled.PlayerId).ReportDeadBody(Exiled);
+                // 自分を死体として通報すると、本人の画面で死亡扱いになり(会議で選べない・壁を抜けられない幽霊になる)
+                // ので、クルーのニムロッドと同じく死体なしの会議にする
+                if (Exiled.Object.AmOwner)
+                {
+                    Exiled.Object.CmdReportDeadBody(null);
+                }
+                else
+                {
+                    Exiled.Object.ReportDeadBodyForced(null);
+                }
             }
-        }, 14.5f, "NimrodExiled");
+        }, "NimrodExiled");
 
         // 一旦誰も追放されずに終わる
         return null;

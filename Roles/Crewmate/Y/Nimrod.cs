@@ -43,12 +43,37 @@ public sealed class Nimrod : RoleBase
     public static bool IsExecutionMeeting()
         => ExecutionMeetingPlayerId != byte.MaxValue;
 
+    /// <summary>
+    /// 追放画面(とその後の役職の戻し)が終わってから action を 1 回だけ実行する。
+    /// 決まった秒数で待つと、追放画面が長引いた時に追放画面の途中で会議が始まり、
+    /// 追放画面の終わりの処理(AfterMeetingTasks)でニムロッド会議がすぐ終わって本人が死んでしまう
+    /// </summary>
+    public static void RunAfterExileScreen(System.Action action, string name, float settledFor = 0f)
+    {
+        _ = new LateTask(() =>
+        {
+            if (!GameStates.IsInGame || CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return;
+            if (MeetingHud.Instance != null || ExileController.Instance != null || !GameStates.IsInTask)
+            {
+                RunAfterExileScreen(action, name, 0f);
+                return;
+            }
+            // タスクフェイズになってから 2 秒待つ(暗転対策の戻し・追放後の死亡処理が終わるまで)
+            if (settledFor < 2f)
+            {
+                RunAfterExileScreen(action, name, settledFor + 0.3f);
+                return;
+            }
+            action();
+        }, 0.3f, name);
+    }
+
     public static NetworkedPlayerInfo VoteChange(NetworkedPlayerInfo Exiled)
     {
         if (Exiled == null || !playerIdList.Contains(Exiled.PlayerId)) return Exiled;
 
         // 会議終了後にニムロッド会議を開く
-        _ = new LateTask(() =>
+        RunAfterExileScreen(() =>
         {
             if (!Exiled.IsDead)
             {
@@ -67,7 +92,7 @@ public sealed class Nimrod : RoleBase
                     Exiled.Object.ReportDeadBodyForced(null);
                 }
             }
-        }, 14.5f, "NimrodExiled");
+        }, "NimrodExiled");
 
         // 一旦誰も追放されずに終わる
         return null;

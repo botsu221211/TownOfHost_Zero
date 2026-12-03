@@ -183,7 +183,10 @@ public static class AntiBlackout
         foreach (var pc in Main.AllPlayerControls.Where(x => !x.Data.Disconnected))
         {
             if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
-            if (pc.IsAlive() && pc.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true) continue;
+            // 自分の画面でだけインポスターの人(ジャッカルなど)は、自分がインポスターなので身代わりはいらない。
+            // ただし追放される本人は別。自分の画面のインポスターが自分 1 人なので、追放の締めで
+            // 「インポスターがいなくなった＝試合終了」と判断して本人の画面だけ暗転する
+            if (pc.IsAlive() && pc.PlayerId != ExiledPlayerId && pc.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true) continue;
 
             var clientId = pc.GetClientId();
             if (clientId == -1) continue;
