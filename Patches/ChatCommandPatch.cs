@@ -353,11 +353,11 @@ namespace TownOfHostY
                         SendPrivateMessage(PlayerControl.LocalPlayer, args);
                         break;
 
-                    // 陣営チャット(/tc /lc /jc /rc)
+                    // 陣営チャット(/tc /lc /jc /rdc)
                     case "/tc": case "/impchat":
                     case "/lc": case "/loverschat":
                     case "/jc": case "/jackalchat":
-                    case "/rc": case "/reindeerchat":
+                    case "/rdc": case "/reindeerchat":
                         canceled = true;
                         if (Modules.TeamChat.TryGetTeam(args[0], out var hostTeam))
                             Modules.TeamChat.Command(PlayerControl.LocalPlayer, args, hostTeam);
@@ -375,6 +375,18 @@ namespace TownOfHostY
                     case "/tm":
                         canceled = true;
                         ShowLobbyTimer(PlayerControl.LocalPlayer);
+                        break;
+
+                    // 役職図鑑(/rc ・ /roles collection)
+                    case "/rc":
+                    case "/rolecollection":
+                    case "/rolescollection":
+                        canceled = true;
+                        Modules.RoleCollection.Show(PlayerControl.LocalPlayer, args.Length > 1 ? args[1] : "");
+                        break;
+                    case "/roles" when args.Length > 1 && args[1].ToLower() == "collection":
+                        canceled = true;
+                        Modules.RoleCollection.Show(PlayerControl.LocalPlayer, args.Length > 2 ? args[2] : "");
                         break;
 
                     // ロビー投票(/map /gr で一覧 → /select で候補 → /vote で投票 → /ve で締め切り)
@@ -1126,7 +1138,7 @@ namespace TownOfHostY
                 case "/tc": case "/impchat":
                 case "/lc": case "/loverschat":
                 case "/jc": case "/jackalchat":
-                case "/rc": case "/reindeerchat":
+                case "/rdc": case "/reindeerchat":
                     if (Modules.TeamChat.TryGetTeam(args[0], out var team))
                         Modules.TeamChat.Command(player, args, team);
                     break;
@@ -1139,6 +1151,16 @@ namespace TownOfHostY
                 case "/ready":
                 case "/rd":
                     Modules.ReadyCheck.Toggle(player);
+                    break;
+
+                // 役職図鑑(/rc ・ /roles collection)
+                case "/rc":
+                case "/rolecollection":
+                case "/rolescollection":
+                    Modules.RoleCollection.Show(player, args.Length > 1 ? args[1] : "");
+                    break;
+                case "/roles" when args.Length > 1 && args[1].ToLower() == "collection":
+                    Modules.RoleCollection.Show(player, args.Length > 2 ? args[2] : "");
                     break;
 
                 // ロビー投票(ゲストは /vote 番号 だけ。締め切りはホストのみ)

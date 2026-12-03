@@ -136,6 +136,8 @@ public static class MeetingHudPatch
         public static void Postfix(MeetingHud __instance)
         {
             MeetingVoteManager.Start();
+            // 初めて引いた役職のお知らせ(本人にだけ)
+            Modules.RoleCollection.SendNewRoleNotices();
 
             SoundManager.Instance.ChangeAmbienceVolume(0f);
             if (!GameStates.IsModHost) return;

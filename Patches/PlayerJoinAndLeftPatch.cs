@@ -213,6 +213,8 @@ namespace TownOfHostY
                 if (!AmongUsClient.Instance.AmHost) return;
                 if (client == null) return;
                 OptionItem.SyncAllOptions();
+                // 試合の後なら、試合結果の後に役職図鑑のお知らせを出す
+                Modules.RoleCollection.OnHostReturnedToLobby();
                 _ = new LateTask(() =>
                 {
                     try

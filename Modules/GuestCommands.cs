@@ -21,13 +21,14 @@ public static class GuestCommands
         ("GuestCmdTemplate", new[] { "/t", "/template" }),
         ("GuestCmdVoice", new[] { "/vo", "/voice" }),
         ("GuestCmdWhisper", new[] { "/c" }),
-        ("GuestCmdTeamChat", new[] { "/tc", "/impchat", "/lc", "/loverschat", "/jc", "/jackalchat", "/rc", "/reindeerchat" }),
+        ("GuestCmdTeamChat", new[] { "/tc", "/impchat", "/lc", "/loverschat", "/jc", "/jackalchat", "/rdc", "/reindeerchat" }),
         ("GuestCmdTimer", new[] { "/timer", "/tm" }),
         ("GuestCmdReady", new[] { "/ready", "/rd" }),
         ("GuestCmdCo", new[] { "/co", "/cl", "/colist" }),
         ("GuestCmdAdd", new[] { "/add", "/追加" }),
         ("GuestCmdKillFlash", new[] { "/killflash", "/kf" }),
         ("GuestCmdVote", new[] { "/vote" }),
+        ("GuestCmdRoleCollection", new[] { "/rc", "/rolecollection", "/rolescollection" }),
     };
     private static readonly Dictionary<string, OptionItem> Options = new();
 

@@ -10,7 +10,7 @@ namespace TownOfHostY.Modules;
 
 /// <summary>
 /// 陣営チャット (TOH_Zero)。同じ陣営の仲間だけに届くメッセージを送る
-/// ・/tc インポスター ・/lc ラバーズ ・/jc ジャッカル ・/rc トナカイ(覚醒したトナカイとプレゼントしたサンタ)
+/// ・/tc インポスター ・/lc ラバーズ ・/jc ジャッカル ・/rdc トナカイ(覚醒したトナカイとプレゼントしたサンタ)
 /// ・先頭に /cmd を付けると(/cmd tc ...)、打った文がほかの人に見えない
 /// ・会議中だけ(設定でタスク中も)、生きている人だけ使える
 /// </summary>
@@ -56,7 +56,7 @@ public static class TeamChat
             case "/tc": case "/impchat": team = Team.Impostor; return true;
             case "/lc": case "/loverschat": team = Team.Lovers; return true;
             case "/jc": case "/jackalchat": team = Team.Jackal; return true;
-            case "/rc": case "/reindeerchat": team = Team.Reindeer; return true;
+            case "/rdc": case "/reindeerchat": team = Team.Reindeer; return true;
         }
         team = default;
         return false;

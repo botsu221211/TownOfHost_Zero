@@ -1266,13 +1266,14 @@ public static class Utils
         sb.Append($"\n/kf - {GetString("Command.killflash")}");
         sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
         sb.Append("\n/tc <内容> - インポスターの仲間だけに送る(陣営チャット)");
-        sb.Append("\n/lc ・ /jc ・ /rc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
+        sb.Append("\n/lc ・ /jc ・ /rdc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
         sb.Append("\n/co <役職名> - 全員に CO を出す");
         sb.Append("\n/cl - これまでの CO の一覧");
         sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
         sb.Append("\n/ready - 準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で開始");
         sb.Append($"\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
         sb.Append("\n/vote <番号> - ロビー投票に投票する");
+        sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
 
         sb.Append("\n\n<color=#ffb347>■ ホスト用コマンド</color>");
         sb.Append("\n/map ・ /gr - マップ・ゲームルールの一覧(ロビー投票)");
@@ -1323,7 +1324,7 @@ public static class Utils
         sb.Append($"\n/kf - {GetString("Command.killflash")}");
         sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
         sb.Append("\n/tc <内容> - インポスターの仲間だけに送る(陣営チャット)");
-        sb.Append("\n/lc ・ /jc ・ /rc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
+        sb.Append("\n/lc ・ /jc ・ /rdc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
         sb.Append("\n/co <役職名> - 全員に CO を出す");
         sb.Append("\n/cl - これまでの CO の一覧");
         sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
@@ -1331,6 +1332,7 @@ public static class Utils
         sb.Append("\n/rename <名前> - ロビーで自分の名前を変える");
         sb.Append("\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
         sb.Append("\n/vote <番号> - ロビー投票に投票する");
+        sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
         sb.Append("\n\n<color=#ffd84d>陣営で絞り込み</color>: /n ・ /n r ・ /a r ・ /h n の後ろに");
         sb.Append("\n I(インポスター) M(マッド) C(クルー) N(ニュートラル) U(コンビ) A(属性)");
         sb.Append("\n(例) /n r i ・ /a r c ・ /h n c");
