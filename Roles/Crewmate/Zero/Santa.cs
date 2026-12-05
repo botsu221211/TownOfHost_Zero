@@ -41,6 +41,22 @@ public sealed class Santa : RoleBase, IKiller
         giftsLeft = OptionGiftLimit.GetInt();
         presentMode = false;
         tasksCompleted = false;
+        appointed = false;
+        // ルドルフに任命されたサンタはタスクが無い
+        hasTasks = () => appointed ? HasTask.False : HasTask.True;
+    }
+
+    /// <summary>ルドルフに任命されたサンタか(タスクが無い・タスク数の条件なしでプレゼントモードにできる)</summary>
+    private bool appointed;
+    public void MarkAppointed()
+    {
+        appointed = true;
+        MarkTaskStateDirty();
+    }
+    private void MarkTaskStateDirty()
+    {
+        Player.MarkDirtySettings();
+        Utils.NotifyRoles(SpecifySeer: Player);
     }
 
     private static OptionItem OptionCooldown;
@@ -101,7 +117,7 @@ public sealed class Santa : RoleBase, IKiller
     private static readonly string Title = Utils.ColorString(RoleInfo.RoleColor, "【サンタ】");
 
     /// <summary>設定のタスク数を終わらせたか</summary>
-    private bool TasksReady => MyTaskState.HasCompletedEnoughCountOfTasks(OptionNeedTasks.GetInt());
+    private bool TasksReady => appointed || MyTaskState.HasCompletedEnoughCountOfTasks(OptionNeedTasks.GetInt());
 
     // ───── プレゼント(キルボタン) ─────
     public bool IsKiller => presentMode;
@@ -208,7 +224,7 @@ public sealed class Santa : RoleBase, IKiller
     }
 
     /// <summary>役職を変える。バニラの役職(キルボタンなど)も合わせる</summary>
-    private static void GiveRole(PlayerControl target, CustomRoles role)
+    public static void GiveRole(PlayerControl target, CustomRoles role)
     {
         var before = target.GetCustomRole();
         // もとが本人の画面でだけインポスター(シェリフ・噛み殺しモードの番犬・プレゼントモードのサンタ)か

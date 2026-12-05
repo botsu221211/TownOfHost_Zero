@@ -20,6 +20,7 @@ public static class Christmas
     {
         CustomRoles.Santa,
         CustomRoles.Reindeer,
+        CustomRoles.Rudolph,
         CustomRoles.FriedPotato,     // 期間限定でフライドチキン
         CustomRoles.MadFriedPotato,  // 期間限定でマッドフライドチキン
     };

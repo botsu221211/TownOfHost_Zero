@@ -22,6 +22,19 @@ public static class JokeRoles
         CustomRoles.Thief,
     };
 
+    /// <summary>
+    /// 期間限定の役職: 12月は普通の役職、1月からはネタ役(MOD を起動した日で決まる)
+    /// </summary>
+    private static readonly CustomRoles[] SeasonalRoles =
+    {
+        CustomRoles.Rudolph,
+    };
+    static JokeRoles()
+    {
+        if (System.DateTime.Now.Month != 12)
+            foreach (var r in SeasonalRoles) Roles.Add(r);
+    }
+
     /// <summary>表示/非表示の保存先(画面には出さない)</summary>
     private static OptionItem VisibleOption;
 

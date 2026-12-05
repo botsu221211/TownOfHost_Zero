@@ -169,6 +169,7 @@ public static class ZeroSettingUI
         CustomRoles.MindReader,
         CustomRoles.GuardDog, // 人狼ジャッジメントより
         CustomRoles.Santa, // SuperNewRoles から移植
+        CustomRoles.Rudolph, // クリスマス役職(1月からネタ役)
         CustomRoles.Bestie,
         CustomRoles.Reindeer,
         CustomRoles.Unconscious,

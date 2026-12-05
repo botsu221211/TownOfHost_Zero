@@ -318,7 +318,7 @@ public sealed class GuardDog : RoleBase, IKiller
     /// </summary>
     public static bool SeesImpostorsAsCrew(PlayerControl seer)
         => seer != null && seer.IsAlive() && !seer.AmOwner
-            && (seer.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true || IsBiting(seer) || Santa.IsInPresentMode(seer) || Roles.Neutral.Reindeer.IsKillerNow(seer) || Bestie.IsKillerNow(seer) || Roles.Neutral.Zeus.IsKillerNow(seer));
+            && (seer.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true || IsBiting(seer) || Santa.IsInPresentMode(seer) || Rudolph.IsAppointing(seer) || Roles.Neutral.Reindeer.IsKillerNow(seer) || Bestie.IsKillerNow(seer) || Roles.Neutral.Zeus.IsKillerNow(seer));
 
     /// <summary>本物のインポスター側の役職(本人以外の画面でもインポスター側に見える)か</summary>
     public static bool IsRealImpostorSide(PlayerControl pc)

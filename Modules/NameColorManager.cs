@@ -22,6 +22,8 @@ namespace TownOfHostY
             }
             // ジャニターターゲットの色上書き
             colorCode = Godfather.OverrideNameColorByJanitorTarget(target, colorCode);
+            // ルドルフは全員の画面で常に赤い名前(真っ赤なお鼻)
+            if (target.Is(CustomRoles.Rudolph)) colorCode = Rudolph.NoseColor;
 
             string openTag = "", closeTag = "";
             if (colorCode != "")
