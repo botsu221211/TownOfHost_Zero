@@ -377,6 +377,7 @@ public abstract class VoteGuesser : RoleBase
             {
                 case CustomRoles.ChainShifter: return ChainShifter.AdditionalRoles;
                 case CustomRoles.Jackal: return Jackal.AdditionalRoles;
+                case CustomRoles.WaveCannonJackal: return WaveCannonJackal.AdditionalRoles;
                 case CustomRoles.Executioner: return Executioner.AdditionalRoles;
             }
             return Array.Empty<CustomRoles>();

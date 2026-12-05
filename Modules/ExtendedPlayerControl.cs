@@ -658,6 +658,7 @@ static class ExtendedPlayerControl
             player.GetCustomRole() is
             CustomRoles.Egoist or
             CustomRoles.Jackal or
+            CustomRoles.WaveCannonJackal or
             CustomRoles.DarkHide;
     }
     public static bool IsCrewKiller(this PlayerControl player)

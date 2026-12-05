@@ -36,11 +36,6 @@ namespace TownOfHostY.Roles.Neutral
             () => HasTask.False
         )
         {
-            KillCooldown = OptionKillCooldown.GetFloat();
-            CanVent = OptionCanVent.GetBool();
-            CanUseSabotage = OptionCanUseSabotage.GetBool();
-            HasImpostorVision = OptionHasImpostorVision.GetBool();
-            CanSeeNameMushroomMixup = OptionCanSeeNameMushroomMixup.GetBool();
             canCreateSidekick = OptionCanCreateSidekick.GetBool();
 
             canSidekickCount = canCreateSidekick ? 1 : 0;
@@ -58,11 +53,12 @@ namespace TownOfHostY.Roles.Neutral
             JackalCanSeeNameMushroomMixup,
             JackalCanCreateSidekick,
         }
-        public static float KillCooldown;
-        public static bool CanVent;
-        public static bool CanUseSabotage;
-        public static bool HasImpostorVision;
-        public static bool CanSeeNameMushroomMixup;
+        // ジャッカルがいない試合(波動砲ジャッカルのサイドキックなど)でも使うので、設定から直接読む (TOH_Zero)
+        public static float KillCooldown => OptionKillCooldown.GetFloat();
+        public static bool CanVent => OptionCanVent.GetBool();
+        public static bool CanUseSabotage => OptionCanUseSabotage.GetBool();
+        public static bool HasImpostorVision => OptionHasImpostorVision.GetBool();
+        public static bool CanSeeNameMushroomMixup => OptionCanSeeNameMushroomMixup.GetBool();
         private static bool canCreateSidekick;
 
         private int canSidekickCount;
@@ -139,10 +135,14 @@ namespace TownOfHostY.Roles.Neutral
         }
         public void SetSidekick(PlayerControl jackal, PlayerControl sidekick)
         {
+            canSidekickCount--;
+            MakeSidekick(jackal, sidekick);
+        }
+        /// <summary>sidekick をジャッカル陣営のサイドキックにする(ジャッカル・波動砲ジャッカルで共通)</summary>
+        public static void MakeSidekick(PlayerControl jackal, PlayerControl sidekick)
+        {
             jackal.RpcProtectedMurderPlayer(sidekick);
             jackal.SetKillCooldown();
-
-            canSidekickCount--;
 
             Logger.Info($"Create JSidekick:{sidekick.name} ({sidekick.GetCustomRole()}=>{CustomRoles.JSidekick})", "Jackal");
             RoleTypes roleTypes;
@@ -174,7 +174,7 @@ namespace TownOfHostY.Roles.Neutral
             NameColorManager.RemoveAll(sidekick.PlayerId);
             NameColorManager.Add(sidekick.PlayerId, jackal.PlayerId, jackal.GetRoleColorCode());
 
-            PlayerGameOptionsSender.SetDirty(Player.PlayerId);
+            PlayerGameOptionsSender.SetDirty(jackal.PlayerId);
             PlayerGameOptionsSender.SetDirty(sidekick.PlayerId);
             Utils.NotifyRoles(SpecifySeer: jackal);
             Utils.NotifyRoles(SpecifySeer: sidekick);
@@ -215,13 +215,19 @@ namespace TownOfHostY.Roles.Neutral
         {
             if (!AmongUsClient.Instance.AmHost) return;
 
-            if (Main.AllAlivePlayerControls.Any(pc => pc.Is(CustomRoles.Jackal))) return;
+            if (Main.AllAlivePlayerControls.Any(pc => pc.Is(CustomRoles.Jackal) || pc.Is(CustomRoles.WaveCannonJackal))) return;
 
             Logger.Info($"checkPromoted AfterMeeting Jackal:{Player?.Data?.PlayerName}", "Jackal");
             new LateTask(() => CheckPromoted(), 0.5f, "JackalPromotedAfterMeeting");
         }
         public static void CheckPromoted()
         {
+            // まだ生きているジャッカル(波動砲ジャッカル)がいれば昇格しない
+            if (Main.AllAlivePlayerControls.Any(pc => pc.Is(CustomRoles.Jackal) || pc.Is(CustomRoles.WaveCannonJackal)))
+            {
+                Logger.Info($"NotPromote jackal alive", "Jackal");
+                return;
+            }
             if (Main.AllAlivePlayerControls.Any(pc => pc.Is(CustomRoles.JSidekick) &&
             ((JSidekick)pc.GetRoleClass()).Promoted))
             {

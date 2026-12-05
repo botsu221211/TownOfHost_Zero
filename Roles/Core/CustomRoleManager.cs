@@ -606,6 +606,7 @@ public enum CustomRoles
     Jackal,
     JSidekick,
     JClient,
+    WaveCannonJackal,
     Workaholic,
     Infectioner,
     KitsuneSpirit,
