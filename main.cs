@@ -308,6 +308,7 @@ public enum CustomDeathReason
     Starved,
     Despair,
     Evaporation,
+    Frozen,
 
     Win,
     etc = -1

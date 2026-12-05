@@ -156,6 +156,9 @@ namespace TownOfHostY.Modules
                 }
             }
 
+            // ブリザードの結晶が出ている間は、視界が極端に狭い
+            Roles.Impostor.Blizzard.ApplyBlizzardVision(player, opt);
+
             if (Main.AllPlayerKillCooldown.TryGetValue(player.PlayerId, out var killCooldown))
             {
                 AURoleOptions.KillCooldown = Mathf.Max(0f, killCooldown);

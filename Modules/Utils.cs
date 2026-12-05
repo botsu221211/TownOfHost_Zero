@@ -1788,6 +1788,7 @@ public static class Utils
             string name = MeetingDisplayText.AddTextForVanilla(seer, SelfName.ToString(), SelfSuffix.ToString(), SelfRoleName, isForMeeting);
             // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする
             if (Modules.WaveCannonBeam.TryGetName(seer, seer, isForMeeting, out var waveName)) name = waveName;
+            else if (Roles.Impostor.Blizzard.TryGetName(seer, isForMeeting, out var iceName)) name = iceName;
             //適用
             seer.RpcSetNamePrivate(name, true, force: NoCache);
 
@@ -1809,6 +1810,7 @@ public static class Utils
                 || NoCache
                 || ForceLoop
                 || Modules.WaveCannonBeam.AnyActive
+                || Roles.Impostor.Blizzard.AnyActive
                 || Options.IsCCMode
                 || Options.GetNameChangeModes() == NameChange.Crew
                 || (CustomRoles.Workaholic.IsEnable() && Workaholic.Seen)
@@ -1891,6 +1893,7 @@ public static class Utils
 
                     // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする
                     if (Modules.WaveCannonBeam.TryGetName(seer, target, isForMeeting, out var targetWaveName)) TargetName = targetWaveName;
+                    else if (Roles.Impostor.Blizzard.TryGetName(target, isForMeeting, out var targetIceName)) TargetName = targetIceName;
                     //適用
                     target.RpcSetNamePrivate(TargetName, true, seer, force: NoCache);
 

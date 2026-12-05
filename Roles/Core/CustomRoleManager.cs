@@ -520,6 +520,7 @@ public enum CustomRoles
     Frenzy,
     NoLimiter,
     WaveCannon,
+    Blizzard,
 
     Godfather,
     Janitor,

@@ -166,6 +166,7 @@ public static class ZeroSettingUI
         CustomRoles.WaveCannon, // SuperNewRoles から移植
         CustomRoles.WaveCannonJackal, // SuperNewRoles から移植
         CustomRoles.MadLaser,
+        CustomRoles.Blizzard,
         CustomRoles.FriedPotato,
         CustomRoles.MadFriedPotato,
         CustomRoles.SpeedStar,
