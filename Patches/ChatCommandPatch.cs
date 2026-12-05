@@ -446,6 +446,7 @@ namespace TownOfHostY
                     case "/kick":
                     case "/ban":
                     case "/fm":
+                    case "/ms":
                     case "/start":
                     case "/cs":
                     case "/kill":

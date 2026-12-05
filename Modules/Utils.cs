@@ -1291,6 +1291,7 @@ public static class Utils
         sb.Append($"\n/end - 廃村にする(Shift+Enter+L と同じ)");
         sb.Append($"\n/mf - 会議を即座に終了する(Shift+Enter+M と同じ)");
         sb.Append("\n/fm - 強制会議");
+        sb.Append("\n/ms - 会議を強制スキップする(誰も追放されない)");
         sb.Append("\n/start <秒> - 開始 ・ /cs - 開始を止める");
         sb.Append("\n/kill <色・ID・名前> - その人を強制的に死亡させる(試合中)");
         sb.Append($"\n/brackout ・ /bo - {GetString("Command.killflashall")}");

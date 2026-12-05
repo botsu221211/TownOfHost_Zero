@@ -109,6 +109,7 @@ public static class Moderator
         ("ModCmdBo", new[] { "/bo" }),
         ("ModCmdKill", new[] { "/kill" }),
         ("ModCmdGhostWhisper", new[] { "/c" }),
+        ("ModCmdMs", new[] { "/ms" }),
     };
     private static readonly Dictionary<string, OptionItem> CommandOptions = new();
 
@@ -137,7 +138,7 @@ public static class Moderator
     // ───────────────────────── コマンド ─────────────────────────
     /// <summary>モデレーター用のコマンド(これ以外は今まで通り)</summary>
     private static bool IsModeratorCommand(string cmd)
-        => cmd is "/kick" or "/ban" or "/say" or "/end" or "/廃村" or "/mf" or "/fm" or "/start" or "/cs" or "/bo" or "/kill";
+        => cmd is "/kick" or "/ban" or "/say" or "/end" or "/廃村" or "/mf" or "/fm" or "/start" or "/cs" or "/bo" or "/kill" or "/ms";
 
     /// <summary>
     /// ホストのチャット・ゲストのチャットの両方から呼ぶ。モデレーター関係のコマンドなら処理して true を返す。
@@ -188,6 +189,10 @@ public static class Moderator
                 else Reply(sender, "/mf は会議中だけ使えます。");
                 break;
             case "/fm": HandleForceMeeting(sender); break;
+            case "/ms":
+                if (GameStates.IsMeeting && MeetingHud.Instance != null) ForceSkipMeeting(sender);
+                else Reply(sender, "/ms は会議中だけ使えます。");
+                break;
             case "/start": HandleStart(sender, args); break;
             case "/cs":
                 if (GameStates.IsCountDown) GameStartManager.Instance.ResetStartState();
@@ -437,6 +442,32 @@ public static class Moderator
         MeetingHud.Instance.RpcClose();
     }
 
+    /// <summary>
+    /// /ms: 今までの投票を全部消して、スキップで会議を終わらせる(誰も追放されない)
+    /// </summary>
+    public static void ForceSkipMeeting(PlayerControl sender)
+    {
+        if (!AmongUsClient.Instance.AmHost || MeetingHud.Instance == null) return;
+        Logger.Info($"{sender?.GetNameWithRole()} の /ms で会議を強制スキップします", nameof(Moderator));
+        Utils.SendMessageAutoSplit("会議を強制スキップしました。", true, IsHost(sender) ? "<color=#ffd84d>【ホスト】</color>" : Title);
+        var manager = MeetingVoteManager.Instance;
+        if (manager != null)
+        {
+            try
+            {
+                manager.ClearVotes();
+                // 途中で終わらせるので、まだ投票していない人に「未投票」の罰(投票モード)は適用しない
+                manager.EndMeeting(applyVoteMode: false);
+                return;
+            }
+            catch (Exception ex)
+            {
+                Logger.Exception(ex, nameof(Moderator));
+            }
+        }
+        MeetingHud.Instance.RpcClose();
+    }
+
     /// <summary>/h に足すモデレーター用コマンドの説明</summary>
     public static string HelpText()
     {
@@ -448,6 +479,7 @@ public static class Moderator
             ("/end", "/end - 廃村にする(試合中)"),
             ("/mf", "/mf - 会議を終わらせる(会議中)"),
             ("/fm", "/fm - 強制的に会議を開く(タスク中)"),
+            ("/ms", "/ms - 会議を強制スキップする(会議中・誰も追放されない)"),
             ("/start", "/start <秒> - 開始のカウントダウンを始める(ロビー)"),
             ("/cs", "/cs - 開始のカウントダウンを止める"),
             ("/bo", "/bo - 全員の画面を光らせる(試合中)"),
