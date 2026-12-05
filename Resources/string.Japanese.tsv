@@ -652,6 +652,10 @@ AssignAlgorithm.Fixed	固定
 AssignAlgorithm.Random	ランダム
 RoleTypeMin	%roleType%役職の最小人数
 RoleTypeMax	%roleType%役職の最大人数
+AssignByPlayerCount	人数ごとのアサイン数
+AssignByPlayerCountNotify	人数が変わってアサイン数が変わった時に全体通知
+AssignForPlayers	%count%人の時
+AssignByPlayerCountInfoLong	ロビーにいる人数ごとに、陣営のアサイン数(最小・最大)を決めておける機能。\nロビーの人数が変わると、その人数の設定がオンなら、陣営のアサイン数が自動でその値に変わる。\n(4人未満は4人、15人より多い時は15人の設定を使う)
 %roleTypes%Maximum	%roleTypes%の最大アサイン数
 FixedRole	役職を固定
 Role	役職

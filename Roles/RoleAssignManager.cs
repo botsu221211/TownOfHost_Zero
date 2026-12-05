@@ -17,6 +17,8 @@ namespace TownOfHostY.Roles
             private Func<int> min;
             public int Max => max();
             private Func<int> max;
+            public OptionItem MinOption { get; private set; }
+            public OptionItem MaxOption { get; private set; }
 
             private RandomAssignOptions(int id, OptionItem parent, CustomRoleTypes roleTypes, int maxCount)
             {
@@ -33,6 +35,8 @@ namespace TownOfHostY.Roles
                 minOption.ReplacementDictionary =
                 maxOption.ReplacementDictionary = replacementDictionary;
 
+                MinOption = minOption;
+                MaxOption = maxOption;
                 min = () => minOption.GetInt();
                 max = () => maxOption.GetInt();
 
@@ -69,6 +73,22 @@ namespace TownOfHostY.Roles
             RandomAssignOptions.Create(20, OptionAssignMode, CustomRoleTypes.Madmate);
             RandomAssignOptions.Create(30, OptionAssignMode, CustomRoleTypes.Crewmate);
             RandomAssignOptions.Create(40, OptionAssignMode, CustomRoleTypes.Neutral);
+            Modules.AssignByPlayerCount.SetupCustomOption((int)Options.offsetId.FeatSpecial + 1000, OptionAssignMode);
+        }
+        /// <summary>今、陣営ごとのアサイン数(ランダム)を使っているか</summary>
+        public static bool IsRandomAssign => AssignMode == AssignAlgorithm.Random;
+        /// <summary>陣営のアサイン数(最大)。ランダムでない時は null</summary>
+        public static int? GetTypeMax(CustomRoleTypes type)
+            => IsRandomAssign && RandomAssignOptionsCollection.TryGetValue(type, out var o) ? o.Max : null;
+        public static int? GetTypeMin(CustomRoleTypes type)
+            => IsRandomAssign && RandomAssignOptionsCollection.TryGetValue(type, out var o) ? o.Min : null;
+        /// <summary>陣営のアサイン数(最小・最大)の値を変える(人数ごとのアサイン数から)</summary>
+        public static void SetTypeMinMax(CustomRoleTypes type, int min, int max)
+        {
+            if (!RandomAssignOptionsCollection.TryGetValue(type, out var o)) return;
+            // 整数の設定は 0 から 1 ずつなので、値と番号が同じ
+            if (o.MinOption.CurrentValue != min) o.MinOption.SetValue(min);
+            if (o.MaxOption.CurrentValue != max) o.MaxOption.SetValue(max);
         }
         public static bool CheckRoleCount()
         {
