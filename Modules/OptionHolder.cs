@@ -863,6 +863,8 @@ public static class Options
         Modules.GuestCommands.SetupCustomOption((int)Options.offsetId.FeatOther + 3300);
         // 役職図鑑・称号
         Modules.RoleCollection.SetupCustomOption((int)Options.offsetId.FeatOther + 3400);
+        // 期間限定: クリスマス機能
+        Modules.Christmas.SetupCustomOption((int)Options.offsetId.FeatOther + 3500);
 
         TextOptionItem.Create((int)offsetId.GModeAdd, "Head.GameMode", TabGroup.ModMainSettings).SetColor(Color.yellow).SetGameMode(CustomGameMode.Standard);
         // シンクロカラーモード

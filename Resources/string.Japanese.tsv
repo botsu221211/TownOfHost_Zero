@@ -1808,6 +1808,9 @@ RoleCollectionMilestoneEvery	全員に知らせる図鑑の数(〇個ごと・0�
 RoleCollectionUseInGame	試合中も /rc を使える
 AwardsEnabled	称号を使う(/award)
 AwardsAnnounce	称号の獲得を全員に知らせる
+Head.Christmas	★期間限定: クリスマス機能
+ChristmasLoversBombOnly	ラバーズは爆破でしか死なない
+ChristmasRoleNotice	クリスマス役職がいる時通知(最初の会議)
 SantaKillCooldown	プレゼントクールタイム
 SantaGiftLimit	プレゼントの配布上限回数
 SantaCanTaskCount	能力を発揮するタスク数

@@ -74,8 +74,10 @@ public static class CustomRoleManager
         {
             if (killer.IsKiller)
             {
+                // 期間限定(クリスマス): ラバーズ・スカーレットの本命同士は普通のキルでは死なない
+                if (Modules.Christmas.LoversGuard(info)) { }
                 // ガーディング属性によるガード
-                if (Guarding.OnCheckMurder(info)) { }
+                else if (Guarding.OnCheckMurder(info)) { }
                 // メディックの対象プレイヤー
                 else if (Medic.GuardPlayerCheckMurder(info)) { }
                 // 背徳者の対象プレイヤー

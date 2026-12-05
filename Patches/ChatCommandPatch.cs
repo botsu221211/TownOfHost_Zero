@@ -402,6 +402,11 @@ namespace TownOfHostY
                         canceled = true;
                         Modules.Awards.Show(PlayerControl.LocalPlayer);
                         break;
+                    // 期間限定の隠しコマンド(ヘルプには載せない)。期間外はふつうの発言として流す
+                    case "/christmas":
+                        canceled = Modules.Awards.ChristmasCommand(PlayerControl.LocalPlayer);
+                        break;
+
                     // ロビー投票(/map /gr で一覧 → /select で候補 → /vote で投票 → /ve で締め切り)
                     case "/map":
                         canceled = true;
@@ -1194,6 +1199,11 @@ namespace TownOfHostY
                 case "/awards":
                     Modules.Awards.Show(player);
                     break;
+                // 期間限定の隠しコマンド(ヘルプには載せない)
+                case "/christmas":
+                    Modules.Awards.ChristmasCommand(player);
+                    break;
+
                 // ロビー投票(ゲストは /vote 番号 だけ。締め切りはホストのみ)
                 case "/vote":
                     Modules.LobbyVote.Vote(player, args);

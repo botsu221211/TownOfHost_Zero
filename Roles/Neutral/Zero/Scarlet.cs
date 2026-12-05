@@ -101,6 +101,12 @@ public sealed class Scarlet : RoleBase, IKiller
     }
 
     private bool IsHonmei(byte id) => honmei != byte.MaxValue && honmei == id;
+
+    /// <summary>スカーレットと本命の組(両方生きている時)にいる人か(クリスマス機能のラバーズ保護で使う)</summary>
+    public static bool IsInHonmeiPair(byte id)
+        => Instances.Any(s => s.honmei != byte.MaxValue && s.Player != null && s.Player.IsAlive()
+            && Utils.GetPlayerById(s.honmei) is PlayerControl h && h.IsAlive()
+            && (s.Player.PlayerId == id || s.honmei == id));
     private bool IsLover(byte id) => IsHonmei(id) || keeps.Contains(id);
 
     // ───── キルボタン = キープにする ─────

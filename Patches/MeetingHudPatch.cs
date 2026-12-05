@@ -138,6 +138,8 @@ public static class MeetingHudPatch
             MeetingVoteManager.Start();
             // 初めて引いた役職のお知らせ(本人にだけ)
             Modules.RoleCollection.SendNewRoleNotices();
+            // 期間限定(クリスマス): クリスマス役職がいる時の通知(最初の会議だけ・全員)
+            Modules.Christmas.OnMeetingStart();
 
             SoundManager.Instance.ChangeAmbienceVolume(0f);
             if (!GameStates.IsModHost) return;
