@@ -535,6 +535,7 @@ public enum CustomRoles
     MadGuesser,
     MadConnecter,
     MadUnknown,
+    MadLaser,
     MadFriedPotato,
     Calling,
 

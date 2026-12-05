@@ -149,6 +149,7 @@ MadScientist	マッド科学者
 MadGuesser	マッドゲッサー
 MadConnecter	マッドコネクター
 MadUnknown	マッドアンノウン
+MadLaser	マッドレーザー
 MadFriedPotato	マッドフライドチキン
 SKMadmate	サイドキックマッドメイト
 	
@@ -163,6 +164,7 @@ MadScientistInfo	バイタルを見ながら援助しろ
 MadGuesserInfo	推測して撃ち抜こう
 MadConnecterInfo	インポスターと内通し合え
 MadUnknownInfo	さあ、正体不明の怪奇に怯えるがいい
+MadLaserInfo	レーザーで最後の悪あがきをせよ
 MadFriedPotatoInfo	悪い悪いフライドチキン
 SKMadmateInfo	あなたはマッドに任命された
 	
@@ -176,6 +178,7 @@ MadScientistInfoLong	[インポスター陣営]:\nクルーだがインポスタ
 MadGuesserInfoLong	(インポスター陣営):\n会議中に他のプレイヤーの役職を当てる事でそのプレイヤーを死亡(死因:射殺)させることができる。\nなお役職の推測をミスした場合、自身が死亡(死因:誤爆)する。
 MadConnecterInfoLong	[インポスター陣営]\nクルーだがインポスターの味方。\n専用タスク(表示されたベントに入る)を終えるとインポスターが分かる。その後インポスターにキルボタンを押すと、互いに認識でき、位置が矢印で表示される。\n設定で、タスク数に応じてインポスターの役職や死体への矢印が分かる。
 MadUnknownInfoLong	[インポスター陣営(マッドメイト)]\n[キルボタン]：インポスター陣営にだけ見える印(?)を付ける(キルはしない)。ベントに入ると自分にも付けられる。\n[ファントムボタン]：印の付いた人の色を変え、名前を「？？？」にする(自分が死ぬまで続く)。\n使う前に会議になると印は消える。
+MadLaserInfoLong	[インポスター陣営(マッドメイト)]\nインポスターが全滅するとレーザー(波動砲)が解禁されるマッドです。通常キルはできません。\n解禁されるとファントムのボタンでレーザーを撃てる(チャージ → ビーム。設定回数まで)。\nインポスターが全滅しても、レーザーが残っている間はクルーは勝てない。撃ち切るか死ぬとクルーの勝ち。レーザーでクルーを全滅させるとインポスター陣営の勝ち。
 MadFriedPotatoInfoLong	[インポスター陣営(マッドメイト)]\n判定はクルー。個人秘匿(/c)で送ると、名前が「フライドチキン」として届く(クルーのフライドチキンと見分けられない)。\nキルされると、次の会議で全員に通知される。\n設定でベントが使える。
 SKMadmateInfoLong	(インポスター陣営):\n変身した際に一番近かった人がなれる役職。タスクはない。
 	
@@ -1773,6 +1776,8 @@ MadUnknownPhantomUses	ファントムの使用回数
 WaveCannonCooldown	波動砲のクール
 WaveCannonChargeTime	波動砲のチャージ時間
 WaveCannonSyncKillCooldown	撃った後にキルクールもリセット
+MadLaserCooldown	レーザーのクール
+MadLaserUses	使用回数
 FrenzyVision	視界倍率
 SpeedStarInterval	速度変化秒数
 SpeedStarMinRate	速度変化最小倍率

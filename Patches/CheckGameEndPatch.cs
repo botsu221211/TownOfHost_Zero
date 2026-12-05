@@ -507,7 +507,14 @@ namespace TownOfHostY
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
                 }
-                else if (Jackal == 0 && Pirate == 0 && Imp == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0) //クルー勝利
+                else if (Jackal == 0 && Pirate == 0 && Imp == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0
+                    && Roles.Madmate.MadLaser.AnyArmed() && Main.AllAlivePlayerControls.All(p => p.GetCustomRole().IsImpostorTeam())) //マッドレーザーがクルーを全滅させた: インポスター陣営の勝利
+                {
+                    reason = GameOverReason.ImpostorsByKill;
+                    CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Impostor);
+                }
+                else if (Jackal == 0 && Pirate == 0 && Imp == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0
+                    && !Roles.Madmate.MadLaser.AnyArmed()) //クルー勝利(インポスターが全滅しても、レーザーが残っているマッドレーザーがいる間は勝てない)
                 {
                     reason = GameOverReason.CrewmatesByVote;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Crewmate);
