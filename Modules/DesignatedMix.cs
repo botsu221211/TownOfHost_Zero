@@ -60,7 +60,7 @@ public static class DesignatedMix
 
     private static string Title => "<color=#ffb347>【指定闇鍋】</color>";
     private static string GuideText()
-        => $"役職を全部リセットしました。\n<color=yellow>/add 役職名</color>(または /追加 役職名)で、1人 {Limit} 個まで好きな役職を入れられます(出現率100%・最大1)。\n(例) /add シェリフ\n※すでに入っている役職は入れられません\n※/cmd add 役職名 と打つと、打った文が他の人に見えません";
+        => $"役職を全部リセットしました。\n<color=yellow>/add 役職名</color>(または /追加 役職名)で、1人 {Limit} 個まで好きな役職を入れられます(出現率100%・最大1)。\n(例) /add シェリフ\n※すでに入っている役職は入れられません\n※陣営ごとに「その陣営のアサイン数 × 1人が入れられる数」までです\n※/cmd add 役職名 と打つと、打った文が他の人に見えません";
 
     /// <summary>入室した人に、指定闇鍋の最中なら使い方を知らせる</summary>
     public static void SendGuideTo(PlayerControl player)
@@ -119,6 +119,14 @@ public static class DesignatedMix
             return;
         }
 
+        // 陣営ごとの上限: その陣営のアサイン数 × 1人が入れられる数 まで
+        if (TryGetTypeCap(role.Value, out var type, out var assign, out var cap) && CountEnabled(type) + 1 > cap)
+        {
+            var typeName = Translator.GetString($"CustomRoleTypes.{type}");
+            Reply($"無効です。{typeName}の役職は、アサイン数 {assign} × 1人が入れられる数 {Limit} = {cap} 個までです。\n(もう {CountEnabled(type)} 個入っています)");
+            return;
+        }
+
         ZeroSettingUI.SetRole(role.Value, true);
         if (!picks.TryGetValue(key, out var list)) picks[key] = list = new();
         list.Add(role.Value);
@@ -129,6 +137,34 @@ public static class DesignatedMix
         Utils.SendMessageAutoSplit($"{coloredRole} が追加されました。", true, Title);
         Reply($"{coloredRole} を入れました。" + Remaining(player));
     }
+
+    /// <summary>
+    /// その役職の陣営の上限(アサイン数 × 1人が入れられる数)。
+    /// アサインモードがランダムなら陣営の最大アサイン数、固定ならインポスターだけ本編のインポスターの人数を使う
+    /// </summary>
+    private static bool TryGetTypeCap(CustomRoles role, out CustomRoleTypes type, out int assign, out int cap)
+    {
+        type = role.GetCustomRoleTypes();
+        assign = 0;
+        cap = 0;
+        if (role.IsAddOn() || type is not (CustomRoleTypes.Impostor or CustomRoleTypes.Madmate or CustomRoleTypes.Crewmate or CustomRoleTypes.Neutral))
+            return false;
+        var max = Roles.RoleAssignManager.GetTypeMax(type);
+        if (max == null)
+        {
+            if (type != CustomRoleTypes.Impostor) return false;
+            max = Main.NormalOptions.NumImpostors;
+        }
+        assign = max.Value;
+        cap = assign * Limit;
+        return true;
+    }
+
+    /// <summary>今入っている(出現率が 0% でない)その陣営の役職の数</summary>
+    private static int CountEnabled(CustomRoleTypes type)
+        => Options.CustomRoleSpawnChances.Count(kv =>
+            !kv.Key.IsAddOn() && kv.Key.GetCustomRoleTypes() == type && kv.Value.GetInt() > 0
+            && kv.Value.Tab != TabGroup.ModMainSettings && !kv.Value.IsHiddenOn(Options.CurrentGameMode));
 
     /// <summary>部屋を抜けた人が入れた役職をオフにする</summary>
     public static void OnPlayerLeft(string friendCode, string playerName)
