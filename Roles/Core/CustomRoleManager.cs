@@ -72,7 +72,10 @@ public static class CustomRoleManager
         // キラーがキル能力持ちなら
         if (killerRole is IKiller killer)
         {
-            if (killer.IsKiller)
+            // サンタのプレゼント・ルドルフの任命は殺さないので、ガード(ガーディング・メディックなど)や
+            // ターゲット側のキルされた時の処理(シュレディンガーの猫など)は動かさない
+            var isGift = attemptKiller.Is(CustomRoles.Santa) || attemptKiller.Is(CustomRoles.Rudolph);
+            if (killer.IsKiller && !isGift)
             {
                 // 期間限定(クリスマス): ラバーズ・スカーレットの本命同士は普通のキルでは死なない
                 if (Modules.Christmas.LoversGuard(info)) { }
