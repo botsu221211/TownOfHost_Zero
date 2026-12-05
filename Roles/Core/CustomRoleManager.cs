@@ -519,6 +519,7 @@ public enum CustomRoles
     EvilAnt,
     Frenzy,
     NoLimiter,
+    WaveCannon,
 
     Godfather,
     Janitor,

@@ -1786,6 +1786,8 @@ public static class Utils
 
             // ミーティングテキスト
             string name = MeetingDisplayText.AddTextForVanilla(seer, SelfName.ToString(), SelfSuffix.ToString(), SelfRoleName, isForMeeting);
+            // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする
+            if (Modules.WaveCannonBeam.TryGetName(seer, seer, isForMeeting, out var waveName)) name = waveName;
             //適用
             seer.RpcSetNamePrivate(name, true, force: NoCache);
 
@@ -1806,6 +1808,7 @@ public static class Utils
                 || (IsActive(SystemTypes.Comms) && Options.CommsCamouflage.GetBool())   //カモフラオプションがない時は通さない
                 || NoCache
                 || ForceLoop
+                || Modules.WaveCannonBeam.AnyActive
                 || Options.IsCCMode
                 || Options.GetNameChangeModes() == NameChange.Crew
                 || (CustomRoles.Workaholic.IsEnable() && Workaholic.Seen)
@@ -1886,6 +1889,8 @@ public static class Utils
                     // バニラ視点にMOD名/Versionを記載
                     TargetName = MeetingDisplayText.AddTextForVanilla(target, TargetName, TargetSuffix.ToString(), TargetRoleText, isForMeeting);
 
+                    // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする
+                    if (Modules.WaveCannonBeam.TryGetName(seer, target, isForMeeting, out var targetWaveName)) TargetName = targetWaveName;
                     //適用
                     target.RpcSetNamePrivate(TargetName, true, seer, force: NoCache);
 

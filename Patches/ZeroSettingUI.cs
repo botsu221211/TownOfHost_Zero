@@ -163,6 +163,7 @@ public static class ZeroSettingUI
         CustomRoles.EvilAnt,
         CustomRoles.Frenzy,
         CustomRoles.MadUnknown,
+        CustomRoles.WaveCannon, // SuperNewRoles から移植
         CustomRoles.FriedPotato,
         CustomRoles.MadFriedPotato,
         CustomRoles.SpeedStar,

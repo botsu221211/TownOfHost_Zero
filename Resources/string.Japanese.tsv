@@ -66,6 +66,7 @@ Mimic	ミミック
 EvilAnt	イビルアント
 HalfKiller	ハーフキラー
 Frenzy	フレンジー
+WaveCannon	波動砲
 	
 CustomImpostorInfo	あんな能力も使えるようになりました
 EvilWatcherInfo	みんなの投票に目を光らせよう
@@ -101,6 +102,7 @@ MimicInfo	君にならないと生きていけない...
 EvilAntInfo	忍び込み、死体を盗め
 HalfKillerInfo	このキルはいつか喉元に届く
 FrenzyInfo	周りなど気にしない
+WaveCannonInfo	波動砲で敵を一掃しろ
 	
 CustomImpostorInfoLong	ホストが設定した属性を持つインポスター。
 EvilWatcherInfoLong	船員全員が誰に投票したかの情報を得る。
@@ -133,6 +135,7 @@ MimicInfoLong	(インポスター陣営):\nシェイプ中は自殺クールが1
 EvilAntInfoLong	[インポスター陣営]\n死体の近くでシェイプし、設定秒数動かずにいると死体を盗んでカウントが1増える(名前の横に表示)。\n会議で自投票してから誰かに投票すると、カウントの数だけその人に票を足せる(設定回数まで)。\n設定がオンなら、盗んだ死体は通報できなくなる。
 HalfKillerInfoLong	(インポスター陣営):\nキルクールが短い代わりに、同じ相手を2回キルしないと倒せない。\n1回目のキルでは相手は死なず、自分にだけ見える印(◆)が付く。\n印が付いているプレイヤーをキルすると、その相手は死亡する。
 FrenzyInfoLong	(インポスター陣営):\n視界が狭い代わりに、短いキルクールを持つインポスター。\nまた、味方のインポスターをキルすることもできる。
+WaveCannonInfoLong	(インポスター陣営):\n[ファントムボタン]：波動砲を撃つ。チャージの間はその場から動けない。\nチャージが終わると、向いている方向にビームが出る。ビームの線の上にいる人は死ぬ(インポスターには当たらない)。\n会議・はしごなどでキャンセルされる。\n(SuperNewRolesから移植)
 	
 # マッド役職	
 	
@@ -1242,6 +1245,7 @@ DeathReason.IgnitionBombed	爆死
 DeathReason.Eaten	捕食
 DeathReason.Starved	餓死
 DeathReason.Despair	絶望死
+DeathReason.Evaporation	蒸発
 Alive	生存
 Win	勝利
 	
@@ -1763,6 +1767,9 @@ AbandonGameConfirm	<color=#ffd84d>もう一度押すと廃村</color>
 AbandonGameUnavailable	試合中のホストのみ
 MadUnknownPhantomCooldown	ファントムクール
 MadUnknownPhantomUses	ファントムの使用回数
+WaveCannonCooldown	波動砲のクール
+WaveCannonChargeTime	波動砲のチャージ時間
+WaveCannonSyncKillCooldown	撃った後にキルクールもリセット
 FrenzyVision	視界倍率
 SpeedStarInterval	速度変化秒数
 SpeedStarMinRate	速度変化最小倍率
