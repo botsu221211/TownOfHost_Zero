@@ -29,6 +29,7 @@ public static class GuestCommands
         ("GuestCmdKillFlash", new[] { "/killflash", "/kf" }),
         ("GuestCmdVote", new[] { "/vote" }),
         ("GuestCmdRoleCollection", new[] { "/rc", "/rolecollection", "/rolescollection" }),
+        ("GuestCmdAward", new[] { "/award", "/awards" }),
     };
     private static readonly Dictionary<string, OptionItem> Options = new();
 

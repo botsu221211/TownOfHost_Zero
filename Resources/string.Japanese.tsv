@@ -1800,6 +1800,14 @@ GuestCmdAdd	/add(指定闇鍋)
 GuestCmdKillFlash	/kf(キルフラッシュ)
 GuestCmdVote	/vote(ロビー投票)
 GuestCmdRoleCollection	/rc(役職図鑑)
+GuestCmdAward	/award(称号)
+Head.RoleCollection	★役職図鑑
+RoleCollectionEnabled	役職図鑑を使う
+RoleCollectionNotifyNew	初めての役職を本人に知らせる
+RoleCollectionMilestoneEvery	全員に知らせる図鑑の数(〇個ごと・0で知らせない)
+RoleCollectionUseInGame	試合中も /rc を使える
+AwardsEnabled	称号を使う(/award)
+AwardsAnnounce	称号の獲得を全員に知らせる
 SantaKillCooldown	プレゼントクールタイム
 SantaGiftLimit	プレゼントの配布上限回数
 SantaCanTaskCount	能力を発揮するタスク数

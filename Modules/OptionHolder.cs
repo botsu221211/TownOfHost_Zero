@@ -861,6 +861,8 @@ public static class Options
         Modules.TeamChat.SetupCustomOption((int)Options.offsetId.FeatOther + 3100);
         Modules.CoCommand.SetupCustomOption((int)Options.offsetId.FeatOther + 3200);
         Modules.GuestCommands.SetupCustomOption((int)Options.offsetId.FeatOther + 3300);
+        // 役職図鑑・称号
+        Modules.RoleCollection.SetupCustomOption((int)Options.offsetId.FeatOther + 3400);
 
         TextOptionItem.Create((int)offsetId.GModeAdd, "Head.GameMode", TabGroup.ModMainSettings).SetColor(Color.yellow).SetGameMode(CustomGameMode.Standard);
         // シンクロカラーモード

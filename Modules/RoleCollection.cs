@@ -37,6 +37,41 @@ public static class RoleCollection
     private static readonly List<(string name, int count)> pendingMilestones = new();
     private static bool lobbyNoticeScheduled;
 
+    /******** 設定(MOD の設定の「役職図鑑」の欄) ********/
+
+    private static OptionItem OptEnabled;
+    private static OptionItem OptNotifyNew;
+    private static OptionItem OptMilestoneEvery;
+    private static OptionItem OptUseInGame;
+    private static OptionItem OptAwards;
+    private static OptionItem OptAwardsAnnounce;
+
+    public static void SetupCustomOption(int id)
+    {
+        TextOptionItem.Create(id, "Head.RoleCollection", TabGroup.ModMainSettings)
+            .SetColor(new UnityEngine.Color32(255, 183, 213, 255))
+            .SetGameMode(CustomGameMode.All);
+        OptEnabled = BooleanOptionItem.Create(id + 1, "RoleCollectionEnabled", true, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.All);
+        OptNotifyNew = BooleanOptionItem.Create(id + 2, "RoleCollectionNotifyNew", true, TabGroup.ModMainSettings, false)
+            .SetParent(OptEnabled).SetGameMode(CustomGameMode.All);
+        OptMilestoneEvery = IntegerOptionItem.Create(id + 3, "RoleCollectionMilestoneEvery", new(0, 100, 5), 10, TabGroup.ModMainSettings, false)
+            .SetValueFormat(OptionFormat.Pieces)
+            .SetParent(OptEnabled).SetGameMode(CustomGameMode.All);
+        OptUseInGame = BooleanOptionItem.Create(id + 4, "RoleCollectionUseInGame", false, TabGroup.ModMainSettings, false)
+            .SetParent(OptEnabled).SetGameMode(CustomGameMode.All);
+        OptAwards = BooleanOptionItem.Create(id + 5, "AwardsEnabled", true, TabGroup.ModMainSettings, false)
+            .SetParent(OptEnabled).SetGameMode(CustomGameMode.All);
+        OptAwardsAnnounce = BooleanOptionItem.Create(id + 6, "AwardsAnnounce", true, TabGroup.ModMainSettings, false)
+            .SetParent(OptAwards).SetGameMode(CustomGameMode.All);
+    }
+    public static bool Enabled => OptEnabled?.GetBool() ?? true;
+    private static bool NotifyNew => OptNotifyNew?.GetBool() ?? true;
+    /// <summary>全員に知らせる図鑑の数(〇個ごと)。0 なら知らせない</summary>
+    private static int MilestoneEvery => OptMilestoneEvery?.GetInt() ?? 10;
+    public static bool AwardsEnabled => Enabled && (OptAwards?.GetBool() ?? true);
+    public static bool AwardsAnnounce => OptAwardsAnnounce?.GetBool() ?? true;
+
     /******** 保存 ********/
 
     private static void EnsureLoaded()
@@ -79,7 +114,7 @@ public static class RoleCollection
     }
 
     /// <summary>その人の図鑑のキー(フレンドコード。無ければ PUID。どちらも無ければ登録しない)</summary>
-    private static string KeyOf(PlayerControl pc)
+    public static string KeyOf(PlayerControl pc)
     {
         var client = pc?.GetClient();
         var fc = client?.FriendCode;
@@ -89,7 +124,7 @@ public static class RoleCollection
         return null;
     }
 
-    private static string PlainName(PlayerControl pc)
+    public static string PlainName(PlayerControl pc)
     {
         if (pc == null) return "";
         if (Main.AllPlayerNames != null && Main.AllPlayerNames.TryGetValue(pc.PlayerId, out var n) && !string.IsNullOrEmpty(n)) return n;
@@ -146,10 +181,11 @@ public static class RoleCollection
     public static void OnRolesAssigned()
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        pendingNew.Clear();
+        if (!Enabled) return;
         try
         {
             EnsureLoaded();
-            pendingNew.Clear();
             bool changed = false;
             foreach (var pc in Main.AllPlayerControls)
             {
@@ -160,12 +196,17 @@ public static class RoleCollection
                 if (key == null) continue;
                 if (!entries.TryGetValue(key, out var e)) entries[key] = e = new Entry();
                 e.Name = PlainName(pc);
-                if (!e.Roles.Add(role)) continue;
+                if (!e.Roles.Add(role))
+                {
+                    CheckAwards(pc);
+                    continue;
+                }
                 changed = true;
-                pendingNew[pc.PlayerId] = role;
+                if (NotifyNew) pendingNew[pc.PlayerId] = role;
                 var count = e.Roles.Count(r => AllRoles.Contains(r));
                 Logger.Info($"{e.Name} の図鑑に {role} を登録 ({count}個)", nameof(RoleCollection));
-                if (count % 10 == 0) pendingMilestones.Add((e.Name, count));
+                if (MilestoneEvery > 0 && count % MilestoneEvery == 0) pendingMilestones.Add((e.Name, count));
+                if (count >= ZeroDoctorCount && AwardsEnabled) Awards.Grant(key, e.Name, "ZeroDoctor");
             }
             if (changed) Save();
         }
@@ -173,6 +214,20 @@ public static class RoleCollection
         {
             Logger.Warn($"図鑑の登録に失敗: {ex}", nameof(RoleCollection));
         }
+    }
+
+    /// <summary>称号「Zero博士」がもらえる図鑑の数</summary>
+    private const int ZeroDoctorCount = 100;
+
+    /// <summary>図鑑でもらえる称号を確かめて渡す(前から条件を満たしていた人にも渡すため、毎試合と /award で呼ぶ)</summary>
+    public static void CheckAwards(PlayerControl pc)
+    {
+        if (!AmongUsClient.Instance.AmHost || !AwardsEnabled) return;
+        EnsureLoaded();
+        var key = KeyOf(pc);
+        if (key == null || !entries.TryGetValue(key, out var e)) return;
+        if (e.Roles.Count(r => AllRoles.Contains(r)) >= ZeroDoctorCount)
+            Awards.Grant(key, PlainName(pc), "ZeroDoctor");
     }
 
     /// <summary>初めて引いた役職を本人に知らせる(最初の会議の始め・ロビーに戻った後)</summary>
@@ -197,7 +252,7 @@ public static class RoleCollection
     public static void OnHostReturnedToLobby()
     {
         if (!AmongUsClient.Instance.AmHost || lobbyNoticeScheduled) return;
-        if (pendingNew.Count == 0 && pendingMilestones.Count == 0) return;
+        if (pendingNew.Count == 0 && pendingMilestones.Count == 0 && !Awards.HasPending) return;
         lobbyNoticeScheduled = true;
         // 試合結果(入ってきた人ごとに 3 秒後)・キルログの後になるよう待つ
         _ = new LateTask(() =>
@@ -215,6 +270,8 @@ public static class RoleCollection
                 Logger.Info($"図鑑の達成: {name} {count}個", nameof(RoleCollection));
             }
             pendingMilestones.Clear();
+            // 称号を獲得した人(全員に知らせる)
+            Awards.SendPendingNotices();
         }, 8f, "RoleCollection.LobbyNotice");
     }
 
@@ -224,7 +281,12 @@ public static class RoleCollection
     public static void Show(PlayerControl player, string filterArg)
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
-        if (!GameStates.IsLobby)
+        if (!Enabled)
+        {
+            Utils.SendMessageAutoSplit("役職図鑑はオフになっています。", true, Title, player.PlayerId);
+            return;
+        }
+        if (!GameStates.IsLobby && !(OptUseInGame?.GetBool() ?? false))
         {
             Utils.SendMessageAutoSplit("/rc はロビーでだけ使えます。", true, Title, player.PlayerId);
             return;

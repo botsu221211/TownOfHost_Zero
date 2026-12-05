@@ -396,6 +396,12 @@ namespace TownOfHostY
                         Modules.RoleCollection.Show(PlayerControl.LocalPlayer, args.Length > 2 ? args[2] : "");
                         break;
 
+                    // 称号(/award)
+                    case "/award":
+                    case "/awards":
+                        canceled = true;
+                        Modules.Awards.Show(PlayerControl.LocalPlayer);
+                        break;
                     // ロビー投票(/map /gr で一覧 → /select で候補 → /vote で投票 → /ve で締め切り)
                     case "/map":
                         canceled = true;
@@ -1183,6 +1189,11 @@ namespace TownOfHostY
                     Modules.RoleCollection.Show(player, args.Length > 2 ? args[2] : "");
                     break;
 
+                // 称号(/award)
+                case "/award":
+                case "/awards":
+                    Modules.Awards.Show(player);
+                    break;
                 // ロビー投票(ゲストは /vote 番号 だけ。締め切りはホストのみ)
                 case "/vote":
                     Modules.LobbyVote.Vote(player, args);
