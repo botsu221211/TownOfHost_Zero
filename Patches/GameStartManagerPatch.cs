@@ -265,13 +265,13 @@ namespace TownOfHostY
                     }
 
 
-                    if (Main.NormalOptions != null && Main.NormalOptions.KillCooldown <= 10f)
+                    /*if (Main.NormalOptions != null && Main.NormalOptions.KillCooldown <= 10f)
                     {
                         var killCooldownMsg = Utils.ColorString(Color.red, $"キルクールタイムは10秒より大きく設定してください。(現在: {Main.NormalOptions.KillCooldown:0.0}秒)");
                         Logger.SendInGame(killCooldownMsg);
                         Utils.SendMessageAutoSplit(killCooldownMsg, true);
                         return false;
-                    }
+                    }*/
 
                     RoleAssignManager.CheckRoleCount();
 
