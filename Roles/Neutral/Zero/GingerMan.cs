@@ -43,6 +43,7 @@ namespace TownOfHostY.Roles.Neutral
             if (AddWinCount is 0) AddWinCount = 999;
             Count = 0;
             WinWait = false;
+            Wined = false;
             PublicedPlayers.Clear();
         }
         private static OptionItem OptionWinPriority; static int WinPriority; //勝利優先度
@@ -54,6 +55,7 @@ namespace TownOfHostY.Roles.Neutral
         List<byte> PublicedPlayers = new(); //役公開した人
         bool WinWait; //勝利待ちか
         int Count; //名乗った回数
+        bool Wined; //単独勝利してるか　重複勝利防止用
         private static void SetupOptionItem()
         {
             OptionWinPriority = IntegerOptionItem.Create(RoleInfo, 9, "FirstVictimWinPriority", new(0, 100, 1), 50, false);
@@ -66,7 +68,7 @@ namespace TownOfHostY.Roles.Neutral
                 .SetValueFormat(OptionFormat.Seconds);
             OptionNeedMeeting = BooleanOptionItem.Create(RoleInfo, 14, "GingerManMeeting", false, false);
         }
-        public bool CheckWin(ref CustomRoles winnerRole) => AddWinCount <= 0 || WinWait;
+        public bool CheckWin(ref CustomRoles winnerRole) => (AddWinCount <= 0 || WinWait) && !Wined;
         public bool IsKiller => false;
         public float CalculateKillCooldown() => KillCooldown;
         public bool CanUseImpostorVentButton() => CanVent;
@@ -110,8 +112,10 @@ namespace TownOfHostY.Roles.Neutral
         }
         void Win()
         {
+            if (Wined) return;
             if (CustomWinnerHolder.SetPriorityWinner(CustomWinner.GingerMan, WinPriority, new[] { Player.PlayerId }))
             {
+                Wined = true;
                 CustomWinnerHolder.NeutralWinnerIds.Add(Player.PlayerId);
             }
         }
