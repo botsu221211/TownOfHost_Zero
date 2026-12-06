@@ -184,15 +184,17 @@ public static class WerewolfMode
             .Select(kv => kv.Key).ToList();
         if (exiled.Count == 0) return;
         foreach (var id in exiled) toldExiled.Add(id);
-        var lines = exiled.Select(id =>
-        {
-            var role = PlayerState.GetByPlayerId(id).GetNowMainRole();
-            var name = Main.AllPlayerNames.TryGetValue(id, out var n) ? n : "";
-            return $"{name} は {Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))} でした。";
-        });
+        // 霊媒師の設定(霊視できる回数・陣営だけ表示・キル役職だけ・番犬はインポスター)は霊媒師の表示に任せる
         foreach (var pc in Main.AllAlivePlayerControls.Where(p => p.Is(CustomRoles.Psychic)))
-            Utils.SendMessageAutoSplit("霊視の結果(追放された人)\n" + string.Join("\n", lines), true,
+        {
+            if (pc.GetRoleClass() is not Roles.Crewmate.Psychic psychic) continue;
+            var names = exiled.Where(psychic.RevealInMeeting)
+                .Select(id => Main.AllPlayerNames.TryGetValue(id, out var n) ? n : "").ToList();
+            if (names.Count == 0) continue;
+            Utils.SendMessageAutoSplit($"{string.Join("・", names)} を霊視しました。結果は名前の所に出ます。", true,
                 Utils.ColorString(Utils.GetRoleColor(CustomRoles.Psychic), "【霊媒師】"), pc.PlayerId);
+        }
+        Utils.NotifyRoles(isForMeeting: true, NoCache: true);
     }
 
     /// <summary>
@@ -294,7 +296,10 @@ public static class WerewolfMode
     /// <summary>その場で撃つ(シェリフ・ナイスゲッサー・ニムロッド)。クルーを撃つと自分が死ぬ</summary>
     private static void Shoot(PlayerControl shooter, PlayerControl target)
     {
-        bool misfire = target.GetCustomRole().IsCrewmate();
+        // シェリフはシェリフの設定(マッドメイト・第三陣営をキルできるか)どおり。ほかはクルーを撃つと誤射
+        bool misfire = shooter.Is(CustomRoles.Sheriff)
+            ? !Roles.Crewmate.Sheriff.CanBeKilledBy(target)
+            : target.GetCustomRole().IsCrewmate();
         var victim = misfire ? shooter : target;
         Logger.Info($"人狼モードで撃った: {shooter.GetNameWithRole()} => {target.GetNameWithRole()}{(misfire ? " (誤射で自分が死ぬ)" : "")}", nameof(WerewolfMode));
         MeetingKill(shooter, victim, misfire ? CustomDeathReason.Misfire : CustomDeathReason.Kill);
@@ -356,6 +361,16 @@ public static class WerewolfMode
             ExecutingKill = true;
             try
             {
+                // キル能力の無い役職(ニートなど)のキルは、普通の処理では守り(メディック・ガーディングなど)を通らないので、ここで先に通す
+                if (killer.GetRoleClass() is not Roles.Core.Interfaces.IKiller)
+                {
+                    var guardInfo = new MurderInfo(killer, target, target, target);
+                    if (!CustomRoleManager.RunGuards(guardInfo, target.GetRoleClass()) || !guardInfo.CanKill)
+                    {
+                        Logger.Info($"夜のキルは守られた: {killer.GetNameWithRole()} => {target.GetNameWithRole()}", nameof(WerewolfMode));
+                        continue;
+                    }
+                }
                 // 離れていてもキルできるように、見た目は本人が倒れる形にする(役職のキルの処理・守りなどは普通に通る)
                 CustomRoleManager.OnCheckMurder(killer, target, target, target, killerMyselfInvoke: true);
             }

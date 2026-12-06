@@ -36,6 +36,8 @@ public static class SabotageSystemTypeUpdateSystemPatch
         //HASモードではサボタージュ不可
         if (Options.CurrentGameMode == CustomGameMode.HideAndSeek || Options.IsStandardHAS) return false;
         if (Options.IsCCMode) return false;
+        // 人狼モードではサボタージュ不可(重大なサボタージュ中は強制会議を開けず、試合が止まるため)
+        if (WerewolfMode.InGame) return false;
         if (!CustomRoleManager.OnSabotage(player, nextSabotage))
         {
             return false;

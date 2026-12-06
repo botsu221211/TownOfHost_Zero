@@ -89,17 +89,27 @@ namespace TownOfHostY.Roles.Neutral
             if (pc.Is(CustomRoles.GingerMan)) return false;
             return true;
         }
+        /// <summary>
+        /// 1人だけに付けても壊れない属性。ラバーズ・宿敵(相手が要る)、ラストインポスター(インポスター専用)、
+        /// ワークホース(タスクが増える)、チェインシフター(役職と組)は付けない
+        /// </summary>
+        static readonly CustomRoles[] GivableAddons =
+        {
+            CustomRoles.AddWatch, CustomRoles.AddLight, CustomRoles.AddSeer, CustomRoles.Autopsy, CustomRoles.Revenger,
+            CustomRoles.Management, CustomRoles.Sending, CustomRoles.TieBreaker, CustomRoles.Loyalty, CustomRoles.PlusVote,
+            CustomRoles.Guarding, CustomRoles.AddBait, CustomRoles.Refusing, CustomRoles.Revealer, CustomRoles.Sunglasses,
+            CustomRoles.Clumsy, CustomRoles.InfoPoor, CustomRoles.NonReport,
+        };
+        /// <summary>付ける属性を選ぶ(付けられる物が無ければ NotAssigned)</summary>
         static CustomRoles SelectRandomAddon(PlayerControl target)
         {
             bool isMadmate = target.Is(CustomRoleTypes.Madmate);
-            CustomRoles addon;
-            do
-            {
-                addon = EnumHelper.GetRandomEnumInRange(CustomRoles.StartAddon, CustomRoles.MaxAddon);
-            }
-            while (!isMadmate && addon is CustomRoles.Loyalty);
-
-            return addon;
+            var owned = target.GetCustomSubRoles();
+            var candidates = GivableAddons
+                .Where(addon => (isMadmate || addon != CustomRoles.Loyalty) && !owned.Contains(addon))
+                .ToArray();
+            if (candidates.Length == 0) return CustomRoles.NotAssigned;
+            return candidates[IRandom.Instance.Next(candidates.Length)];
         }
 
         public override void OnMurderPlayerAsTarget(MurderInfo info)
@@ -108,6 +118,7 @@ namespace TownOfHostY.Roles.Neutral
             if (killer is null) return;
             //シャッフル
             var addon = SelectRandomAddon(killer);
+            if (addon == CustomRoles.NotAssigned) return;
 
             killer.RpcSetCustomRole(addon);
         }

@@ -207,6 +207,18 @@ public sealed class Psychic : RoleBase
         => Utils.ColorString(RoleInfo.RoleColor, $"[{divinationLimit}]");
     public override string GetAbilityButtonText() => GetString("ChangeButtonText");
 
+    /// <summary>
+    /// 人狼モード: ベントで選べないので、追放された人を霊視する(回数・陣営だけ表示などの設定はベントの霊視と同じ)。
+    /// 霊視できたら true
+    /// </summary>
+    public bool RevealInMeeting(byte targetId)
+    {
+        if (!Player.IsAlive() || divinationLimit <= 0 || revealedRolePlayers.Contains(targetId)) return false;
+        revealedRolePlayers.Add(targetId);
+        SendRPC(targetId);
+        divinationLimit--;
+        return true;
+    }
     private void SendRPC(byte targetId)
     {
         if (!AmongUsClient.Instance.AmHost) return;

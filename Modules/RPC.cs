@@ -164,6 +164,14 @@ namespace TownOfHostY
             if (callId < (byte)CustomRPC.VersionCheck) return;
 
             var rpcType = (CustomRPC)callId;
+            // バージョン確認以外は、ホストから届いたものだけ受け取る(ホストは受け取らない)。
+            // ゲストが勝敗・役職・死因などを書き換える RPC を送ってきても、ホストの状態が変わらないようにする
+            if (rpcType is not (CustomRPC.VersionCheck or CustomRPC.RequestRetryVersionCheck)
+                && (AmongUsClient.Instance.AmHost || __instance.OwnerId != AmongUsClient.Instance.HostId))
+            {
+                Logger.Warn($"ホスト以外から届いた RPC を無視しました: {__instance?.Data?.PlayerName}({__instance?.PlayerId}) {rpcType}", "ReceiveRPC");
+                return;
+            }
             switch (rpcType)
             {
                 case CustomRPC.VersionCheck:

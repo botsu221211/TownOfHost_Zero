@@ -43,6 +43,29 @@ public static class CustomRoleManager
     /// <param name="appearanceKiller">見た目上でキルを行うプレイヤー 可変</param>
     /// <param name="appearanceTarget">見た目上でキルされるプレイヤー 可変</param>
     /// <param name="killerMyselfInvoke">自身で呼び出すときはxxいくつかの処理をスキップ</param>
+    /// <summary>
+    /// キルされる側の守り(ガーディング・メディックなど)と、ターゲットのキルチェックを行う。
+    /// false ならキルの処理をやめる(守られた時は info.CanKill が false になる)
+    /// </summary>
+    public static bool RunGuards(MurderInfo info, RoleBase targetRole)
+    {
+        // 期間限定(クリスマス): ラバーズ・スカーレットの本命同士は普通のキルでは死なない
+        if (Modules.Christmas.LoversGuard(info)) { }
+        // ガーディング属性によるガード
+        else if (Guarding.OnCheckMurder(info)) { }
+        // メディックの対象プレイヤー
+        else if (Medic.GuardPlayerCheckMurder(info)) { }
+        // 背徳者の対象プレイヤー
+        else if (Immoralist.GuardPlayerCheckMurder(info)) { }
+        // 番犬の飼い主
+        else if (Roles.Crewmate.GuardDog.GuardPlayerCheckMurder(info)) { }
+        // ターゲットのキルチェック処理実行
+        else if (targetRole != null)
+        {
+            if (!targetRole.OnCheckMurderAsTarget(info)) return false;
+        }
+        return true;
+    }
     public static bool OnCheckMurder(
         PlayerControl attemptKiller, PlayerControl attemptTarget,
         PlayerControl appearanceKiller, PlayerControl appearanceTarget,
@@ -77,21 +100,7 @@ public static class CustomRoleManager
             var isGift = attemptKiller.Is(CustomRoles.Santa) || attemptKiller.Is(CustomRoles.Rudolph);
             if (killer.IsKiller && !isGift)
             {
-                // 期間限定(クリスマス): ラバーズ・スカーレットの本命同士は普通のキルでは死なない
-                if (Modules.Christmas.LoversGuard(info)) { }
-                // ガーディング属性によるガード
-                else if (Guarding.OnCheckMurder(info)) { }
-                // メディックの対象プレイヤー
-                else if (Medic.GuardPlayerCheckMurder(info)) { }
-                // 背徳者の対象プレイヤー
-                else if (Immoralist.GuardPlayerCheckMurder(info)) { }
-                // 番犬の飼い主
-                else if (Roles.Crewmate.GuardDog.GuardPlayerCheckMurder(info)) { }
-                // ターゲットのキルチェック処理実行
-                else if (targetRole != null)
-                {
-                    if (!targetRole.OnCheckMurderAsTarget(info)) return false;
-                }
+                if (!RunGuards(info, targetRole)) return false;
             }
             // キラーのキルチェック処理実行
             if (!killerMyselfInvoke)

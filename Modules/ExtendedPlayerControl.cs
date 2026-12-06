@@ -52,18 +52,26 @@ static class ExtendedPlayerControl
                 }
             }
 
-            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SetCustomRole, Hazel.SendOption.Reliable, -1);
-            writer.Write(player.PlayerId);
-            writer.WritePacked((int)role);
-            AmongUsClient.Instance.FinishRpcImmediately(writer);
+            SendSetCustomRole(player.PlayerId, role);
         }
     }
     public static void RpcSetCustomRole(byte PlayerId, CustomRoles role)
     {
-        if (AmongUsClient.Instance.AmHost)
+        if (AmongUsClient.Instance.AmHost) SendSetCustomRole(PlayerId, role);
+    }
+    /// <summary>
+    /// 役職の変化を、MOD を入れている人にだけ送る(MOD の無い人には要らないので送らない。
+    /// 試合の始めは全員分をまとめて送るので、全員に送ると公式サーバーに送りすぎで切断されることがある)
+    /// </summary>
+    private static void SendSetCustomRole(byte playerId, CustomRoles role)
+    {
+        foreach (var pc in Main.AllPlayerControls)
         {
-            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SetCustomRole, Hazel.SendOption.Reliable, -1);
-            writer.Write(PlayerId);
+            if (pc == null || pc.AmOwner || !pc.IsModClient()) continue;
+            var clientId = pc.GetClientId();
+            if (clientId < 0) continue;
+            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SetCustomRole, Hazel.SendOption.Reliable, clientId);
+            writer.Write(playerId);
             writer.WritePacked((int)role);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
