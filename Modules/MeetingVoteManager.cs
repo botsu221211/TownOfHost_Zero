@@ -6,6 +6,7 @@ using TownOfHostY.Roles.AddOns.Common;
 using TownOfHostY.Roles.Madmate;
 using TownOfHostY.Roles.Crewmate;
 using System.Diagnostics.Metrics;
+using TownOfHostY.Roles.Neutral;
 
 namespace TownOfHostY.Modules;
 
@@ -175,13 +176,22 @@ public class MeetingVoteManager
 
         // インフェクショナー: この会議の投票で感染を広げる
         Roles.Neutral.Infectioner.OnMeetingEnd(AllVotes);
+        bool disablejudge = false;
+        if (GingerMan.CheckExile(exiled.PlayerId) is false)
+        {
+            exiled = null;
+        }
+        if (GingerMan.CheckExile(result.OverrideExiled) is false)
+        {
+            disablejudge = true;
+        }
 
         if (exiled != null) AntiBlackout.ExiledPlayerId = exiled.PlayerId;
         Logger.Info($"ExiledPlayerIdSet exiled: {exiled?.name}", "AntiBlackout");
         // SetIsDead は MeetingHud.OnDestroy (会議終了ログの直後) で呼ばれるため、
         // ここでは OverrideExiledPlayer の場合のみ即時呼び出しを維持する。
 
-        bool isOverruled = result.OverrideExiled != byte.MaxValue;
+        bool isOverruled = result.OverrideExiled != byte.MaxValue && !disablejudge;
 
         if (AntiBlackout.OverrideExiledPlayer)
         {

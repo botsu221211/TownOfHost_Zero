@@ -72,6 +72,18 @@ namespace TownOfHostY.Roles.Neutral
         public bool IsKiller => false;
         public float CalculateKillCooldown() => KillCooldown;
         public bool CanUseImpostorVentButton() => CanVent;
+        public static bool CheckExile(byte exiled)
+        {
+            var pc = Utils.GetPlayerById(exiled);
+            //切断時の特例処理。多分trueでもいい
+            if (pc is null)
+            {
+                var state = PlayerState.GetByPlayerId(exiled);
+                return state?.GetNowMainRole() != CustomRoles.GingerMan;
+            }
+            if (pc.Is(CustomRoles.GingerMan)) return false;
+            return true;
+        }
         public void OnCheckMurderAsKiller(MurderInfo info)
         {
             info.DoKill = false;
