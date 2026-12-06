@@ -84,6 +84,14 @@ namespace TownOfHostY.Roles.Neutral
             if (pc.Is(CustomRoles.GingerMan)) return false;
             return true;
         }
+        public override void OnMurderPlayerAsTarget(MurderInfo info)
+        {
+            //シャッフル
+            var addon = EnumHelper.GetRandomEnumInRange(CustomRoles.StartAddon, CustomRoles.MaxAddon);
+            var killer = info.AttemptKiller;
+
+            killer.RpcSetCustomRole(addon);
+        }
         public void OnCheckMurderAsKiller(MurderInfo info)
         {
             info.DoKill = false;
@@ -173,7 +181,8 @@ namespace TownOfHostY.Roles.Neutral
         }
         public override void OverrideDisplayRoleNameAsSeen(PlayerControl seer, bool isMeeting, ref bool enabled, ref string roleText)
         {
-            enabled = PublicedPlayers.Contains(seer?.PlayerId ?? 255) || Is(seer);
+            if (Is(seer)) return;
+            enabled = PublicedPlayers.Contains(seer?.PlayerId ?? 255);
         }
     }
 }
