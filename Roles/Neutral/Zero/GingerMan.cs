@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AmongUs.GameOptions;
+using Hazel;
+using TownOfHostY.Roles.Core;
+using TownOfHostY.Roles.Core.Interfaces;
+
+namespace TownOfHostY.Roles.Neutral
+{
+    public sealed class GingerMan : RoleBase, IKiller, IAdditionalWinner
+    {
+        public static readonly SimpleRoleInfo RoleInfo =
+            SimpleRoleInfo.Create(
+                typeof(GingerMan),
+                player => new GingerMan(player),
+                CustomRoles.GingerMan,
+                () => RoleTypes.Impostor,
+                CustomRoleTypes.Neutral,
+                (int)Options.offsetId.NeuY + 2500,
+                SetupOptionItem,
+                "ジンジャーマン",
+                "#f4a460",
+                true,
+                introSound: () => GetIntroSound(RoleTypes.Crewmate)
+            );
+        public GingerMan(PlayerControl player)
+        : base(
+            RoleInfo,
+            player,
+            () => HasTask.False
+        )
+        {
+            WinPriority = OptionWinPriority.GetInt();
+            KillCooldown = OptionKillCooldown.GetFloat();
+            CanVent = OptionCanVent.GetBool();
+            Meeting = OptionNeedMeeting.GetBool();
+
+            WinCount = OptionWinCount.GetInt();
+            AddWinCount = OptionAddWinCount.GetInt();
+            if (AddWinCount is 0) AddWinCount = 999;
+            Count = 0;
+            WinWait = false;
+            PublicedPlayers.Clear();
+        }
+        private static OptionItem OptionWinPriority; static int WinPriority; //勝利優先度
+        private static OptionItem OptionKillCooldown; static float KillCooldown; //公開クール
+        private static OptionItem OptionCanVent; static bool CanVent; //ベントを使える
+        private static OptionItem OptionWinCount; int WinCount; //単独勝利の公開人数
+        private static OptionItem OptionAddWinCount; int AddWinCount; //追加勝利の公開人数
+        private static OptionItem OptionNeedMeeting; static bool Meeting; //会議挟まないと勝てない
+        List<byte> PublicedPlayers = new(); //役公開した人
+        bool WinWait; //勝利待ちか
+        int Count; //名乗った回数
+        private static void SetupOptionItem()
+        {
+            OptionWinPriority = IntegerOptionItem.Create(RoleInfo, 9, "FirstVictimWinPriority", new(0, 100, 1), 50, false);
+            OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 20f, false)
+                .SetValueFormat(OptionFormat.Seconds);
+            OptionCanVent = BooleanOptionItem.Create(RoleInfo, 11, GeneralOption.CanVent, false, false);
+            OptionWinCount = IntegerOptionItem.Create(RoleInfo, 12, "GingerManWinCount", new(0, 14, 1), 3, false)
+                .SetValueFormat(OptionFormat.Seconds);
+            OptionAddWinCount = IntegerOptionItem.Create(RoleInfo, 13, "GingerManAddWinCount", new(0, 14, 1), 2, false)
+                .SetValueFormat(OptionFormat.Seconds);
+            OptionNeedMeeting = BooleanOptionItem.Create(RoleInfo, 14, "GingerManMeeting", false, false);
+        }
+        public bool CheckWin(ref CustomRoles winnerRole) => AddWinCount <= 0 || WinWait;
+        public bool IsKiller => false;
+        public float CalculateKillCooldown() => KillCooldown;
+        public bool CanUseImpostorVentButton() => CanVent;
+        public void OnCheckMurderAsKiller(MurderInfo info)
+        {
+            info.DoKill = false;
+            var target = info.AttemptTarget;
+            if (PublicedPlayers.Contains(target.PlayerId)) return;
+
+            if (WinCount > 0) WinCount--;
+            if (AddWinCount > 0) AddWinCount--;
+            Count++;
+            SendRPC_SyncCount();
+            PublicedPlayers.Add(target.PlayerId);
+            Utils.NotifyRoles(SpecifySeer: Player);
+            Player.SetKillCooldown();
+            if (WinCount <= 0)
+            {
+                RPC.PlaySoundRPC(Player.PlayerId, Sounds.TaskComplete);
+                if (Meeting)
+                {
+                    WinWait = true;
+                    SendRPC_WinWait();
+                }
+                else if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default || CustomWinnerHolder.WinPriority < WinPriority)
+                {
+                    Win();
+                }
+            }
+            else if (AddWinCount <= 0)
+            {
+                RPC.PlaySoundRPC(Player.PlayerId, Sounds.TaskComplete);
+            }
+        }
+        public override void AfterMeetingTasks()
+        {
+            if (WinWait)
+            {
+                Win();
+            }
+        }
+        void Win()
+        {
+            if (CustomWinnerHolder.SetPriorityWinner(CustomWinner.FirstVictim, WinPriority, new[] { Player.PlayerId }))
+            {
+                CustomWinnerHolder.NeutralWinnerIds.Add(Player.PlayerId);
+            }
+        }
+        void SendRPC_SyncCount()
+        {
+            using var sender = CreateSender(CustomRPC.GingerManSyncCount);
+            sender.Writer.Write(WinCount);
+            sender.Writer.Write(AddWinCount);
+            sender.Writer.Write(Count);
+        }
+        void SendRPC_WinWait()
+        {
+            using var sender = CreateSender(CustomRPC.GingerManSyncWait);
+            sender.Writer.Write(WinWait);
+        }
+        public override void ReceiveRPC(MessageReader reader, CustomRPC rpcType)
+        {
+            switch (rpcType)
+            {
+                case CustomRPC.GingerManSyncCount:
+                    WinCount = reader.ReadInt32();
+                    AddWinCount = reader.ReadInt32();
+                    Count = reader.ReadInt32();
+                    break;
+                case CustomRPC.GingerManSyncWait:
+                    WinWait = reader.ReadBoolean();
+                    //if (WinWait && Player.AmOwner) RPC.PlaySound(PlayerControl.LocalPlayer.PlayerId, Sounds.TaskComplete);
+                    break;
+            }
+        }
+        public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
+        {
+            seen ??= seer;
+            return PublicedPlayers.Contains(seen.PlayerId) ? $"<{RoleInfo.RoleColorCode}>★</color>" : "";
+        }
+        public override string GetProgressText(bool comms = false)
+        {
+            if (AddWinCount != 999)
+            {
+                return $"<{RoleInfo.RoleColorCode}>({Count}/{AddWinCount}/{WinCount})</color>";
+            }
+            return $"<{RoleInfo.RoleColorCode}>({Count}/{WinCount})</color>";
+        }
+        public override void OverrideDisplayRoleNameAsSeen(PlayerControl seer, bool isMeeting, ref bool enabled, ref string roleText)
+        {
+            enabled = PublicedPlayers.Contains(seer?.PlayerId ?? 255);
+        }
+    }
+}

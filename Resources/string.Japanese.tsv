@@ -375,7 +375,8 @@ Ogre	鬼
 Pirate	海賊
 Gang	一味
 ChainShifter	チェインシフター
-	
+GingerMan	ジンジャーマン
+
 ArsonistInfo	燃やせ
 JesterInfo	追放されよう
 OpportunistInfo	とにかく生き残りましょう
@@ -407,6 +408,7 @@ OgreInfo	金棒を持たせたな？
 PirateInfo	海賊団船長とはこの私だ
 GangInfo	一味として船長を勝たせるんだ
 ChainShifterInfo	あなたは負けよっ！
+GingerManInfo	Run, run, as fast as you can! 
 	
 ArsonistInfoLong	(ニュートラル):\nキルボタンを使おうとすると、ターゲットに油を塗れる。\nすべてのクルーに油を塗ったら船を燃やして勝利する。
 JesterInfoLong	(ニュートラル):\n会議で追放された時に単独勝利できる。\n追放されず試合が終了orキルされると敗北。
@@ -965,7 +967,10 @@ ChainShifterShiftedRole	シフト後に変化する役職
 ChainShifterShiftWhenKilled	キルで強制シフトする
 Random	ランダム
 VendettaSelfKillRequired	自身で対象をキルしないと勝利できない
-	
+GingerManWinCount	勝利する人数
+GingerManAddWinCount	追加勝利する人数(0 = 無効)
+GingerManMeeting	会議後に勝利する	
+
 # オプション:ユニット設定	
 	
 CounselorTaskTrigger	%counselor%の能力が使用できるタスク数

@@ -3,7 +3,6 @@ using AmongUs.GameOptions;
 
 using TownOfHostY.Roles.Core;
 using TownOfHostY.Roles.AddOns.Common;
-using static TownOfHostY.Roles.Neutral.SchrodingerCat;
 using UnityEngine;
 
 namespace TownOfHostY.Roles.Neutral;
@@ -65,7 +64,7 @@ public sealed class ChainShifter : RoleBase
     }
     public static readonly CustomRoles[] ChangeRoles =
     {
-            CustomRoles.Opportunist, CustomRoles.Jester, CustomRoles.Crewmate, CustomRoles.God,
+        CustomRoles.Opportunist, CustomRoles.Jester, CustomRoles.Crewmate, CustomRoles.God,
     };
     private static void SetupOptionItem()
     {

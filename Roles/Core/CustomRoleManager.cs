@@ -637,6 +637,7 @@ public enum CustomRoles
     GodfatherAndJanitor,
     SignalAndCalling,
     MaxMain,
+    GingerMan,
     /************/
 
     //ON

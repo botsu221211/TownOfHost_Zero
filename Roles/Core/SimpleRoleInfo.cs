@@ -96,7 +96,7 @@ public class SimpleRoleInfo
         CustomRoleTypes customRoleType,
         int configId,
         OptionCreatorDelegate optionCreator,
-        string chatCommand,
+        string chatCommand = "",
         string colorCode = "",
         bool isDesyncImpostor = false,
         TabGroup tab = TabGroup.ModMainSettings,

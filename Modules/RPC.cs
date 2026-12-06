@@ -48,6 +48,8 @@ namespace TownOfHostY
         EvilHackerWarpSync,
         SyncPsychicResult,
         SetLoyalDoggyMaster,
+        GingerManSyncCount,
+        GingerManSyncWait,
     }
     public enum Sounds
     {

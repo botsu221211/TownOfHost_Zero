@@ -352,6 +352,7 @@ public enum CustomWinner
     Pirate = CustomRoles.Pirate,
     NineTailedFox = CustomRoles.NineTailedFox,
     Zeus = CustomRoles.Zeus,
+    GingerMan = CustomRoles.GingerMan,
 
     //CC
     RedL = CustomRoles.CCRedLeader,
