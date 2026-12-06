@@ -9,7 +9,12 @@ public class LobbyBehaviourPatch
     [HarmonyPatch(nameof(LobbyBehaviour.Update)), HarmonyPostfix]
     public static void UpdatePostfix(LobbyBehaviour __instance)
     {
-        System.Func<ISoundPlayer, bool> lobbybgm = x => x.Name.Equals("MapTheme");
+        // 消えかけの音の名前を読むとゲーム側で例外が出ることがあるので、読めない音は飛ばす
+        System.Func<ISoundPlayer, bool> lobbybgm = x =>
+        {
+            try { return x != null && x.Name == "MapTheme"; }
+            catch { return false; }
+        };
         ISoundPlayer MapThemeSound = SoundManager.Instance.soundPlayers.Find(lobbybgm);
         if (Main.IsMuteLobbyBGM.Value)
         {

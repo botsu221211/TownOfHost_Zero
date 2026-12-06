@@ -226,6 +226,16 @@ public sealed class Bestie : RoleBase, IKiller
         if (!AmongUsClient.Instance.AmHost) return;
         var (killer, target) = info.AttemptTuple;
         if (target == null) return;
+        // 自分で自分をキルした形でも、本当の犯人が別にいる時(ブリザードの結晶・波動砲など)は、その人のキルとして扱う
+        if (killer == null || killer.PlayerId == target.PlayerId)
+        {
+            var real = PlayerState.GetByPlayerId(target.PlayerId)?.RealKiller ?? (System.DateTime.MinValue, byte.MaxValue);
+            if (real.Item1 != System.DateTime.MinValue && real.Item2 != byte.MaxValue && real.Item2 != target.PlayerId)
+            {
+                var realKiller = Utils.GetPlayerById(real.Item2);
+                if (realKiller != null) killer = realKiller;
+            }
+        }
         foreach (var b in Instances.ToArray())
         {
             if (b.Player == null) continue;
@@ -236,7 +246,7 @@ public sealed class Bestie : RoleBase, IKiller
                 if (!ReportDeadBodyPatch.CannotReportByDeadBodyList.Contains(target.PlayerId))
                     ReportDeadBodyPatch.CannotReportByDeadBodyList.Add(target.PlayerId);
                 if (!b.Player.IsAlive() || b.state != State.None) continue;
-                if (info.IsSuicide || killer == null || killer.PlayerId == target.PlayerId)
+                if (killer == null || killer.PlayerId == target.PlayerId)
                     b.OnFriendDiedNotByKill(info.IsMeeting);
                 else
                     b.StartRevenge(killer, info.IsMeeting);

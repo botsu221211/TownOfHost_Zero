@@ -9,11 +9,11 @@ namespace TownOfHostY.Roles.Crewmate;
 /// <summary>
 /// ルドルフ / Rudolph (TOH_Zero・クリスマス役職。12月は普通の役職、1月からはネタ役)
 /// 「真っ赤な鼻でサンタを先導する導きとなろう」
-/// ・ベントに入ると「タスクモード」と「任命モード」を切り替える(ベントからはすぐ出される)
+/// ・ペットを撫でると「タスクモード」と「任命モード」を切り替える(ベントは普通に使える)
 ///   任命モードの間だけ、本人の画面でインポスターになってキルボタンが出る(ほかの人の画面ではクルーのまま)
 /// ・任命モードでキルボタンを押すと、相手をサンタに任命する(1回だけ)。任命されたサンタはタスクが無い
 ///   ただし相手がインポスター陣営なら、ルドルフが自殺する
-/// ・任命した後はモードを切り替えられない(タスクモードのまま。ベントは普通に使える)
+/// ・任命した後はモードを切り替えられない(タスクモードのまま)
 /// ・任命した後にペットを撫でると、自分が任命したサンタを自分の所にテレポートさせる
 /// ・自分の名前は、全員の画面で常に赤い(真っ赤なお鼻)
 /// ・赤く光るお鼻で、停電の影響を受けない(ルドルフの個性)
@@ -69,7 +69,6 @@ public sealed class Rudolph : RoleBase, IKiller
     private bool appointed;
     /// <summary>任命したサンタ</summary>
     private byte santaId;
-    private float lastToggleTime = -10f;
     /// <summary>会議の前に任命モードだった(会議の後に戻す)</summary>
     private bool restoreAfterMeeting;
 
@@ -77,7 +76,7 @@ public sealed class Rudolph : RoleBase, IKiller
     public bool IsKiller => appointMode;
     public bool CanUseKillButton() => Player.IsAlive() && appointMode && !appointed;
     public bool CanUseSabotageButton() => false;
-    // 任命モード(本人の画面でインポスター)の間は、インポスターのベントでタスクモードに戻す
+    // 任命モード(本人の画面でインポスター)の間も、ベントは普通に使える
     public bool CanUseImpostorVentButton() => Player.IsAlive() && appointMode;
     public float CalculateKillCooldown() => OptionAppointCooldown.GetFloat();
     public bool OverrideKillButtonText(out string text)
@@ -96,12 +95,6 @@ public sealed class Rudolph : RoleBase, IKiller
         {
             opt.SetFloat(FloatOptionNames.CrewLightMod, crewVision * 5);
             opt.SetFloat(FloatOptionNames.ImpostorLightMod, crewVision);
-        }
-        // 任命の前はモードの切り替えに使うので、ベントはすぐ使えるように
-        if (!appointed)
-        {
-            AURoleOptions.EngineerCooldown = 0.1f;
-            AURoleOptions.EngineerInVentMaxTime = 1f;
         }
     }
 
@@ -134,21 +127,6 @@ public sealed class Rudolph : RoleBase, IKiller
         var santaName = Utils.ColorString(Utils.GetRoleColor(CustomRoles.Santa), Utils.GetRoleName(CustomRoles.Santa));
         Utils.SendMessageAutoSplit($"ルドルフに{santaName}に任命されました！\nペットでプレゼントモードにして、良い子にプレゼントを配ろう。(タスクはありません)", true, Title, target.PlayerId);
         Utils.SendMessageAutoSplit($"{target.GetRealName(true)} を{santaName}に任命しました。\nペットを撫でると、サンタを自分の所に呼べます。", true, Title, Player.PlayerId);
-    }
-
-    // ───── ベント: モードの切り替え(任命の前だけ) ─────
-    public override bool OnEnterVent(PlayerPhysics physics, int ventId)
-    {
-        if (appointed || !Player.IsAlive()) return true; // 任命の後は普通のベント
-        if (!AmongUsClient.Instance.AmHost) return false;
-        // ホストのベントは 2 回呼ばれることがあるので、1 秒以内の連続は無視する
-        if (Time.time - lastToggleTime < 1f) return false;
-        lastToggleTime = Time.time;
-        _ = new LateTask(() =>
-        {
-            if (Player != null && Player.IsAlive() && GameStates.IsInTask) SetAppointMode(!appointMode);
-        }, 0.6f, "Rudolph.ToggleMode");
-        return false; // すぐ出す
     }
 
     private void SetAppointMode(bool on)
@@ -188,12 +166,18 @@ public sealed class Rudolph : RoleBase, IKiller
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // ───── ペット: 任命したサンタを呼ぶ ─────
-    public override bool UsePetAbility => Player.IsAlive() && appointed && santaId != byte.MaxValue;
-    public override float PetCooldown => OptionTeleportCooldown.GetFloat();
+    // ───── ペット: 任命の前はモードの切り替え、任命の後は任命したサンタを呼ぶ ─────
+    // (ベントでの切り替えは、ベントに入れなくなったりボタンが消えたりしたのでペットにした)
+    public override bool UsePetAbility => Player.IsAlive() && (!appointed || santaId != byte.MaxValue);
+    public override float PetCooldown => appointed ? OptionTeleportCooldown.GetFloat() : 1f;
     public override void OnPet()
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;
+        if (!appointed)
+        {
+            if (GameStates.IsInTask) SetAppointMode(!appointMode);
+            return;
+        }
         var santa = Utils.GetPlayerById(santaId);
         if (santa == null || !santa.IsAlive() || santa.inVent || santa.onLadder || santa.inMovingPlat)
         {

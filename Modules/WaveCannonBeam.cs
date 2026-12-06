@@ -34,6 +34,15 @@ public sealed class WaveCannonBeam
     private bool facingLeft;
     private bool hit;
     private float savedSpeed;
+    /// <summary>向きを決めるための、最後に横へ動いた向き(ホストの画面の向き FlipX は、少しだけ動いた時に変わらないことがある)</summary>
+    private bool lastMoveLeft;
+    private bool hasLastMove;
+    private Vector2 lastPos;
+    private bool hasLastPos;
+    /// <summary>1 フレームでこれ以上横に動いたら、その向きを向いたとみなす</summary>
+    private const float TurnThreshold = 0.005f;
+    /// <summary>1 フレームでこれ以上動いたらテレポート(ベント・はしごなど)なので向きには使わない</summary>
+    private const float TeleportThreshold = 1.5f;
 
     /// <summary>ビームの太さ(この距離より線から離れていれば当たらない)</summary>
     private const float BeamWidth = 1.3f;
@@ -67,6 +76,8 @@ public sealed class WaveCannonBeam
         Now = State.Charging;
         timer = 0f;
         hit = false;
+        // 向きはボタンを押した時に決める(チャージ中は動けないので変わらない)
+        facingLeft = hasLastMove ? lastMoveLeft : owner.cosmetics.FlipX;
         // チャージ中は動けない
         savedSpeed = Main.AllPlayerSpeed[owner.PlayerId];
         Main.AllPlayerSpeed[owner.PlayerId] = Main.MinSpeed;
@@ -96,7 +107,9 @@ public sealed class WaveCannonBeam
     /// <summary>持ち主の OnFixedUpdate から毎フレーム呼ぶ(ホスト)</summary>
     public void Update()
     {
-        if (!AmongUsClient.Instance.AmHost || !IsActive) return;
+        if (!AmongUsClient.Instance.AmHost) return;
+        TrackFacing();
+        if (!IsActive) return;
         if (owner == null || !owner.IsAlive() || GameStates.IsMeeting || MeetingHud.Instance != null || !GameStates.IsInTask)
         {
             Cancel();
@@ -118,11 +131,28 @@ public sealed class WaveCannonBeam
         if (timer >= beamTime()) Finish();
     }
 
+    /// <summary>持ち主が最後に横へ動いた向きを覚えておく(本人の画面の向きに近い)</summary>
+    private void TrackFacing()
+    {
+        if (owner == null || !owner.IsAlive() || IsActive) { hasLastPos = false; return; }
+        var pos = owner.GetTruePosition();
+        if (hasLastPos)
+        {
+            var d = pos - lastPos;
+            if (d.magnitude < TeleportThreshold && Mathf.Abs(d.x) > TurnThreshold)
+            {
+                lastMoveLeft = d.x < 0f;
+                hasLastMove = true;
+            }
+        }
+        lastPos = pos;
+        hasLastPos = true;
+    }
+
     private void Fire()
     {
         Now = State.Beam;
         timer = 0f;
-        facingLeft = owner.cosmetics.FlipX;
         Logger.Info($"{owner.GetNameWithRole()} : 波動砲を発射({(facingLeft ? "左" : "右")})", nameof(WaveCannonBeam));
         Utils.NotifyRoles(ForceLoop: true);
         ApplyHit();
@@ -179,13 +209,25 @@ public sealed class WaveCannonBeam
         return name != null;
     }
 
+    /// <summary>
+    /// 本人の画面の名前: 名前の部分だけを絵にして、上の役職名の行と下の文字(チャージの残りなど)は残す。
+    /// ビームの行の高さ(line-height)は、この並び(TownOfHost-Pko の自分の名前の組み立て方)に合わせて決められているので、
+    /// 名前を丸ごと絵に置き換えると、本人の画面だけビームが上にずれる
+    /// </summary>
+    public static string WrapSelfName(string picture, string roleName, string lower)
+    {
+        string s = roleName + "\r\n" + picture;
+        if (lower != "") s = "\n" + s + "<line-height=85%>\r\n " + lower + "</line-height>";
+        return "<line-height=85%>" + s + "\r\n";
+    }
+
     private string BuildName(PlayerControl seer)
     {
         var myColor = "#" + ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[owner.Data.DefaultOutfit.ColorId]);
         if (Now == State.Charging)
         {
             // チャージ中: 頭の上に大きな★(向いている方向に寄せる)
-            bool fl = owner.cosmetics.FlipX;
+            bool fl = facingLeft;
             string bigStar = $"<size=800%><color={myColor}>★</color></size>";
             string blank = "　　　";
             return "<line-height=1200%>\n" + (fl ? bigStar + blank : blank + bigStar) + "</line-height>";

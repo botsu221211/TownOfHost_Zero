@@ -60,7 +60,11 @@ public abstract class InitializerAttribute<T> : Attribute
         foreach (var initializer in allInitializers)
         {
             //logger.Info($"初期化: {initializer.DeclaringType.Name}.{initializer.Name}");
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             initializer.Invoke(null, null);
+            // 起動時間の計測: 時間のかかった初期化だけ出す
+            if (watch.ElapsedMilliseconds >= 30)
+                Logger.Info($"{initializer.DeclaringType?.Name}.{initializer.Name}: {watch.ElapsedMilliseconds}ms", "BootTime");
         }
     }
 }

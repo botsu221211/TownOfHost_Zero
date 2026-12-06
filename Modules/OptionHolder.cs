@@ -35,7 +35,9 @@ public static class Options
     {
         Logger.Info("Options.Load Start", "Options");
         //taskOptionsLoad = Task.Run(Load);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         Load();
+        Logger.Info($"設定の作成と読み込み: {watch.ElapsedMilliseconds}ms ({OptionItem.AllOptions.Count}個)", "BootTime");
     }
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
     public static void WaitOptionsLoad()

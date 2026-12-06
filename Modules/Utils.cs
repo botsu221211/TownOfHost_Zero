@@ -1279,6 +1279,7 @@ public static class Utils
         sb.Append("\n/vote <番号> - ロビー投票に投票する");
         sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
         sb.Append("\n/award - 自分の称号");
+        sb.Append("\n/stats - 自分の統計(試合数・勝率・キル数など)");
 
         sb.Append("\n\n<color=#ffb347>■ ホスト用コマンド</color>");
         sb.Append("\n/map ・ /gr - マップ・ゲームルールの一覧(ロビー投票)");
@@ -1292,6 +1293,7 @@ public static class Utils
         sb.Append($"\n/mf - 会議を即座に終了する(Shift+Enter+M と同じ)");
         sb.Append("\n/fm - 強制会議");
         sb.Append("\n/ms - 会議を強制スキップする(誰も追放されない)");
+        sb.Append("\n/revive <ID・色・名前> - 死んだ人を生き返らせる(ホストだけ・テスト用)");
         sb.Append("\n/start <秒> - 開始 ・ /cs - 開始を止める");
         sb.Append("\n/kill <色・ID・名前> - その人を強制的に死亡させる(試合中)");
         sb.Append($"\n/brackout ・ /bo - {GetString("Command.killflashall")}");
@@ -1341,6 +1343,7 @@ public static class Utils
         sb.Append("\n/vote <番号> - ロビー投票に投票する");
         sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
         sb.Append("\n/award - 自分の称号");
+        sb.Append("\n/stats - 自分の統計(試合数・勝率・キル数など)");
         sb.Append("\n\n<color=#ffd84d>陣営で絞り込み</color>: /n ・ /n r ・ /a r ・ /h n の後ろに");
         sb.Append("\n I(インポスター) M(マッド) C(クルー) N(ニュートラル) U(コンビ) A(属性)");
         sb.Append("\n(例) /n r i ・ /a r c ・ /h n c");
@@ -1787,9 +1790,10 @@ public static class Utils
 
             // ミーティングテキスト
             string name = MeetingDisplayText.AddTextForVanilla(seer, SelfName.ToString(), SelfSuffix.ToString(), SelfRoleName, isForMeeting);
-            // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする
-            if (Modules.WaveCannonBeam.TryGetName(seer, seer, isForMeeting, out var waveName)) name = waveName;
-            else if (Roles.Impostor.Blizzard.TryGetName(seer, isForMeeting, out var iceName)) name = iceName;
+            // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする(役職名の行と下の文字は残す。TownOfHost-Pko と同じ並び)
+            if (Modules.WaveCannonBeam.TryGetName(seer, seer, isForMeeting, out var waveName))
+                name = Modules.WaveCannonBeam.WrapSelfName(waveName, SelfRoleName,
+                    SelfLower.Length != 0 ? $"<size={fontSize}>{SelfLower}</size>" : "");
             //適用
             seer.RpcSetNamePrivate(name, true, force: NoCache);
 
@@ -1811,7 +1815,6 @@ public static class Utils
                 || NoCache
                 || ForceLoop
                 || Modules.WaveCannonBeam.AnyActive
-                || Roles.Impostor.Blizzard.AnyActive
                 || Options.IsCCMode
                 || Options.GetNameChangeModes() == NameChange.Crew
                 || (CustomRoles.Workaholic.IsEnable() && Workaholic.Seen)
@@ -1894,7 +1897,6 @@ public static class Utils
 
                     // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする
                     if (Modules.WaveCannonBeam.TryGetName(seer, target, isForMeeting, out var targetWaveName)) TargetName = targetWaveName;
-                    else if (Roles.Impostor.Blizzard.TryGetName(target, isForMeeting, out var targetIceName)) TargetName = targetIceName;
                     //適用
                     target.RpcSetNamePrivate(TargetName, true, seer, force: NoCache);
 

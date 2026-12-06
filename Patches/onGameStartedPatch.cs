@@ -1023,6 +1023,8 @@ public static class StandardIntroHelper
                 {
                     sender.Recycle();
                 }
+                // 上で 5 人目からを全員に送り直したので、第三陣営の人の画面ではもう一度「切断」に見せる
+                foreach (var clientId in soloIntroClients.ToArray()) SendOthersDisconnected(clientId, true);
 
 
                 _ = new LateTask(() =>
@@ -1071,8 +1073,75 @@ public static class StandardIntroHelper
         }
     }
 
+    /// <summary>イントロの間、ほかの人を「切断」に見せている人(第三陣営)の clientId</summary>
+    private static readonly HashSet<int> soloIntroClients = new();
+
+    /// <summary>
+    /// この人の画面でだけ、ほかの人を一時的に「切断」に見せる。本編のイントロは切断した人を仲間の一覧に出さないので、
+    /// クルーのイントロでも自分一人だけが出る(第三陣営用。TownOfHost-Pko と同じ見せ方)
+    /// </summary>
+    private static void HideOthersForSoloIntro(int clientId)
+    {
+        if (clientId == -1) return;
+        soloIntroClients.Add(clientId);
+        SendOthersDisconnected(clientId, true);
+    }
+
+    private static void RestoreSoloIntro()
+    {
+        foreach (var clientId in soloIntroClients.ToArray()) SendOthersDisconnected(clientId, false);
+        soloIntroClients.Clear();
+    }
+
+    /// <summary>clientId の人にだけ、ほかの人のデータを送る(disconnected = true なら「切断」として、false なら本当の状態で)</summary>
+    private static void SendOthersDisconnected(int clientId, bool disconnected)
+    {
+        var client = AmongUsClient.Instance;
+        MessageWriter stream = null;
+        void Flush()
+        {
+            if (stream == null) return;
+            stream.EndMessage();
+            client.SendOrDisconnect(stream);
+            stream.Recycle();
+            stream = null;
+        }
+        foreach (var data in GameData.Instance.AllPlayers)
+        {
+            if (data == null || data.ClientId == clientId || data.Object == null) continue;
+            if (stream == null)
+            {
+                stream = MessageWriter.Get(SendOption.Reliable);
+                stream.StartMessage(6);
+                stream.Write(client.GameId);
+                stream.WritePacked(clientId);
+            }
+            var wasDisconnected = data.Disconnected;
+            // 自分の画面でだけインポスターの人の役職は、ほかの人にはクルーとして送る(上のイントロの送り方と同じ)
+            var isDesync = data.Object.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true;
+            var originalRole = data.Role?.Role ?? RoleTypes.Crewmate;
+            if (isDesync && data.Role != null) data.Role.Role = RoleTypes.Crewmate;
+            if (disconnected) data.Disconnected = true;
+            try
+            {
+                stream.StartMessage(1);
+                stream.WritePacked(data.NetId);
+                data.Serialize(stream, false);
+                stream.EndMessage();
+            }
+            finally
+            {
+                data.Disconnected = wasDisconnected;
+                if (isDesync && data.Role != null) data.Role.Role = originalRole;
+            }
+            if (stream.Length > 800) Flush();
+        }
+        Flush();
+    }
+
     private static void Intoro()
     {
+        soloIntroClients.Clear();
 
         foreach (var pc in Main.AllPlayerControls)
         {
@@ -1096,16 +1165,23 @@ public static class StandardIntroHelper
                 continue;
             }
 
-            if (roleInfo?.IsDesyncImpostor == true || role.IsMadmate()
-                || (role.IsNeutral() && !role.IsImpostor()))
+            // 第三陣営: イントロでは「自分一人だけのクルー」に見せ、イントロの後に本当の役職に置き換える(TownOfHost-Pko と同じ見せ方)
+            // (前はインポスターに見せていたので、本物のインポスターがイントロの仲間に出てしまっていた)
+            if (role.IsNeutral() && !role.IsImpostor())
+            {
+                pc.RpcSetRoleDesync(RoleTypes.Crewmate, pc.GetClientId());
+                HideOthersForSoloIntro(pc.GetClientId());
+                continue;
+            }
+
+            if (roleInfo?.IsDesyncImpostor == true || role.IsMadmate())
             {
                 if (role.IsCrewmate()) roleType = RoleTypes.Crewmate;
                 else if (role.IsMadmate()) roleType = RoleTypes.Crewmate;
-                else if (role.IsNeutral()) roleType = RoleTypes.Impostor;
             }
 
             pc.RpcSetRoleDesync(roleType, pc.GetClientId());
-            // 自分の画面でだけインポスターの人(ダークハイド・ジャッカルなど)には、イントロの前に本物のインポスターをクルーに見せる
+            // 自分の画面でだけインポスターの人(ダークハイドなど)には、イントロの前に本物のインポスターをクルーに見せる
             if (roleInfo?.IsDesyncImpostor == true) HideRealImpostorsBeforeIntro(pc);
 
 
@@ -1165,6 +1241,8 @@ public static class StandardIntroHelper
 
         new LateTask(() =>
         {
+            // 第三陣営の人の画面で「切断」に見せていたほかの人を元に戻す(イントロの仲間の一覧はもう決まっている)
+            RestoreSoloIntro();
             foreach (var pc in Main.AllPlayerControls)
             {
                 if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;

@@ -24,7 +24,7 @@ public sealed class MadLaser : RoleBase, IKiller
             CustomRoles.MadLaser,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Madmate,
-            (int)Options.offsetId.MadY + 600,
+            (int)Options.offsetId.MadY + 1200, // マッドの一番下に出す
             SetupOptionItem,
             "マッドレーザー"
         );

@@ -31,7 +31,21 @@ public static class Awards
     public static readonly AwardDef[] Defs =
     {
         new() { Id = "ZeroDoctor", Name = "Zero博士", Color = "#ff5ce1", Condition = "役職図鑑を 100 個埋める" },
-        // 期間限定(12月だけ): 隠しコマンド /christmas
+        // 統計でもらえる称号(PlayerStats.AwardRules で条件を見ている。数を変える時は両方直す)
+        new() { Id = "StatsVeteran", Name = "歴戦の船乗り", Color = "#7fd4ff", Condition = "試合を 500 回終える" },
+        new() { Id = "StatsResident", Name = "宇宙の住人", Color = "#4a7dff", Condition = "試合を 2000 回終える" },
+        new() { Id = "StatsWinner", Name = "常勝の星", Color = "#ffd84d", Condition = "300 回勝つ" },
+        new() { Id = "StatsStreak", Name = "無敗の快進撃", Color = "#ff9f1c", Condition = "10 連勝する" },
+        new() { Id = "StatsCrew", Name = "船の守り手", Color = "#8cffff", Condition = "クルー陣営で 300 回勝つ" },
+        new() { Id = "StatsImpostor", Name = "闇の支配者", Color = "#ff1919", Condition = "インポスター陣営で 150 回勝つ" },
+        new() { Id = "StatsNeutral", Name = "孤高の勝者", Color = "#c08cff", Condition = "第三陣営で 50 回勝つ" },
+        new() { Id = "StatsTriad", Name = "三界の覇者", Color = "#ffffff", Condition = "クルー・インポスター・第三陣営のすべてで 100 回ずつ勝つ" },
+        new() { Id = "StatsKiller", Name = "血塗られた手", Color = "#b3001b", Condition = "合計 300 キルする" },
+        new() { Id = "StatsMassacre", Name = "殺戮の夜", Color = "#8b0000", Condition = "1 試合で 6 キルする" },
+        new() { Id = "StatsSurvivor", Name = "不沈の生還者", Color = "#5be37d", Condition = "最後まで生き残った試合が 300 回" },
+        new() { Id = "StatsWorker", Name = "船一番の働き者", Color = "#f5f5a0", Condition = "タスクを 3000 個終える" },
+        new() { Id = "StatsExiled", Name = "追放の常連", Color = "#9e9e9e", Condition = "100 回追放される" },
+        // 期間限定(12月だけ): 隠しコマンド /christmas (今は使えない。持っている人のために残している)
         new() { Id = "ChristmasVisitor", Name = "聖夜の訪問者", Color = "#3cc85a", Condition = "期間限定の隠し称号", Hidden = true },
     };
     private static AwardDef Find(string id) => Defs.FirstOrDefault(d => d.Id == id);
@@ -113,6 +127,8 @@ public static class Awards
     }
 
     /******** /christmas (期間限定の隠しコマンド) ********/
+    // 2026-12-06: 「野良はチャットが荒れる」という声があり、隠しコマンドはやめた(ChatCommandPatch の case を外した)。
+    // 称号「聖夜の訪問者」は、もう持っている人のために残している。戻す時は ChatCommandPatch に case "/christmas" を足す
 
     /// <summary>12月だけ使える</summary>
     public static bool IsChristmasSeason => DateTime.Now.Month == 12;
@@ -153,6 +169,7 @@ public static class Awards
         var key = RoleCollection.KeyOf(player);
         // 前から条件を満たしていた人にも渡す(お知らせは試合の後)
         RoleCollection.CheckAwards(player);
+        PlayerStats.CheckAwards(player);
         if (GameStates.IsLobby && HasPending) SendPendingNotices();
         var mine = key != null && entries.TryGetValue(key, out var e) ? e.Awards : new HashSet<string>();
 

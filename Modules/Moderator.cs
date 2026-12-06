@@ -212,7 +212,7 @@ public static class Moderator
         Utils.SendMessageAutoSplit(text, true, Title, to.PlayerId);
     }
 
-    private static string PlainName(PlayerControl pc)
+    internal static string PlainName(PlayerControl pc)
         => StripPrefix(pc?.Data?.PlayerName ?? pc?.name ?? "").RemoveHtmlTags().Trim();
 
     /// <summary>/mod: 引数なしで一覧、対象を指定するとモデレーターに追加(すでにモデレーターなら解除)</summary>
@@ -276,7 +276,7 @@ public static class Moderator
     }
 
     /// <summary>ID・色・フレンドコード・名前の順で、部屋の人を探す</summary>
-    private static PlayerControl FindTarget(string key)
+    internal static PlayerControl FindTarget(string key)
     {
         key = key.Trim();
         if (byte.TryParse(key, out var id))

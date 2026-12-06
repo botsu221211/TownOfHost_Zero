@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using AmongUs.GameOptions;
-using Hazel;
 using UnityEngine;
 
 using TownOfHostY.Roles.Core;
@@ -14,22 +13,21 @@ namespace TownOfHostY.Roles.Neutral;
 /// ・毎ターン、行かないといけない部屋がランダムに決まる。その部屋に設定秒数いないまま会議になると失敗。設定回数失敗すると自殺
 /// ・誰かの近くにいると、その人との信頼が貯まる(名前の横にゲージで出る・何人でも)。信頼が満タンの人が勝つと共存勝利
 /// ・自分に投票した人との信頼は減る
-/// ・ファントムボタンで透明になり、足が少し速くなる
+/// ・キルはできない(能力のボタンも無い)
 /// </summary>
-public sealed class Unconscious : RoleBase, IKiller, IAdditionalWinner
+public sealed class Unconscious : RoleBase, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
             typeof(Unconscious),
             player => new Unconscious(player),
             CustomRoles.Unconscious,
-            () => RoleTypes.Phantom,
+            () => RoleTypes.Crewmate,
             CustomRoleTypes.Neutral,
             (int)Options.offsetId.NeuY + 2300,
             SetupOptionItem,
             "アンコンシャス",
-            "#8e7cc3",
-            isDesyncImpostor: true
+            "#8e7cc3"
         );
     public Unconscious(PlayerControl player)
     : base(
@@ -41,20 +39,15 @@ public sealed class Unconscious : RoleBase, IKiller, IAdditionalWinner
         trust = new();
         shownLevel = new();
         fails = 0;
-        vanished = false;
         targetRoom = null;
     }
 
-    private static OptionItem OptionVanishCooldown;
-    private static OptionItem OptionVanishDuration;
     private static OptionItem OptionStaySeconds;
     private static OptionItem OptionFailsToDie;
     private static OptionItem OptionTrustSeconds;
     private static OptionItem OptionVotePenalty;
     enum OptionName
     {
-        UnconsciousVanishCooldown,
-        UnconsciousVanishDuration,
         UnconsciousStaySeconds,
         UnconsciousFailsToDie,
         UnconsciousTrustSeconds,
@@ -63,10 +56,6 @@ public sealed class Unconscious : RoleBase, IKiller, IAdditionalWinner
 
     private static void SetupOptionItem()
     {
-        OptionVanishCooldown = FloatOptionItem.Create(RoleInfo, 10, OptionName.UnconsciousVanishCooldown, new(0f, 255f, 1f), 20f, false)
-            .SetValueFormat(OptionFormat.Seconds);
-        OptionVanishDuration = FloatOptionItem.Create(RoleInfo, 11, OptionName.UnconsciousVanishDuration, new(0f, 30f, 1f), 5f, false)
-            .SetValueFormat(OptionFormat.Seconds);
         OptionStaySeconds = FloatOptionItem.Create(RoleInfo, 12, OptionName.UnconsciousStaySeconds, new(0f, 50f, 1f), 5f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionFailsToDie = IntegerOptionItem.Create(RoleInfo, 13, OptionName.UnconsciousFailsToDie, new(0, 10, 1), 3, false)
@@ -80,17 +69,12 @@ public sealed class Unconscious : RoleBase, IKiller, IAdditionalWinner
     private static readonly string Title = Utils.ColorString(RoleInfo.RoleColor, "【アンコンシャス】");
     /// <summary>信頼が貯まる距離</summary>
     private const float TrustRange = 1.5f;
-    /// <summary>透明の間の足の速さ(倍)</summary>
-    private const float VanishSpeedRate = 1.25f;
 
     /// <summary>プレイヤー → 信頼(0〜100)</summary>
     private Dictionary<byte, float> trust;
     /// <summary>名前の横に出しているゲージの段階(変わった時だけ名前を送り直す)</summary>
     private Dictionary<byte, int> shownLevel;
     private int fails;
-    private bool vanished;
-    private float vanishLeft;
-    private float speedBeforeVanish;
     private SystemTypes? targetRoom;
     private float stayTime;
     private bool roomDone;
@@ -98,139 +82,9 @@ public sealed class Unconscious : RoleBase, IKiller, IAdditionalWinner
 
     private int MaxFails => OptionFailsToDie.GetInt();
 
-    // ───── キルはしない(本人の画面はインポスター扱いなのでキルボタンは使えないようにする) ─────
-    public bool IsKiller => false;
-    public bool CanUseKillButton() => false;
-    public bool CanUseSabotageButton() => false;
-    public bool CanUseImpostorVentButton() => false;
-    public float CalculateKillCooldown() => 255f;
-    public void OnCheckMurderAsKiller(MurderInfo info)
-    {
-        if (!info.IsSuicide) info.DoKill = false;
-    }
-
-    public override void ApplyGameOptions(IGameOptions opt)
-    {
-        AURoleOptions.PhantomCooldown = OptionVanishCooldown.GetFloat();
-        AURoleOptions.PhantomDuration = OptionVanishDuration.GetFloat();
-        opt.SetVision(false);
-    }
-
     public override void Add()
     {
         if (AmongUsClient.Instance.AmHost) ChooseRoom();
-    }
-
-    // ───── 透明(ファントムボタン) ─────
-    /// <summary>透明はこの役職で行う(本編のファントムと同じボタンの動きにする)</summary>
-    public override bool HandlesVanishItself => true;
-
-    public override bool OnCheckVanish(ref float killCooldown, ref bool canResetAbilityCooldown)
-    {
-        killCooldown = -1f;
-        canResetAbilityCooldown = false;
-        if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || !GameStates.IsInTask || vanished || MeetingHud.Instance != null)
-        {
-            // 使えない時は、本人のボタンだけ元に戻す
-            SendAppearToSelf();
-            return false;
-        }
-        SetVanish(true);
-        return false;
-    }
-
-    private void SendAppearToSelf()
-    {
-        var clientId = Player.GetClientId();
-        if (clientId == -1 || Player.AmOwner) return;
-        var writer = AmongUsClient.Instance.StartRpcImmediately(Player.NetId, (byte)RpcCalls.StartAppear, SendOption.Reliable, clientId);
-        writer.Write(false);
-        AmongUsClient.Instance.FinishRpcImmediately(writer);
-    }
-
-    /// <summary>透明の間だけファントムに見せている人(この人たちの画面で透明になる)</summary>
-    private readonly List<int> phantomViewers = new();
-
-    /// <summary>
-    /// ほかの人の画面でアンコンシャスをファントムに見せてよいか。
-    /// インポスター側の人・自分の画面でだけインポスターの人(ジャッカルなど)にファントムを見せると、
-    /// 仲間(インポスター)に見えてしまうので、その人たちには見せない(その人たちからは透明にならない)
-    /// </summary>
-    private bool CanShowPhantomTo(PlayerControl viewer)
-        => viewer != null && viewer.PlayerId != Player.PlayerId && !viewer.AmOwner && viewer.IsAlive()
-            && !Crewmate.GuardDog.IsRealImpostorSide(viewer) && !Crewmate.GuardDog.SeesImpostorsAsCrew(viewer);
-
-    private void SetVanish(bool on)
-    {
-        if (vanished == on) return;
-        vanished = on;
-        if (on)
-        {
-            // 本編はファントムの人しか透明にしないので、透明の間だけその人たちの画面でファントムに見せる(送った順に届く)
-            phantomViewers.Clear();
-            foreach (var viewer in Main.AllPlayerControls)
-            {
-                if (!CanShowPhantomTo(viewer)) continue;
-                var clientId = viewer.GetClientId();
-                if (clientId == -1) continue;
-                Player.RpcSetRoleDesync(RoleTypes.Phantom, clientId);
-                phantomViewers.Add(clientId);
-            }
-        }
-        // 透明にする / 戻す(全員に送る。ファントムに見えていない人の画面では何も起きない)
-        var writer = AmongUsClient.Instance.StartRpcImmediately(Player.NetId, (byte)(on ? RpcCalls.StartVanish : RpcCalls.StartAppear), SendOption.Reliable, -1);
-        if (!on) writer.Write(true);
-        AmongUsClient.Instance.FinishRpcImmediately(writer);
-        try { Player.SetRoleInvisibility(on, true, true); } catch { }
-        if (!on && phantomViewers.Count > 0)
-        {
-            // 姿を現す演出が終わってから、クルーに戻す
-            var viewers = phantomViewers.ToArray();
-            phantomViewers.Clear();
-            _ = new LateTask(() =>
-            {
-                if (Player == null) return;
-                foreach (var clientId in viewers) Player.RpcSetRoleDesync(RoleTypes.Crewmate, clientId);
-            }, 0.6f, "Unconscious.RestoreRole");
-        }
-        // 透明の間は足が少し速い
-        if (on)
-        {
-            speedBeforeVanish = Main.AllPlayerSpeed.TryGetValue(Player.PlayerId, out var s) ? s : Main.NormalOptions.PlayerSpeedMod;
-            Main.AllPlayerSpeed[Player.PlayerId] = speedBeforeVanish * VanishSpeedRate;
-            vanishLeft = OptionVanishDuration.GetFloat();
-        }
-        else
-        {
-            Main.AllPlayerSpeed[Player.PlayerId] = speedBeforeVanish;
-        }
-        Player.MarkDirtySettings();
-        Logger.Info($"{Player.GetNameWithRole()} : {(on ? "透明になった" : "姿を現した")}", nameof(Unconscious));
-    }
-
-    /// <summary>
-    /// 透明の時にボタンをもう一度押した(早めに姿を現す)。ホストの画面ではクルーなので本編は何もしないため、こちらで戻す
-    /// </summary>
-    [HarmonyLib.HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckAppear))]
-    private static class CheckAppearPatch
-    {
-        public static bool Prefix(PlayerControl __instance)
-        {
-            if (!AmongUsClient.Instance.AmHost || __instance?.GetRoleClass() is not Unconscious u) return true;
-            if (u.vanished) u.SetVanish(false);
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// 透明のまま死んだ時は、何も送らずに状態だけ戻す(クルーに戻すと幽霊の役職を上書きして、生きているように見えてしまう)
-    /// </summary>
-    public override void OnMurderPlayerAsTarget(MurderInfo info)
-    {
-        if (!vanished) return;
-        vanished = false;
-        phantomViewers.Clear();
-        Main.AllPlayerSpeed[Player.PlayerId] = speedBeforeVanish;
     }
 
     // ───── 部屋 ─────
@@ -260,19 +114,13 @@ public sealed class Unconscious : RoleBase, IKiller, IAdditionalWinner
         return Translator.GetString(room.ToString());
     }
 
-    // ───── 毎フレーム: 部屋・信頼・透明の時間 ─────
+    // ───── 毎フレーム: 部屋・信頼 ─────
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;
         if (!GameStates.IsInTask || MeetingHud.Instance != null || ExileController.Instance != null || !Main.introDestroyed) return;
         var dt = Time.fixedDeltaTime;
         var notify = false;
-
-        if (vanished)
-        {
-            vanishLeft -= dt;
-            if (vanishLeft <= 0f) SetVanish(false);
-        }
 
         // 部屋にいた時間
         if (targetRoom != null && !roomDone && Player.GetPlainShipRoom()?.RoomId == targetRoom)
@@ -312,7 +160,6 @@ public sealed class Unconscious : RoleBase, IKiller, IAdditionalWinner
     // ───── 会議 ─────
     public override void OnStartMeeting()
     {
-        if (vanished) SetVanish(false);
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || targetRoom == null) return;
         if (roomDone) return;
         fails++;

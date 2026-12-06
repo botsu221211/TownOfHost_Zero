@@ -73,7 +73,7 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
 
     private static void SetupOptionItem()
     {
-        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(0f, 180f, 1f), 35f, false)
+        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(0f, 180f, 1f), 25f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionRevealTasks = IntegerOptionItem.Create(RoleInfo, 11, OptionName.ZeusRevealTasks, new(0, 99, 1), 5, false)
             .SetValueFormat(OptionFormat.Pieces);
@@ -101,8 +101,15 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
     private bool firstMeetingDone;
     /// <summary>直近の全知全能で知った役職(次の会議まで下に出す)</summary>
     private string revealedText;
+    /// <summary>最初の会議で知らせた「この試合にいる役職」の一覧(/cmd zeus 一覧 で見直す)</summary>
+    private string firstRolesText;
     /// <summary>会議の後に、天罰モードの見た目(本人の画面のキルボタン)を戻す</summary>
     private bool viewAfterMeeting;
+    /// <summary>
+    /// キルクールの残り(ホストが数える)。モードを切り替えるたびにキルクールが最初からにならないように、
+    /// 天罰モードにした時はこの残りから始める
+    /// </summary>
+    private float killCooldownLeft = -1f;
 
     private int RequiredKills => OptionRequiredKills.GetInt();
 
@@ -140,6 +147,7 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
             info.DoKill = false;
             Logger.Info($"{Player.GetNameWithRole()} : 役職を指定していないので天罰できない", nameof(Zeus));
             Player.SetKillCooldown();
+            killCooldownLeft = CalculateKillCooldown();
             return;
         }
         if (target.GetCustomRole() == designated.Value) return; // 当たり。キルする
@@ -155,6 +163,7 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
     {
         if (info.IsSuicide) return;
         kills++;
+        killCooldownLeft = CalculateKillCooldown();
         Logger.Info($"{Player.GetNameWithRole()} : 天罰成功 ({kills}/{RequiredKills})", nameof(Zeus));
         Utils.NotifyRoles(SpecifySeer: Player);
     }
@@ -201,10 +210,23 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
         Player.ResetKillCooldown();
         Player.MarkDirtySettings();
         if (on)
+        {
+            // 最初(試合の始め)はキルクールいっぱいから。そのあとは残りから続ける
+            if (killCooldownLeft < 0f) killCooldownLeft = CalculateKillCooldown();
+            var left = Mathf.Max(killCooldownLeft, 0.1f);
             _ = new LateTask(() =>
             {
-                if (Player != null && Player.IsAlive() && killMode && GameStates.IsInTask) Player.SetKillCooldown();
+                if (Player != null && Player.IsAlive() && killMode && GameStates.IsInTask) Player.SetKillCooldown(left);
             }, 0.3f, "Zeus.KillCooldown");
+        }
+    }
+
+    // キルクールの残りを数える(会議の間は止まる。本編と同じ)
+    public override void OnFixedUpdate(PlayerControl player)
+    {
+        if (!AmongUsClient.Instance.AmHost || killCooldownLeft <= 0f || !Player.IsAlive()) return;
+        if (!GameStates.IsInTask || MeetingHud.Instance != null || ExileController.Instance != null) return;
+        killCooldownLeft -= Time.fixedDeltaTime;
     }
 
     // ───── 会議 ─────
@@ -225,7 +247,11 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
         _ = new LateTask(() =>
         {
             if (!GameStates.IsMeeting || Player == null || !Player.IsAlive()) return;
-            if (first) Utils.SendMessageAutoSplit(AllRolesText(), true, Title, Player.PlayerId);
+            if (first)
+            {
+                firstRolesText = AllRolesText();
+                Utils.SendMessageAutoSplit(firstRolesText, true, Title, Player.PlayerId);
+            }
             var now = designated == null ? "まだ指定していません" : $"今の指定: {RoleName(designated.Value)}";
             Utils.SendMessageAutoSplit(
                 $"△天罰: 「/cmd zeus 役職名」で天罰の役職を指定できます({now})。\n指定した役職でない人に天罰を下すと、自分が死にます。",
@@ -235,6 +261,8 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
 
     public override void AfterMeetingTasks()
     {
+        // 会議の後はキルクールいっぱいから(本編と同じ)
+        if (AmongUsClient.Instance.AmHost) killCooldownLeft = CalculateKillCooldown();
         if (!AmongUsClient.Instance.AmHost || !viewAfterMeeting) return;
         // 会議の後の処理は 2 回呼ばれる。暗転対策の役職の戻しが終わってから
         _ = new LateTask(() =>
@@ -247,13 +275,19 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
         }, 1.5f, "Zeus.AfterMeeting");
     }
 
-    /// <summary>/zeus 役職名(会議中・生きているゼウスだけ)</summary>
+    /// <summary>/zeus 役職名(会議中・生きているゼウスだけ)・/zeus 一覧(最初に分かった役職の一覧を見直す。いつでも)</summary>
     public static void Command(PlayerControl player, string[] args)
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
         if (player.GetRoleClass() is not Zeus zeus)
         {
             Utils.SendMessageAutoSplit("/zeus はゼウスだけが使えます。", true, Title, player.PlayerId);
+            return;
+        }
+        // 一覧: 最初の会議で知らせた役職の一覧をもう一度出す(流れて見逃した時用。ヘルプには載せず、役職の説明にだけ書いている)
+        if (args.Length == 2 && args[1].Trim().ToLowerInvariant() is "一覧" or "いちらん" or "list" or "all")
+        {
+            Utils.SendMessageAutoSplit(zeus.firstRolesText ?? "この試合にいる役職は、最初の会議の始めに分かります。", true, Title, player.PlayerId);
             return;
         }
         if (!player.IsAlive() || !GameStates.IsMeeting)

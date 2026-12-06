@@ -111,6 +111,8 @@ class EndGamePatch
                 EndGameResult.CachedWinners.Add(new CachedPlayerData(pc.Data));
                 Main.winnerList.Add(pc.PlayerId);
             }
+            // 統計(参加者ごとの戦績)を数える
+            Modules.PlayerStats.OnGameEnd();
 
             Main.VisibleTasksCount = false;
             if (AmongUsClient.Instance.AmHost)

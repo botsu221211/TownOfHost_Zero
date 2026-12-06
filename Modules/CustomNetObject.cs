@@ -111,6 +111,14 @@ public sealed class CustomNetObject
 
     public void Despawn() => Despawn(sendToServer: true);
 
+    /// <summary>位置を変える。もう映っていれば、客の画面でもその場所へ動かす(出す前なら出す場所が変わる)</summary>
+    public void MoveTo(Vector2 position)
+    {
+        if (state == State.Gone) return;
+        Position = position;
+        if (state == State.Live && pc) SendSnap();
+    }
+
     private void Despawn(bool sendToServer)
     {
         if (state == State.Gone) return;

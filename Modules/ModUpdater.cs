@@ -32,12 +32,27 @@ namespace TownOfHostY
             InfoPopup = UnityEngine.Object.Instantiate(Twitch.TwitchManager.Instance.TwitchPopup);
             InfoPopup.name = "InfoPopup";
             InfoPopup.TextAreaTMP.GetComponent<RectTransform>().sizeDelta = new(2.5f, 2f);
-            if (!isChecked && EnableUpdateCheck)
+            // アップデートの確認は裏で行う(GitHub の返事を待つ間にメインメニューが止まらないように)。終わったらボタンに反映する
+            if (!isChecked && EnableUpdateCheck && checkTask == null)
             {
-                CheckRelease(Main.BetaBuildURL.Value != "").GetAwaiter().GetResult();
+                bool beta = Main.BetaBuildURL.Value != "";
+                checkTask = Task.Run(() => CheckRelease(beta));
             }
-            MainMenuManagerPatch.UpdateButton.Button.gameObject.SetActive(hasUpdate);
-            MainMenuManagerPatch.UpdateButton.Button.transform.Find("FontPlacer/Text_TMP").GetComponent<TMPro.TMP_Text>().SetText($"<size=7><color=#00bfff>TownOfHost</color>_<color=#3b82f6>Zero</color><color=#ffff00>\n★ UPDATE ★</color>\n[ <color=#73e673>{latestTitle}</color> ]</size>");
+            ApplyUpdateButtonWhenChecked();
+        }
+        private static Task<bool> checkTask;
+        /// <summary>確認が終わるのを待って(メインのスレッドで)アップデートのボタンを出す</summary>
+        private static void ApplyUpdateButtonWhenChecked()
+        {
+            if (checkTask != null && !checkTask.IsCompleted)
+            {
+                _ = new LateTask(ApplyUpdateButtonWhenChecked, 0.5f, "ModUpdater.Wait");
+                return;
+            }
+            if (Templates.SimpleButton.IsNullOrDestroyed(MainMenuManagerPatch.UpdateButton)) return;
+            var button = MainMenuManagerPatch.UpdateButton.Button;
+            button.gameObject.SetActive(hasUpdate);
+            button.transform.Find("FontPlacer/Text_TMP")?.GetComponent<TMPro.TMP_Text>()?.SetText($"<size=7><color=#00bfff>TownOfHost</color>_<color=#3b82f6>Zero</color><color=#ffff00>\n★ UPDATE ★</color>\n[ <color=#73e673>{latestTitle}</color> ]</size>");
         }
         public static async Task<bool> CheckRelease(bool beta = false)
         {

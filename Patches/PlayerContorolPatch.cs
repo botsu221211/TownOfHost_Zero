@@ -615,6 +615,8 @@ class ReportDeadBodyPatch
         ReportTarget = target;
         SpecialMeeting = forced || reporter?.PlayerId == ReportTarget?.PlayerId;
         if (GameStates.IsMeeting) return false;
+        // /revive: 生き返った人の死体の通報と、生き返らせた直後の通報は止める
+        if (!forced && Modules.Revive.BlockReport(__instance, target)) return false;
         Logger.Info($"{__instance.GetNameWithRole()} => {target?.Object?.GetNameWithRole() ?? "null"}{(forced ? " (強制会議)" : "")}", "ReportDeadBody");
         if (forced && AmongUsClient.Instance.AmHost && !__instance.Data.IsDead) goto MeetingConfirmed;
         if (SpecialMeeting) return true;

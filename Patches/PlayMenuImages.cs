@@ -19,11 +19,6 @@ public static class PlayMenuImages
     private const float ImageWidthRatio = 0.79f;
     /// <summary>ローカルとオンラインのボタンを左右にずらす量(それぞれ)</summary>
     private const float ButtonSpread = 0.18f;
-    /// <summary>外枠(画像のピクセル単位)</summary>
-    private const int FrameWidth = 22;
-    private const int CornerRadius = 80;
-    private static readonly Color32 FrameColor = new(150, 155, 162, 255);
-    private static readonly System.Collections.Generic.Dictionary<string, Texture2D> framedCache = new();
     private static bool loggedHierarchy;
 
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
@@ -306,43 +301,13 @@ public static class PlayMenuImages
         t.localPosition = new Vector3(x + dx, t.localPosition.y, t.localPosition.z);
     }
 
-    /// <summary>角を丸くして、グレーの外枠をつけた絵を作る</summary>
+    /// <summary>
+    /// 角を丸くして、グレーの外枠をつけた絵。
+    /// 起動のたびに 1 ピクセルずつ計算すると 1 枚 1 秒ほどかかるので、Resources の PNG に枠を焼き付けてある(読み込むだけ)。
+    /// 絵を差し替える時は、角丸 80px・枠 22px・枠の色 (150,155,162) を付けた PNG を置く
+    /// </summary>
     private static Texture2D Framed(string file)
-    {
-        if (framedCache.TryGetValue(file, out var cached) && cached != null) return cached;
-        var src = ZeroSettingUI.LoadSprite(file, 100f)?.texture;
-        if (src == null) return null;
-        int w = src.width, h = src.height;
-        var pixels = src.GetPixels32();
-        var outPixels = new Color32[pixels.Length];
-        var center = new Vector2(w / 2f, h / 2f);
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                var p = new Vector2(x + 0.5f, y + 0.5f);
-                var outer = RoundedRectDistance(p, center, new Vector2(w / 2f, h / 2f), CornerRadius);
-                var inner = RoundedRectDistance(p, center, new Vector2(w / 2f - FrameWidth, h / 2f - FrameWidth), CornerRadius - FrameWidth);
-                // 絵と枠の境目をなめらかにする
-                var c = Color32.Lerp(pixels[y * w + x], FrameColor, Mathf.Clamp01(inner + 0.5f));
-                c.a = (byte)(255 * Mathf.Clamp01(0.5f - outer));
-                outPixels[y * w + x] = c;
-            }
-        }
-        var tex = new Texture2D(w, h, TextureFormat.ARGB32, false);
-        tex.SetPixels32(outPixels);
-        tex.Apply();
-        tex.hideFlags |= HideFlags.HideAndDontSave | HideFlags.DontUnloadUnusedAsset;
-        framedCache[file] = tex;
-        return tex;
-    }
-    /// <summary>角の丸い四角形の外側への距離(内側は負)</summary>
-    private static float RoundedRectDistance(Vector2 p, Vector2 center, Vector2 half, float radius)
-    {
-        var q = new Vector2(Mathf.Abs(p.x - center.x) - (half.x - radius), Mathf.Abs(p.y - center.y) - (half.y - radius));
-        var outside = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude;
-        return outside + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - radius;
-    }
+        => ZeroSettingUI.LoadSprite(file, 100f)?.texture;
 
     private static string RelativePath(Transform root, Transform target)
     {

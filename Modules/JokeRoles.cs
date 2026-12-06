@@ -28,6 +28,7 @@ public static class JokeRoles
     private static readonly CustomRoles[] SeasonalRoles =
     {
         CustomRoles.Rudolph,
+        CustomRoles.Blizzard,
     };
     static JokeRoles()
     {

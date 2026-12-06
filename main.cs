@@ -146,6 +146,7 @@ public class Main : BasePlugin
     public override void Load()
     {
         Instance = this;
+        var bootWatch = System.Diagnostics.Stopwatch.StartNew(); // 起動時間の計測
         TownOfHostY.Modules.OptionSaver.Initialize(); // オプション保存用ディレクトリ・ファイルを起動時に作成
 
         //Client Options
@@ -185,7 +186,9 @@ public class Main : BasePlugin
         LastKillCooldown = Config.Bind("Other", "LastKillCooldown", (float)30);
         LastShapeshifterCooldown = Config.Bind("Other", "LastShapeshifterCooldown", (float)30);
 
+        var initStart = bootWatch.ElapsedMilliseconds;
         PluginModuleInitializerAttribute.InitializeAll();
+        var initMs = bootWatch.ElapsedMilliseconds - initStart;
 
         IRandom.SetInstance(new NetRandomWrapper());
 
@@ -244,6 +247,7 @@ public class Main : BasePlugin
                 {CustomRoles.NotAssigned, "#ffffff"}
             };
 
+            var rolesStart = bootWatch.ElapsedMilliseconds;
             var type = typeof(RoleBase);
             var roleClassArray =
             CustomRoleManager.AllRolesClassType = Assembly.GetAssembly(type)
@@ -252,6 +256,7 @@ public class Main : BasePlugin
 
             foreach (var roleClassType in roleClassArray)
                 roleClassType.GetField("RoleInfo")?.GetValue(type);
+            TownOfHostY.Logger.Info($"役職の読み込み: {bootWatch.ElapsedMilliseconds - rolesStart}ms", "BootTime");
         }
         catch (ArgumentException ex)
         {
@@ -276,7 +281,9 @@ public class Main : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<BooleanOptionItem.BooleanGameSetting>();
         ClassInjector.RegisterTypeInIl2Cpp<LabelHoverBehaviour>();
 
+        var patchStart = bootWatch.ElapsedMilliseconds;
         Harmony.PatchAll();
+        TownOfHostY.Logger.Info($"翻訳など(InitializeAll): {initMs}ms / Harmony.PatchAll: {bootWatch.ElapsedMilliseconds - patchStart}ms / Load 全体: {bootWatch.ElapsedMilliseconds}ms", "BootTime");
         Application.quitting += new Action(Utils.SaveNowLog);
     }
 }

@@ -30,6 +30,7 @@ public static class GuestCommands
         ("GuestCmdVote", new[] { "/vote" }),
         ("GuestCmdRoleCollection", new[] { "/rc", "/rolecollection", "/rolescollection" }),
         ("GuestCmdAward", new[] { "/award", "/awards" }),
+        ("GuestCmdStats", new[] { "/stats", "/stat", "/統計" }),
     };
     private static readonly Dictionary<string, OptionItem> Options = new();
 
@@ -75,7 +76,8 @@ public static class GuestCommands
         if (name.Length > 10) name = name.Substring(0, 10);
         var old = player.Data?.PlayerName ?? "";
         player.RpcSetName(name);
-        Main.AllPlayerNames[player.PlayerId] = name;
+        // 最初の試合の前は名前の一覧がまだ無い(試合が始まる時に作られる)
+        if (Main.AllPlayerNames != null) Main.AllPlayerNames[player.PlayerId] = name;
         ReadyCheck.Refresh(player); // 準備OK のマークを付け直す
         Logger.Info($"{old} が /rename で {name} に名前を変えた", nameof(GuestCommands));
         Utils.SendMessageAutoSplit($"名前を「{name}」に変えました。", true, title, player.PlayerId);

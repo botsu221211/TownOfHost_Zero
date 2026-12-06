@@ -64,6 +64,7 @@ public static class RoleCollection
             .SetParent(OptEnabled).SetGameMode(CustomGameMode.All);
         OptAwardsAnnounce = BooleanOptionItem.Create(id + 6, "AwardsAnnounce", true, TabGroup.ModMainSettings, false)
             .SetParent(OptAwards).SetGameMode(CustomGameMode.All);
+        PlayerStats.SetupCustomOption(id + 7);
     }
     public static bool Enabled => OptEnabled?.GetBool() ?? true;
     private static bool NotifyNew => OptNotifyNew?.GetBool() ?? true;
