@@ -119,8 +119,8 @@ WitchInfoLong	呪うことができる。呪われた船員は、次の会議で
 MafiaInfoLong	初期状態ではキルが出来ない。他のインポスターが死亡すると、キルができるようになる。
 PuppeteerInfoLong	通常キル不可。自身が選んだ対象に、次に近づいたインポスター以外の船員をキルさせる。\n\n[キルボタン]：対象を選ぶ。キル不可。
 TimeThiefInfoLong	自身がキルする度に、会議時間が減少する。
-SniperInfoLong	シェイプシフトした地点から解除した地点の延長線上の敵を一人撃ち抜く。\n撃ちきるまで通常キル出来ない。
-EvilTrackerInfoLong	他のインポスター(仲間)とシェイプシフトで選んだ一人の位置が矢印で表示される。\n仲間のキルによるキルフラッシュも見える。
+SniperInfoLong	シェイプシフトした地点から解除した地点の延長線上の敵を1人撃ち抜く。\n撃ちきるまで通常キル出来ない。
+EvilTrackerInfoLong	他のインポスター(仲間)とシェイプシフトで選んだ1人の位置が矢印で表示される。\n仲間のキルによるキルフラッシュも見える。
 StealthInfoLong	自身がキルする時、少しの間同じ部屋にいる他の船員の視界が暗転する。
 NekoKabochaInfoLong	自身が誰かにキルされた時、自身をキルした相手をキルし返す。
 PenguinInfoLong	キルボタン一回で相手を拘束して連れまわすことが出来る。\nもう一度キルボタンを押すか一定時間経過でキルする。\nキルボタン2回で直接キル可能。
@@ -293,7 +293,7 @@ NiceGuesserInfo	推測して撃ち抜こう
 NormalDetectiveInfo	情報収集。殺人事件解決。
 NormalJudgeInfo	会議で裁きを下そう。
 	
-CustomCrewmateInfoLong	[クルー陣営]\nホストによって設定された属性の能力をもつクルーメイト。
+CustomCrewmateInfoLong	ホストが設定した属性を持つクルーメイト。
 NiceWatcherInfoLong	(クルー陣営):\n全員の投票先を見ることができる。
 BaitInfoLong	(クルー陣営):\nキルされた時に、自身をキルした人に\n強制的にセルフレポートさせる事ができる。
 LighterInfoLong	(クルー陣営):\n条件を満たすと、自分の視界を広げることができる。
@@ -580,8 +580,8 @@ Archenemy	宿敵
 ArchenemyInfo	え、私に戦いを挑むのですか？
 ArchenemyInfoLong	[属性]:\n決闘者に闘いを申し込まれた。決闘者が誰か表示され、宿敵の勝利条件は「勝利判定時に自身が生存、且つ決闘者が死亡で追加勝利」となる。
 ChainShifterAddon	チェインシフター
-ChainShifterAddonInfo	?
-ChainShifterAddonInfoLong	?
+ChainShifterAddonInfo	 
+ChainShifterAddonInfoLong	 
 Last-	ラスト
 Complete-	コンプリート
 	
@@ -831,7 +831,7 @@ SheriffCanKillSeparately	個別に設定
 SheriffIsInfoPoor	アドミン・カメラ等の機器が使用できない
 SheriffIsClumsy	停電・通信妨害が直せない
 In%team%	(%team%陣営)
-SheriffMisfireKillsTarget	誤爆時、ターゲットも死ぬ
+SheriffMisfireKillsTarget	誤爆時、相手も死亡する
 SheriffShotLimit	キル可能回数
 SheriffCanKillAllAlive	全員生存時にキルできる
 DoctorHasVital	バイタルを持つ
@@ -846,17 +846,21 @@ SpeedBoosterTaskTrigger	効果を発動するタスク数
 MayorAdditionalVote	追加投票の個数
 MayorHasPortableButton	ポータブルボタンを持っている
 MayorNumOfUseButton	ポータブルボタンの使用可能回数
+TrapperBlockMoveTime	移動を封じる時間
 TimeManagerIncreaseMeetingTime	伸びる会議時間
 TimeManagerLimitMeetingTime	会議時間の伸びる限界
 BaitWaitTime	ベイトキルから通報までの時間
-SillySheriffProbability	正しく認識してキルできない確率
+SillySheriffProbability	認識を誤る確率
 SillySheriffKillMotion	キルする時のモーション
 MotionNone	動かずにキルする
 SillySheriffSuicideMotion	自爆する時のモーション
 SillySheriffThinksSheriff	自分をシェリフだと思い込む
 MotionKilled	相手がキルする
-HunterKnowTargetIsImpostor	キルした時、敵陣営かどうか分かる
-HunterKnowTargetMadIsImpostor	マッドメイトはインポスター判定で表示する
+HunterKnowTargetIsImpostor	キルした時、相手の陣営がわかる
+HunterKnowTargetMadmate	マッドメイトの表示陣営
+ShowMarkTypeMadIsInpostor	インポスター
+ShowMarkTypeMadIsMadmate	マッド
+ShowMarkTypeMadIsCrewmate	クルー
 BakeryChangeChances	ニュートラルに変化する確率
 ExpressSpeed	スピード
 FriedPotatoHideNameInWhisper	秘匿のフライドチキン
@@ -875,7 +879,7 @@ ZeusRequiredKills	勝利に必要なキル数
 ZeusCanFixSabotage	サボタージュを直せるか
 ZeusWinPriority	勝利優先度
 TaskmanagerSeeNowtask	会議時以外でもタスク数が見える
-ChairmanIgnoreSkip	強制スキップを無効化する
+ChairmanForceSkip	強制スキップを使用する
 CandleLighterStartVision	初めの視界(一番広い視界)
 CandleLighterCountStartTime	視界が変わり始めるまでの時間
 CandleLighterEndVisionTime	最後の視界になる時間
@@ -1005,10 +1009,10 @@ WorkhorseNumShortTasks	追加ショートタスクの個数
 LastImpostorChangeKillCooldown	キルクールを変更する(一部役職除く)
 AddLightAddCrewmateVision	- クルー視界増加率(+)
 AddLightAddImpostorVision	- インポスター視界増加率(+)
-AddLighterDisableLightOut	#NAME?
+AddLighterDisableLightOut	停電を無効にする
 SunglassesSubCrewmateVision	- クルー視界減少率(-)
 SunglassesSubImpostorVision	- インポスター視界減少率(-)
-ManagementSeeNowtask	#NAME?
+ManagementSeeNowtask	会議時以外でもタスク数が見える
 	
 # オプション:ゲーム設定	
 	
@@ -1143,7 +1147,7 @@ GhostCantSeeOtherRoles	幽霊が他人の役職を見ることができない
 GhostCantSeeOtherVotes	幽霊が他人の投票先を見ることができない
 GhostCantSeeOtherTasks	幽霊が他人のタスク進捗を見ることができない
 GhostCanSeeOtherTeams	幽霊が他人の陣営を見ることができる
-GhostCanSeeOtherTeamsInfoLong	幽霊視点で、他人の陣営を表示する機能。\n?：インポスター陣営(インポスター役職)\n?：インポスター陣営(マッド役職)\n?：クルー陣営\n?：第三陣営
+GhostCanSeeOtherTeamsInfoLong	幽霊視点で、他人の陣営を表示する機能。\nⒾ：インポスター陣営(インポスター役職)\nⓂ：インポスター陣営(マッド役職)\nⒸ：クルー陣営\nⓃ：第三陣営
 GhostCanSeeDeathReason	幽霊が死因を見ることができる
 HostGhostIgnoreTasks	ホストは死後タスクを免除する
 GhostIgnoreTasks	死人のタスクを免除する
@@ -1207,7 +1211,7 @@ ShowRevengeTargetInfoLong	道連れされた人が誰か、会議時にチャッ
 ShowRoleInfoAtFirstMeeting	初めの会議で役職説明を表示する
 ShowRoleInfoAtFirstMeetingInfoLong	最初の会議で、全員のチャットにそれぞれ割り当てられた役職の説明を自動で表示させる機能。
 DisplayTeamMark	陣営マークを表示する
-DisplayTeamMarkInfoLong	役職名の前に陣営マークを表示する機能。\n?：インポスター陣営(インポスター役職)\n?：インポスター陣営(マッド役職)\n?：クルー陣営\n?：第三陣営
+DisplayTeamMarkInfoLong	役職名の前に陣営マークを表示する機能。\nⒾ：インポスター陣営(インポスター役職)\nⓂ：インポスター陣営(マッド役職)\nⒸ：クルー陣営\nⓃ：第三陣営
 FixSpawnPacketSize	(試験的機能) ８人以上で切断が発生する場合のみオン
 HideAndSeekInfo	かくれんぼ:\n会議を開くことはできず、クルーはタスク完了、インポスターは全クルー殺害でのみ勝利することができる。\nインポスターは赤、クルーは青に体の色が変更される。
 StandardHASInfo	役職入りでかくれんぼ:\n会議を開くことはできず、クルーはタスク完了、インポスターは全クルー殺害でのみ勝利することができる。
@@ -1228,7 +1232,7 @@ addonShowModes.All	全て表示
 addonShowModes.TOH	マーク
 DisplayComingOutEnable	CO可否マークを表示する
 DisplayComingOutEnableInfoLong	ホストが設定するCO可否を、名前上に記載される役職名の横にマークで表示する機能。
-displayComingOut.NG	×
+displayComingOut.NG	✕
 displayComingOut.None	なし
 displayComingOut.OK	○
 displayComingOut.Limit	△
@@ -1373,37 +1377,36 @@ Message.KillFlashAfterDeadOff	{0} の霊界キルフラッシュをOFFにしま�
 	
 IsNimrodMeetingTitle	【ニムロッドの処刑選択】
 IsNimrodMeetingText	ニムロッドは処刑する人を選択してください。\n他の人は静かに待つ時間...
-BakeryChange	\nパン屋が覚醒し、毒入りパンを開発した。\n次ターン以降、覚醒パン屋を追放しないと\n?配られた人は毒が回って死亡してしまう。\n?
-BakeryChangeNow	\nパン屋が覚醒し、毒入りパンを配達した。\n覚醒パン屋を追放しないと\n?配られた人は毒が回って死亡してしまう。\n?
-BakeryChangeNONE	\nパン屋は覚醒したにも関わらず、このターンの\n?毒入りパンを焼くのに失敗した。残念。\n?
-PanAliveMessageTitle	【パン屋生存中】
-ONPanAliveMessageTitle	【パン屋生存中】
-PanAlive	\nパン屋によってパンが振る舞われました。\n?
-PanAlive1	\nパン屋は今日もみんなの人気者。\n?
-PanAlive2	\nパン屋がパン生地をこねこねしています。\n?
-PanAlive3	\nパン屋はクロワッサンが大好物らしい。\n?
-PanAlive4	\nパン屋がInstagramで広告を出し始めた。\n?
-PanAlive5	\nパン屋がYouTubeを始め、知名度向上を狙う。\n?
-PanAlive6	\nパン屋は大盛況。30分待ちの列ができた。\n?
-PanAlive7	\nパン屋は大盛況。行列が隣の店まで続く。\n?
-PanAlive8	\nパン屋が二号店を開店。売り上げ好調。\n?
-PanAlive9	\nパン屋がチェーン展開。全国10店舗達成。\n?
-PanAlive10	\nパン屋、ついに海外進出。\n?
-PanAlive11	\nパン屋はカレーパンのカレー作りに没頭。\n?
-PanAlive12	\nパン屋は新商品の開発に熱が入っている。\n?
-PanAlive13	\nパン屋のお手製チャーハンで人気急上昇。\n?
-PanAlive14	\nパン屋が米屋を招待。\n炊き立てご飯が振る舞われました。\n?
-PanAlive15	\nパン屋はパン生地を練るのに夢中に。\n?
-PanAlive16	\nパン屋はパン焼き窯を暖炉代わりにお休み。\n?
-PanAlive17	\nパン屋が小麦粉ぶちまけた。まっしろけ。\n?
-PanAlive18	\nパン屋がパン焦がした。くさい。\n?
-PanAlive19	\nパン屋、タイマーをかけ忘れて焦がした。\n?
-PanAlive20	\nパン屋の人気下落。暇つぶしに筋トレ始めた。\n?
-PanAlive21	\nﾊﾟｰﾘｰﾋﾟｰﾎﾟｰﾊﾟﾝﾔｲｪｲﾊｯﾋﾟｰﾊﾟﾗﾀﾞｲｽ!!!\n?
-PanAlive22	\nｳﾙﾄﾗｽｰﾊﾟｰﾊﾟﾘﾋﾟﾊﾟﾝﾔｷｮｳﾓﾊｯﾋﾟｰﾊﾟﾗﾀﾞｲｽ!!!\n?
-PanAlive23	\nｽﾍﾟｼｬﾙﾊｲﾊﾟｰﾊﾟﾝﾔﾙﾝﾙﾝﾗｯｷｰﾊﾟﾗﾀﾞｲｽ!!!\n?
-PanAlive24	\nパン屋は{0}に渡す為に研究中。\n?
-PanAlive25	\nパン屋は{0}に向けての試作中。\n?
+BakeryChange	パン屋が覚醒し、毒入りパンを開発した。\n次ターン以降、覚醒パン屋を追放しないと\nㅤ配られた人は毒が回って死亡してしまう。
+BakeryChangeNow	パン屋が覚醒し、毒入りパンを配達した。\n覚醒パン屋を追放しないと\nㅤ配られた人は毒が回って死亡してしまう。
+BakeryChangeNone	パン屋は覚醒したにも関わらず、このターンの\nㅤ毒入りパンを焼くのに失敗した。残念。
+BakeryAliveMessageTitle	【パン屋生存中】
+BakeryAlliveMessage	パン屋によってパンが振る舞われました。
+BakeryAlliveMessageRare1	パン屋は今日もみんなの人気者。
+BakeryAlliveMessageRare2	パン屋がパン生地をこねこねしています。
+BakeryAlliveMessageRare3	パン屋はクロワッサンが大好物らしい。
+BakeryAlliveMessageRare4	パン屋がInstagramで広告を出し始めた。
+BakeryAlliveMessageRare5	パン屋がYouTubeを始め、知名度向上を狙う。
+BakeryAlliveMessageRare6	パン屋は大盛況。30分待ちの列ができた。
+BakeryAlliveMessageRare7	パン屋は大盛況。行列が隣の店まで続く。
+BakeryAlliveMessageRare8	パン屋が二号店を開店。売り上げ好調。
+BakeryAlliveMessageRare9	パン屋がチェーン展開。全国10店舗達成。
+BakeryAlliveMessageRare10	パン屋、ついに海外進出。
+BakeryAlliveMessageRare11	パン屋はカレーパンのカレー作りに没頭。
+BakeryAlliveMessageRare12	パン屋は新商品の開発に熱が入っている。
+BakeryAlliveMessageRare13	パン屋のお手製チャーハンで人気急上昇。
+BakeryAlliveMessageRare14	パン屋が米屋を招待。\n炊き立てご飯が振る舞われました。
+BakeryAlliveMessageRare15	パン屋はパン生地を練るのに夢中に。
+BakeryAlliveMessageRare16	パン屋はパン焼き窯を暖炉代わりにお休み。
+BakeryAlliveMessageRare17	パン屋が小麦粉ぶちまけた。まっしろけ。
+BakeryAlliveMessageRare18	パン屋がパン焦がした。くさい。
+BakeryAlliveMessageRare19	パン屋、タイマーをかけ忘れて焦がした。
+BakeryAlliveMessageRare20	パン屋の人気下落。暇つぶしに筋トレ始めた。
+BakeryAlliveMessageRare21	ﾊﾟｰﾘｰﾋﾟｰﾎﾟｰﾊﾟﾝﾔｲｪｲﾊｯﾋﾟｰﾊﾟﾗﾀﾞｲｽ!!!
+BakeryAlliveMessageRare22	ｳﾙﾄﾗｽｰﾊﾟｰﾊﾟﾘﾋﾟﾊﾟﾝﾔｷｮｳﾓﾊｯﾋﾟｰﾊﾟﾗﾀﾞｲｽ!!!
+BakeryAlliveMessageRare23	ｽﾍﾟｼｬﾙﾊｲﾊﾟｰﾊﾟﾝﾔﾙﾝﾙﾝﾗｯｷｰﾊﾟﾗﾀﾞｲｽ!!!
+BakeryAlliveMessageRare24	パン屋は{0}に渡す為に研究中。
+BakeryAlliveMessageRare25	パン屋は{0}に向けての試作中。
 Message.FailedToLoadOptions	オプションの読み込みに失敗しました
 Message.CopiedOptions	オプションデータをコピーしました
 Message.ExportedOptions	オプションデータを出力しました
@@ -1425,7 +1428,6 @@ RevealerExiledText	[リヴェラー]{0}の{1}
 Warning.EgoistCannotWin	エゴイストが勝利できません
 Warning.OverrideExiledPlayer	今回の追放はすべて同数投票として表示されます。
 Warning.InvalidRpc	不正なRPCを受信したため{0}をキックしました。\nTOH以外のMODが入っていないか確認してください。
-Warning.NoModHost	ホストにMODが導入されていません
 Warning.MismatchedVersion	{0} の\n{1} のバージョンがホストと合致しません。
 Warning.AutoExitAtMismatchedVersion	{0} のバージョンがホストと合致しません。\nあと {1} 秒で切断されます。
 Warning.NotMatchImpostorCount	インポスター役職の最小/最大割り当て人数がインポスターより多すぎます。

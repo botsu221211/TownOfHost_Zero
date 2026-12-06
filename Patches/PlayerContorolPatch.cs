@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using AmongUs.GameOptions;
 using HarmonyLib;
 using Hazel;
@@ -701,10 +700,23 @@ class ReportDeadBodyPatch
                 Logger.Info("使用可能ボタン回数が最大数を超えているため、ボタンはキャンセルされました。", "ReportDeadBody");
                 return false;
             }
-            else Options.UsedButtonCount++;
+        }
+
+        if (target == null && !__instance.AmOwner)
+        {
+            __instance.RemainingEmergencies--;
+        }
+
+        if (Options.SyncButtonMode.GetBool() && target == null)
+        {
+            Options.UsedButtonCount++;
             if (Options.SyncedButtonCount.GetFloat() == Options.UsedButtonCount)
             {
                 Logger.Info("使用可能ボタン回数が最大数に達しました。", "ReportDeadBody");
+                foreach (var pc in Main.AllPlayerControls)
+                {
+                    pc.RemainingEmergencies = 0;
+                }
             }
         }
 
@@ -722,7 +734,6 @@ class ReportDeadBodyPatch
             if (pc.IsAlive())
             {
                 state.IsBlackOut = true;
-                pc.MarkDirtySettings();
             }
 
             // 最終位置の部屋の取得・記憶
@@ -753,7 +764,7 @@ class ReportDeadBodyPatch
         // 全員分を作り直すが、前に送った名前と同じものは送らない(大人数の部屋で一度に送りすぎると、公式サーバーの不正対策でホストが切断される)
         Utils.NotifyRoles(isForMeeting: true, ForceLoop: true);
 
-        Utils.SyncAllSettings();
+        Utils.SyncPlayerSettings();
 
         if (!__instance.IsAlive())
         {
@@ -763,13 +774,6 @@ class ReportDeadBodyPatch
         }
 
         return true;
-    }
-    public static void ChangeLocalNameAndRevert(string name, int time)
-    {
-        // メインスレッドで戻す(Task.Delay の続きはメインスレッド以外で動くので、ゲームの物を触ると落ちることがある)
-        var revertName = PlayerControl.LocalPlayer.name;
-        PlayerControl.LocalPlayer.RpcSetNameEx(name);
-        _ = new LateTask(() => PlayerControl.LocalPlayer?.RpcSetNameEx(revertName), time / 1000f, "ChangeLocalNameAndRevert");
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]

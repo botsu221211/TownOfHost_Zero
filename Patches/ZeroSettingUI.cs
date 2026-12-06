@@ -429,7 +429,6 @@ public static class ZeroSettingUI
                 case WerewolfIndex: WerewolfMode.SetActive(!WerewolfMode.Active); break;
             }
             OptionSaver.Save();
-            OptionItem.SyncAllOptions();
             GameOptionsMenuPatch.RefreshChildSettings();
             UpdatePresetPanel();
             return;
@@ -510,7 +509,6 @@ public static class ZeroSettingUI
         if (Options.CustomRoleCounts.TryGetValue(role, out var count) && count is IntegerOptionItem countItem && !count.IsFixValue)
             SetRawValue(count, countItem.Rule.GetNearestIndex(on ? 1 : 0));
         OptionSaver.Save();
-        OptionItem.SyncAllOptions();
         GameOptionsMenuPatch.RefreshChildSettings();
     }
 
@@ -533,7 +531,6 @@ public static class ZeroSettingUI
                 SetRawValue(count, countItem.Rule.GetNearestIndex(enable ? 1 : 0));
         }
         OptionSaver.Save();
-        OptionItem.SyncAllOptions();
         GameOptionsMenuPatch.RefreshChildSettings();
     }
     // 1件ずつ保存・画面更新すると重いので、値だけ書き換えて最後にまとめて保存する
@@ -541,7 +538,7 @@ public static class ZeroSettingUI
     {
         if (option.IsSingleValue)
         {
-            option.SetValue(index, false, false);
+            option.SetValue(index, false);
             return;
         }
         option.AllValues[OptionItem.CurrentPreset] = index;
