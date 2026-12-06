@@ -65,10 +65,10 @@ namespace TownOfHostY.Roles.Neutral
                 .SetValueFormat(OptionFormat.Seconds);
             OptionCanVent = BooleanOptionItem.Create(RoleInfo, 11, GeneralOption.CanVent, false, false);
             OptionWinCount = IntegerOptionItem.Create(RoleInfo, 12, "GingerManWinCount", new(0, 14, 1), 3, false)
-                .SetValueFormat(OptionFormat.Seconds);
+                .SetValueFormat(OptionFormat.Players);
             OptionAddWinCount = IntegerOptionItem.Create(RoleInfo, 13, "GingerManAddWinCount", new(0, 14, 1), 2, false)
-                .SetValueFormat(OptionFormat.Seconds);
-            OptionDieCanWin = BooleanOptionItem.Create(RoleInfo, 14, "DieCanWin", false, false, OptionAddWinCount)
+                .SetValueFormat(OptionFormat.Players);
+            OptionDieCanWin = BooleanOptionItem.Create(RoleInfo, 14, GeneralOption.DieCanWin, false, false, OptionAddWinCount)
                 .SetEnabled(() => OptionAddWinCount.GetInt() > 0);
             OptionNeedMeeting = BooleanOptionItem.Create(RoleInfo, 15, "GingerManMeeting", false, false);
         }

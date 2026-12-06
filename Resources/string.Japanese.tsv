@@ -673,6 +673,7 @@ RevengeNeutral	道連れ能力持ちがニュートラル役職を道連れ出�
 RevengeImpostorByImpostor	道連れ能力持ちインポスター陣営がインポスター役職を道連れ出来る
 RevengeMadByImpostor	道連れ能力持ちインポスター陣営がマッド系役職を道連れ出来る
 TaskTrigger	能力が使用可能になるタスク数
+DieCanWin	死亡していても勝利できる
 	
 GuesserNumOfGuess	推測の回数
 GuesserMultipleInMeeting	一会議での複数使用
