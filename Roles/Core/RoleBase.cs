@@ -438,5 +438,6 @@ public abstract class RoleBase : IDisposable
         VentCooldown,
         VentMaxTime,
         TaskTrigger,
+        DieCanWin,
     }
 }

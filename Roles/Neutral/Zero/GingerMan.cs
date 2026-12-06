@@ -35,6 +35,7 @@ namespace TownOfHostY.Roles.Neutral
             KillCooldown = OptionKillCooldown.GetFloat();
             CanVent = OptionCanVent.GetBool();
             Meeting = OptionNeedMeeting.GetBool();
+            DieCanWin = OptionDieCanWin.GetBool();
 
             WinCount = OptionWinCount.GetInt();
             FirstWinConut = OptionWinCount.GetInt();
@@ -51,6 +52,7 @@ namespace TownOfHostY.Roles.Neutral
         private static OptionItem OptionCanVent; static bool CanVent; //ベントを使える
         private static OptionItem OptionWinCount; int WinCount; static int FirstWinConut;//単独勝利の公開人数
         private static OptionItem OptionAddWinCount; int AddWinCount; static int FirstAddWinCount;//追加勝利の公開人数
+        private static OptionItem OptionDieCanWin; static bool DieCanWin; //死んでても勝てるか
         private static OptionItem OptionNeedMeeting; static bool Meeting; //会議挟まないと勝てない
         List<byte> PublicedPlayers = new(); //役公開した人
         bool WinWait; //勝利待ちか
@@ -66,9 +68,11 @@ namespace TownOfHostY.Roles.Neutral
                 .SetValueFormat(OptionFormat.Seconds);
             OptionAddWinCount = IntegerOptionItem.Create(RoleInfo, 13, "GingerManAddWinCount", new(0, 14, 1), 2, false)
                 .SetValueFormat(OptionFormat.Seconds);
-            OptionNeedMeeting = BooleanOptionItem.Create(RoleInfo, 14, "GingerManMeeting", false, false);
+            OptionDieCanWin = BooleanOptionItem.Create(RoleInfo, 14, "DieCanWin", false, false, OptionAddWinCount)
+                .SetEnabled(() => OptionAddWinCount.GetInt() > 0);
+            OptionNeedMeeting = BooleanOptionItem.Create(RoleInfo, 15, "GingerManMeeting", false, false);
         }
-        public bool CheckWin(ref CustomRoles winnerRole) => (AddWinCount <= 0 || WinWait) && !Wined;
+        public bool CheckWin(ref CustomRoles winnerRole) => (AddWinCount <= 0 || WinWait) && !Wined && (DieCanWin || Player.IsAlive());
         public bool IsKiller => false;
         public float CalculateKillCooldown() => KillCooldown;
         public bool CanUseImpostorVentButton() => CanVent;

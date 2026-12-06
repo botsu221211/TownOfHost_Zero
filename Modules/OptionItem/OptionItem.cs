@@ -32,6 +32,7 @@ namespace TownOfHostY
         public bool IsHeader { get; protected set; }
         public string IsHeaderName { get; protected set; }
         public bool IsHidden { get; protected set; }
+        public Func<bool> IsEnabled { get; protected set; }
         /// <summary>ネタ役の出現率の設定か(ネタ役が非表示の時は隠す)</summary>
         public bool IsJoke { get; set; }
         /// <summary>バニラ役の出現率の設定か(バニラ役が非表示の時は隠す)</summary>
@@ -141,6 +142,7 @@ namespace TownOfHostY
         public OptionItem SetGameMode(CustomGameMode value) => Do(i => i.GameMode = value);
         public OptionItem SetHeader(bool value, string str = "") => Do(i => { i.IsHeader = value; if (str != "") i.IsHeaderName = str; });
         public OptionItem SetHidden(bool value) => Do(i => i.IsHidden = value);
+        public OptionItem SetEnabled(Func<bool> value) => Do(i => i.IsEnabled = value);
         public OptionItem SetFixValue(bool value) => Do(i => i.IsFixValue = value);
         public OptionItem SetText(bool value) => Do(i => i.IsText = value);
         public OptionItem SetReplacementDictionary(Dictionary<string, string> value) => Do(i => i.ReplacementDictionary = value);
@@ -180,7 +182,7 @@ namespace TownOfHostY
         // Hidden判定
         public virtual bool IsHiddenOn(CustomGameMode mode)
         {
-            return IsHidden || (IsJoke && !Modules.JokeRoles.Visible) || (IsVanillaRole && !Modules.VanillaRoles.Visible) || (GameMode != CustomGameMode.All && GameMode != mode);
+            return IsEnabled() is false || IsHidden || (IsJoke && !Modules.JokeRoles.Visible) || (IsVanillaRole && !Modules.VanillaRoles.Visible) || (GameMode != CustomGameMode.All && GameMode != mode);
         }
 
         public string ApplyFormat(string value)
