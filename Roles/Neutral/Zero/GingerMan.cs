@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AmongUs.GameOptions;
 using Hazel;
+using MS.Internal.Xml.XPath;
 using TownOfHostY.Roles.Core;
 using TownOfHostY.Roles.Core.Interfaces;
 
@@ -88,11 +89,25 @@ namespace TownOfHostY.Roles.Neutral
             if (pc.Is(CustomRoles.GingerMan)) return false;
             return true;
         }
+        static CustomRoles SelectRandomAddon(PlayerControl target)
+        {
+            bool isMadmate = target.Is(CustomRoleTypes.Madmate);
+            CustomRoles addon;
+            do
+            {
+                addon = EnumHelper.GetRandomEnumInRange(CustomRoles.StartAddon, CustomRoles.MaxAddon);
+            }
+            while (!isMadmate && addon is CustomRoles.Loyalty);
+
+            return addon;
+        }
+
         public override void OnMurderPlayerAsTarget(MurderInfo info)
         {
-            //シャッフル
-            var addon = EnumHelper.GetRandomEnumInRange(CustomRoles.StartAddon, CustomRoles.MaxAddon);
             var killer = info.AttemptKiller;
+            if (killer is null) return;
+            //シャッフル
+            var addon = SelectRandomAddon(killer);
 
             killer.RpcSetCustomRole(addon);
         }
