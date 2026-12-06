@@ -155,7 +155,7 @@ namespace TownOfHostY.Roles.Neutral
         }
         public override void OverrideDisplayRoleNameAsSeen(PlayerControl seer, bool isMeeting, ref bool enabled, ref string roleText)
         {
-            enabled = PublicedPlayers.Contains(seer?.PlayerId ?? 255);
+            enabled = PublicedPlayers.Contains(seer?.PlayerId ?? 255) || Is(seer);
         }
     }
 }
