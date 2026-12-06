@@ -131,10 +131,18 @@ public static class ZeroSettingUI
     }
 
     /******** プリセット画面 ********/
+    // 左: 項目のリスト(マウスのホイールでスクロール)  右: 選んだ項目の説明と実行ボタン
     private static GameObject presetPanel;
     private static TextMeshPro presetNameText;
-    private static readonly List<SimpleButton> actionButtons = new();
-    private static readonly string[] actionLabels = { "闇鍋", "属性入り闇鍋", "Zero闇鍋", "ネタ役闇鍋", "指定闇鍋", "ネタ役", "バニラ役", "役職をリセット" };
+    private static TextMeshPro descriptionText;
+    private static TextMeshPro scrollUpMark;
+    private static TextMeshPro scrollDownMark;
+    private static readonly List<SimpleButton> listButtons = new();
+    private static SimpleButton runButton;
+    private static SimpleButton ruleTeamButton;
+    private static SimpleButton ruleEachButton;
+    private static TextMeshPro ruleTitleText;
+    private static readonly string[] actionLabels = { "闇鍋", "属性入り闇鍋", "Zero闇鍋", "ネタ役闇鍋", "指定闇鍋", "ネタ役", "バニラ役", "役職をリセット", "人狼モード" };
     private const int ChaosIndex = 0;
     private const int ChaosAddonIndex = 1;
     private const int ZeroChaosIndex = 2;
@@ -143,18 +151,52 @@ public static class ZeroSettingUI
     private const int JokeToggleIndex = 5;
     private const int VanillaToggleIndex = 6;
     private const int ResetActionIndex = 7;
-    /// <summary>ボタンの位置(2列×4段)</summary>
-    private static Vector3 ActionPosition(int index)
-        => new(index % 2 == 0 ? -1.65f : 1.65f, -0.2f - 0.53f * (index / 2), 0f);
-    /// <summary>ボタンの文字。指定闇鍋・ネタ役はオン/オフの状態も出す</summary>
+    private const int WerewolfIndex = 8;
+    /// <summary>リストに並べる順番(actionLabels の番号)</summary>
+    private static readonly int[] DisplayOrder = { ChaosIndex, ChaosAddonIndex, ZeroChaosIndex, JokeChaosIndex, DesignatedMixIndex, WerewolfIndex, JokeToggleIndex, VanillaToggleIndex, ResetActionIndex };
+    /// <summary>リストに一度に見える数</summary>
+    private const int VisibleRows = 6;
+    private const float ListX = -1.75f;
+    private const float ListTopY = 0.72f;
+    private const float RowStep = 0.47f;
+    private const float RightX = 1.6f;
+    private static readonly Color32 SelectedColor = new(70, 120, 200, 255);
+    private static int selectedAction = ChaosIndex;
+    private static int scrollOffset;
+    /// <summary>リストの文字。指定闇鍋・人狼モード・ネタ役・バニラ役はオン/オフの状態も出す</summary>
     private static string LabelFor(int index) => index switch
     {
         DesignatedMixIndex => $"指定闇鍋：{(DesignatedMix.Active ? "<color=#7dffa8>オン</color>" : "オフ")}",
+        WerewolfIndex => $"人狼モード：{(WerewolfMode.Active ? "<color=#7dffa8>オン</color>" : "オフ")}",
         JokeToggleIndex => $"ネタ役：{(JokeRoles.Visible ? "<color=#7dffa8>表示</color>" : "非表示")}",
         VanillaToggleIndex => $"バニラ役：{(VanillaRoles.Visible ? "<color=#7dffa8>表示</color>" : "非表示")}",
         _ => actionLabels[index],
     };
-
+    /// <summary>右側に出す説明</summary>
+    private static string DescriptionFor(int index) => index switch
+    {
+        ChaosIndex => "<b>闇鍋</b>\n\nすべての役職を 出現率100%・最大1人 にします(属性は変えません)。\n\n<color=#9fb8e0>押すと確認が出ます。</color>",
+        ChaosAddonIndex => "<b>属性入り闇鍋</b>\n\nすべての役職と属性を 出現率100%・最大1人 にします。\n\n<color=#9fb8e0>押すと確認が出ます。</color>",
+        ZeroChaosIndex => "<b>Zero闇鍋</b>\n\nTOH_Zero で追加した役職だけを 100%・最大1人 にして、ほかはすべて 0% にします。\n\n<color=#9fb8e0>押すと確認が出ます。</color>",
+        JokeChaosIndex => "<b>ネタ役闇鍋</b>\n\nネタ役だけを 100%・最大1人 にして、ほかはすべて 0% にします(ネタ役は表示になります)。\n\n<color=#9fb8e0>押すと確認が出ます。</color>",
+        DesignatedMixIndex => "<b>指定闇鍋</b>\n\n役職を全部リセットして、全員が「/add 役職名」で好きな役職を入れられるようにします。\nもう一度押すと元に戻ります。",
+        WerewolfIndex => "<b>人狼モード</b>\n\nタスクターンが無く、会議だけで進むモードです。会議が終わると夜に選ばれた人が死に、すぐ次の会議になります。\nインポスターは「自投票 → 投票」でキルする人を選びます。使える役職だけが設定に出ます。",
+        JokeToggleIndex => "<b>ネタ役</b>\n\n表示の時だけ、ネタ役が設定に出て、闇鍋・属性入り闇鍋にも入ります。\n非表示だと出現しません。",
+        VanillaToggleIndex => "<b>バニラ役</b>\n\n表示の時だけ、バニラの役職(エンジニアなど)が設定に出て、闇鍋・属性入り闇鍋にも入ります。\n非表示だと出現しません。",
+        ResetActionIndex => "<b>役職をリセット</b>\n\nすべての役職と属性を 0% にします。\n\n<color=#ff8080>押すと確認が出ます。</color>",
+        _ => "",
+    };
+    /// <summary>実行ボタンの文字</summary>
+    private static string RunLabelFor(int index) => index switch
+    {
+        DesignatedMixIndex => DesignatedMix.Active ? "指定闇鍋をやめる" : "指定闇鍋にする",
+        WerewolfIndex => WerewolfMode.Active ? "人狼モードをやめる" : "人狼モードにする",
+        JokeToggleIndex => JokeRoles.Visible ? "非表示にする" : "表示にする",
+        VanillaToggleIndex => VanillaRoles.Visible ? "非表示にする" : "表示にする",
+        _ => "実行",
+    };
+    /// <summary>押したらすぐ切り替える項目(確認なし)</summary>
+    private static bool IsToggle(int index) => index is JokeToggleIndex or VanillaToggleIndex or WerewolfIndex;
     /// <summary>TOH_Zero で追加した役職(オリジナル・ほかの MOD からの移植の両方。Zero闇鍋の対象)。新しく作ったら追加する</summary>
     public static readonly HashSet<CustomRoles> ZeroOriginalRoles = new()
     {
@@ -195,8 +237,9 @@ public static class ZeroSettingUI
 
     public static void CreatePresetPanel(GameSettingMenu menu)
     {
-        actionButtons.Clear();
+        listButtons.Clear();
         pendingAction = -1;
+        scrollOffset = 0;
 
         presetPanel = new GameObject("ZeroPresetPanel");
         presetPanel.layer = menu.gameObject.layer;
@@ -204,41 +247,79 @@ public static class ZeroSettingUI
         presetPanel.transform.localPosition = PresetPanelPos;
         var parent = presetPanel.transform;
 
-        var title = TMPTemplate.Create("PresetTitle", "プリセット", Color.white, 3.2f, TextAlignmentOptions.Center, true, parent);
-        title.transform.localPosition = new Vector3(0f, 1.9f, 0f);
+        var title = TMPTemplate.Create("PresetTitle", "プリセット", Color.white, 3.0f, TextAlignmentOptions.Center, true, parent);
+        title.transform.localPosition = new Vector3(0f, 2.05f, 0f);
         title.fontStyle = FontStyles.Bold;
 
-        var caption = TMPTemplate.Create("PresetCaption", "現在のプリセット", new Color(0.7f, 0.85f, 1f), 2.2f, TextAlignmentOptions.Center, true, parent);
-        caption.transform.localPosition = new Vector3(0f, 1.2f, 0f);
+        var caption = TMPTemplate.Create("PresetCaption", "現在のプリセット", new Color(0.7f, 0.85f, 1f), 1.8f, TextAlignmentOptions.Center, true, parent);
+        caption.transform.localPosition = new Vector3(0f, 1.62f, 0f);
 
-        presetNameText = TMPTemplate.Create("PresetName", "", new Color(1f, 0.9f, 0.4f), 3f, TextAlignmentOptions.Center, true, parent);
-        presetNameText.transform.localPosition = new Vector3(0f, 0.65f, 0f);
+        presetNameText = TMPTemplate.Create("PresetName", "", new Color(1f, 0.9f, 0.4f), 2.6f, TextAlignmentOptions.Center, true, parent);
+        presetNameText.transform.localPosition = new Vector3(0f, 1.25f, 0f);
         presetNameText.fontStyle = FontStyles.Bold;
 
-        var prev = new SimpleButton(parent, "PresetPrev", new Vector3(-2f, 0.65f, 0f), ButtonColor, ButtonHoverColor, (Action)(() => ChangePreset(-1)), "◀");
-        prev.Scale = new Vector2(0.6f, 0.5f);
-        prev.FontSize = 2.5f;
-        var next = new SimpleButton(parent, "PresetNext", new Vector3(2f, 0.65f, 0f), ButtonColor, ButtonHoverColor, (Action)(() => ChangePreset(1)), "▶");
-        next.Scale = new Vector2(0.6f, 0.5f);
-        next.FontSize = 2.5f;
+        var prev = new SimpleButton(parent, "PresetPrev", new Vector3(-2f, 1.25f, 0f), ButtonColor, ButtonHoverColor, (Action)(() => ChangePreset(-1)), "◀");
+        prev.Scale = new Vector2(0.6f, 0.45f);
+        prev.FontSize = 2.4f;
+        var next = new SimpleButton(parent, "PresetNext", new Vector3(2f, 1.25f, 0f), ButtonColor, ButtonHoverColor, (Action)(() => ChangePreset(1)), "▶");
+        next.Scale = new Vector2(0.6f, 0.45f);
+        next.FontSize = 2.4f;
 
-        for (int i = 0; i < actionLabels.Length; i++)
+        // 左: 項目のリスト
+        foreach (var actionIndex in DisplayOrder)
         {
-            int actionIndex = i;
+            int i = actionIndex;
             bool danger = i == ResetActionIndex;
             var button = new SimpleButton(
-                parent, $"PresetAction{i}", ActionPosition(i),
+                parent, $"PresetItem{i}", Vector3.zero,
                 danger ? DangerColor : ButtonColor, danger ? DangerHoverColor : ButtonHoverColor,
-                (Action)(() => OnActionClicked(actionIndex)), LabelFor(i));
-            button.Scale = new Vector2(3.1f, 0.47f);
-            button.FontSize = 2.4f;
-            actionButtons.Add(button);
+                (Action)(() => Select(i)), LabelFor(i));
+            button.Scale = new Vector2(2.8f, 0.42f);
+            button.FontSize = 2.1f;
+            listButtons.Add(button);
+        }
+        scrollUpMark = TMPTemplate.Create("PresetScrollUp", "▲", new Color(0.6f, 0.75f, 1f), 1.6f, TextAlignmentOptions.Center, true, parent);
+        scrollUpMark.transform.localPosition = new Vector3(ListX, ListTopY + 0.3f, 0f);
+        scrollDownMark = TMPTemplate.Create("PresetScrollDown", "▼", new Color(0.6f, 0.75f, 1f), 1.6f, TextAlignmentOptions.Center, true, parent);
+        scrollDownMark.transform.localPosition = new Vector3(ListX, ListTopY - RowStep * VisibleRows + 0.2f, 0f);
+
+        // 右: 説明・実行ボタン・人狼モードのキルの決まり
+        descriptionText = TMPTemplate.Create("PresetDescription", "", Color.white, 1.35f, TextAlignmentOptions.TopLeft, true, parent);
+        descriptionText.enableWordWrapping = true;
+        descriptionText.rectTransform.sizeDelta = new Vector2(3.0f, 1.6f);
+        descriptionText.transform.localPosition = new Vector3(RightX, 0.1f, 0f); // 上の端は 0.9
+
+        // 人狼モードの時だけ: キルの決まりの見出しと 2 つのボタン(説明の下・実行ボタンの上)
+        ruleTitleText = TMPTemplate.Create("WerewolfRuleTitle", "<color=#ffd84d>インポスターのキル</color>", Color.white, 1.4f, TextAlignmentOptions.Left, true, parent);
+        ruleTitleText.enableWordWrapping = false;
+        ruleTitleText.rectTransform.sizeDelta = new Vector2(3.0f, 0.3f);
+        ruleTitleText.transform.localPosition = new Vector3(RightX, -0.75f, 0f);
+
+        ruleTeamButton = new SimpleButton(parent, "WerewolfRuleTeam", new Vector3(RightX, -1.07f, 0f), ButtonColor, ButtonHoverColor,
+            (Action)(() => { WerewolfMode.SetTeamKill(true); UpdatePresetPanel(); }), "");
+        ruleTeamButton.Scale = new Vector2(3.0f, 0.38f);
+        ruleTeamButton.FontSize = 1.7f;
+        ruleEachButton = new SimpleButton(parent, "WerewolfRuleEach", new Vector3(RightX, -1.47f, 0f), ButtonColor, ButtonHoverColor,
+            (Action)(() => { WerewolfMode.SetTeamKill(false); UpdatePresetPanel(); }), "");
+        ruleEachButton.Scale = new Vector2(3.0f, 0.38f);
+        ruleEachButton.FontSize = 1.7f;
+        // ●/○ の位置がそろうように、文字は左寄せにする
+        foreach (var b in new[] { ruleTeamButton, ruleEachButton })
+        {
+            b.Label.horizontalAlignment = HorizontalAlignmentOptions.Left;
+            b.Label.enableWordWrapping = false;
+            b.Label.rectTransform.sizeDelta = new Vector2(2.7f, 0.36f);
         }
 
+        runButton = new SimpleButton(parent, "PresetRun", new Vector3(RightX, -2.0f, 0f), ButtonColor, ButtonHoverColor,
+            (Action)OnRunClicked, "実行");
+        runButton.Scale = new Vector2(2.4f, 0.45f);
+        runButton.FontSize = 2.2f;
+
         var note = TMPTemplate.Create("PresetNote",
-            "闇鍋／属性入り闇鍋／Zero闇鍋／ネタ役闇鍋：対象の役職を 100%・最大1 に　役職をリセット：全部 0% に\n指定闇鍋：全部リセットして、全員が「/add 役職名」で好きな役職を入れられる\nネタ役・バニラ役：表示の時だけ設定に出て、闇鍋・属性入り闇鍋にも入る(非表示だと出現しない)\n<color=#9fb8e0>※今選んでいるプリセットだけが変わります。押すと確認が出ます</color>",
-            Color.white, 1.2f, TextAlignmentOptions.Center, true, parent);
-        note.transform.localPosition = new Vector3(0f, -2.6f, 0f);
+            "<color=#9fb8e0>※今選んでいるプリセットだけが変わります　マウスのホイールでリストをスクロールできます</color>",
+            Color.white, 1.1f, TextAlignmentOptions.Center, true, parent);
+        note.transform.localPosition = new Vector3(0f, -2.55f, 0f);
 
         UpdatePresetPanel();
         presetPanel.SetActive(false);
@@ -256,8 +337,74 @@ public static class ZeroSettingUI
         if (presetNameText != null && OptionItem.FastOptions.TryGetValue(OptionItem.PresetId, out var preset))
             presetNameText.text = preset.GetString();
         pendingAction = -1;
-        for (int i = 0; i < actionButtons.Count; i++)
-            if (!SimpleButton.IsNullOrDestroyed(actionButtons[i])) actionButtons[i].Label.text = LabelFor(i);
+        LayoutList();
+        if (descriptionText != null) descriptionText.text = DescriptionFor(selectedAction);
+        bool werewolf = selectedAction == WerewolfIndex;
+        if (ruleTitleText != null) ruleTitleText.gameObject.SetActive(werewolf);
+        foreach (var (button, team) in new[] { (ruleTeamButton, true), (ruleEachButton, false) })
+        {
+            if (SimpleButton.IsNullOrDestroyed(button)) continue;
+            button.Button.gameObject.SetActive(werewolf);
+            bool on = WerewolfMode.TeamKill == team;
+            button.Label.text = (on ? "<color=#7dffa8>● </color>" : "○ ") + Translator.GetString(team ? "WerewolfKillTeam" : "WerewolfKillEach");
+            button.NormalSprite.color = on ? SelectedColor : ButtonColor;
+        }
+        if (!SimpleButton.IsNullOrDestroyed(runButton))
+        {
+            runButton.Label.text = RunLabelFor(selectedAction);
+            bool danger = selectedAction == ResetActionIndex;
+            runButton.NormalSprite.color = danger ? DangerColor : ButtonColor;
+            runButton.HoverSprite.color = danger ? DangerHoverColor : ButtonHoverColor;
+        }
+    }
+
+    /// <summary>リストを今のスクロール位置で並べる(見えない分は隠す)</summary>
+    private static void LayoutList()
+    {
+        scrollOffset = Mathf.Clamp(scrollOffset, 0, Mathf.Max(0, listButtons.Count - VisibleRows));
+        for (int row = 0; row < listButtons.Count; row++)
+        {
+            var button = listButtons[row];
+            if (SimpleButton.IsNullOrDestroyed(button)) continue;
+            int index = DisplayOrder[row];
+            int visibleRow = row - scrollOffset;
+            bool visible = visibleRow >= 0 && visibleRow < VisibleRows;
+            button.Button.gameObject.SetActive(visible);
+            if (!visible) continue;
+            button.Button.transform.localPosition = new Vector3(ListX, ListTopY - RowStep * visibleRow, 0f);
+            button.Label.text = LabelFor(index);
+            bool danger = index == ResetActionIndex;
+            button.NormalSprite.color = index == selectedAction ? SelectedColor : danger ? DangerColor : ButtonColor;
+        }
+        if (scrollUpMark != null) scrollUpMark.gameObject.SetActive(scrollOffset > 0);
+        if (scrollDownMark != null) scrollDownMark.gameObject.SetActive(scrollOffset + VisibleRows < listButtons.Count);
+    }
+
+    private static void Select(int index)
+    {
+        selectedAction = index;
+        UpdatePresetPanel();
+    }
+
+    /// <summary>プリセット画面が出ている間、マウスのホイールでリストをスクロールする</summary>
+    private static void UpdateScroll()
+    {
+        if (presetPanel == null || !presetPanel.activeInHierarchy) return;
+        var wheel = Input.mouseScrollDelta.y;
+        if (Mathf.Abs(wheel) < 0.01f) return;
+        int before = scrollOffset;
+        scrollOffset += wheel > 0 ? -1 : 1;
+        LayoutList();
+        if (before != scrollOffset) pendingAction = -1;
+    }
+    [HarmonyLib.HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+    private static class PresetScrollPatch
+    {
+        public static void Postfix()
+        {
+            try { UpdateScroll(); }
+            catch (Exception ex) { Logger.Exception(ex, "ZeroSettingUI"); }
+        }
     }
 
     private static void ChangePreset(int delta)
@@ -269,20 +416,20 @@ public static class ZeroSettingUI
         UpdatePresetPanel();
     }
 
-    private static void OnActionClicked(int index)
+    private static void OnRunClicked()
     {
-        // ネタ役の表示/非表示は押したらすぐ切り替える
-        if (index == JokeToggleIndex)
+        int index = selectedAction;
+        // ネタ役・バニラ役・人狼モードは押したらすぐ切り替える
+        if (IsToggle(index))
         {
-            JokeRoles.SetVisible(!JokeRoles.Visible);
-            GameOptionsMenuPatch.RefreshChildSettings();
-            UpdatePresetPanel();
-            return;
-        }
-        // バニラ役の表示/非表示も押したらすぐ切り替える
-        if (index == VanillaToggleIndex)
-        {
-            VanillaRoles.SetVisible(!VanillaRoles.Visible);
+            switch (index)
+            {
+                case JokeToggleIndex: JokeRoles.SetVisible(!JokeRoles.Visible); break;
+                case VanillaToggleIndex: VanillaRoles.SetVisible(!VanillaRoles.Visible); break;
+                case WerewolfIndex: WerewolfMode.SetActive(!WerewolfMode.Active); break;
+            }
+            OptionSaver.Save();
+            OptionItem.SyncAllOptions();
             GameOptionsMenuPatch.RefreshChildSettings();
             UpdatePresetPanel();
             return;
@@ -293,17 +440,16 @@ public static class ZeroSettingUI
         {
             RunAction(index);
             UpdatePresetPanel();
-            if (index != DesignatedMixIndex)
-                actionButtons[index].Label.text = $"{actionLabels[index]}　<color=#7dffa8>完了！</color>";
+            if (index != DesignatedMixIndex && !SimpleButton.IsNullOrDestroyed(runButton))
+                runButton.Label.text = "<color=#7dffa8>完了！</color>";
             return;
         }
 
         UpdatePresetPanel();
         pendingAction = index;
         pendingTime = Time.time;
-        actionButtons[index].Label.text = "<color=#ffd84d>もう一度押すと実行</color>";
+        if (!SimpleButton.IsNullOrDestroyed(runButton)) runButton.Label.text = "<color=#ffd84d>もう一度押すと実行</color>";
     }
-
     /// <summary>プリセット画面のボタンの処理(確認なし)。ロビー投票(/gr)からも使う</summary>
     private static void RunAction(int index)
     {
@@ -340,6 +486,8 @@ public static class ZeroSettingUI
         list.Add((jokeOn ? "ネタ役を表示にする" : "ネタ役を非表示にする", () => JokeRoles.SetVisible(jokeOn)));
         bool vanillaOn = !VanillaRoles.Visible;
         list.Add((vanillaOn ? "バニラ役を表示にする" : "バニラ役を非表示にする", () => VanillaRoles.SetVisible(vanillaOn)));
+        bool werewolfOn = !WerewolfMode.Active;
+        list.Add((werewolfOn ? "人狼モードにする" : "人狼モードをやめる", () => WerewolfMode.SetActive(werewolfOn)));
         return list;
     }
 
@@ -376,7 +524,7 @@ public static class ZeroSettingUI
             if (isAddon ? !includeAddons : !includeRoles) continue;
 
             // ネタ役・バニラ役が非表示の時は、それらはオンにしない
-            bool enable = on && (onlyRoles == null || onlyRoles.Contains(role)) && !JokeRoles.IsDisabled(role) && !VanillaRoles.IsDisabled(role);
+            bool enable = on && (onlyRoles == null || onlyRoles.Contains(role)) && !JokeRoles.IsDisabled(role) && !VanillaRoles.IsDisabled(role) && !WerewolfMode.IsDisabled(role);
             // オンにする時は、今のゲームモードで表示されていない役職は触らない
             if (enable && spawn.IsHiddenOn(Options.CurrentGameMode)) continue;
 
@@ -404,7 +552,11 @@ public static class ZeroSettingUI
     {
         presetPanel = null;
         presetNameText = null;
-        actionButtons.Clear();
+        descriptionText = null;
+        ruleTitleText = null;
+        scrollUpMark = scrollDownMark = null;
+        listButtons.Clear();
+        runButton = ruleTeamButton = ruleEachButton = null;
         pendingAction = -1;
     }
 }

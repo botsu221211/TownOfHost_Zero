@@ -113,6 +113,12 @@ class CheckMurderPatch
     {
         (var killer, var target) = info.AttemptTuple;
 
+        // 人狼モード: キルボタンのキルはできない(夜のキルだけ)
+        if (Modules.WerewolfMode.BlockKill())
+        {
+            Logger.Info("人狼モードなのでキルをキャンセルしました。", "CheckMurder");
+            return false;
+        }
         // Killerが既に死んでいないかどうか
         if (!killer.IsAlive())
         {
@@ -617,6 +623,8 @@ class ReportDeadBodyPatch
         if (GameStates.IsMeeting) return false;
         // /revive: 生き返った人の死体の通報と、生き返らせた直後の通報は止める
         if (!forced && Modules.Revive.BlockReport(__instance, target)) return false;
+        // 人狼モード: 通報・緊急ボタンは使えない(強制会議だけ)
+        if (Modules.WerewolfMode.BlockReport(forced)) return false;
         Logger.Info($"{__instance.GetNameWithRole()} => {target?.Object?.GetNameWithRole() ?? "null"}{(forced ? " (強制会議)" : "")}", "ReportDeadBody");
         if (forced && AmongUsClient.Instance.AmHost && !__instance.Data.IsDead) goto MeetingConfirmed;
         if (SpecialMeeting) return true;

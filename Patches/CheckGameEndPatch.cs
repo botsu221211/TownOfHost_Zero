@@ -601,6 +601,7 @@ namespace TownOfHostY
         {
             reason = GameOverReason.ImpostorsByKill;
             if (Options.DisableTaskWin.GetBool() || TaskState.InitialTotalTasks == 0) return false;
+            if (Modules.WerewolfMode.InGame) return false; // 人狼モードはタスク勝利なし
 
             (int vtComp, int vtTotal) = VentEnterTask.TaskWinCountData();
             if (GameData.Instance.TotalTasks + vtTotal <= GameData.Instance.CompletedTasks + vtComp)

@@ -1128,7 +1128,7 @@ public static class Utils
             if (role.IsVanilla() || !MatchesTeam(role, filter)) continue;
             if (!Options.CustomRoleSpawnChances.TryGetValue(role, out var spawn)) continue;
             if (spawn.IsHiddenOn(Options.CurrentGameMode)) continue;
-            if (Modules.JokeRoles.IsDisabled(role) || Modules.VanillaRoles.IsDisabled(role)) continue;
+            if (Modules.JokeRoles.IsDisabled(role) || Modules.VanillaRoles.IsDisabled(role) || Modules.WerewolfMode.IsDisabled(role)) continue;
 
             if (role.IsAddOn()) sb.Append("<color=#ee82ee>○</color>");
             else if (role.GetCustomRoleTypes() == CustomRoleTypes.Unit) sb.Append("<color=#7fff00>Ⓤ</color>");

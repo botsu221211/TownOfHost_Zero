@@ -71,6 +71,8 @@ public sealed class Nimrod : RoleBase
     public static NetworkedPlayerInfo VoteChange(NetworkedPlayerInfo Exiled)
     {
         if (Exiled == null || !playerIdList.Contains(Exiled.PlayerId)) return Exiled;
+        // 人狼モードでは、追放された時のニムロッド会議は無い(代わりに会議中に自投票 → 投票で撃つ)
+        if (Modules.WerewolfMode.InGame) return Exiled;
 
         // 会議終了後にニムロッド会議を開く
         RunAfterExileScreen(() =>

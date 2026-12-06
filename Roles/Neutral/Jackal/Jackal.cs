@@ -133,6 +133,8 @@ namespace TownOfHostY.Roles.Neutral
             sidekickMode = false;
             Utils.NotifyRoles(SpecifySeer: Player);
         }
+        /// <summary>人狼モード: 自投票 → 投票でサイドキックを作れるか</summary>
+        public bool CanSidekickInMeeting => Player.IsAlive() && canSidekickCount > 0;
         public void SetSidekick(PlayerControl jackal, PlayerControl sidekick)
         {
             canSidekickCount--;

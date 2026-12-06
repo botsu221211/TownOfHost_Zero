@@ -1796,6 +1796,10 @@ MadLaserCooldown	レーザーのクール
 MadLaserUses	使用回数
 BlizzardLifetime	氷の結晶が消える秒数
 BlizzardUses	能力の使用可能回数
+WerewolfMode	人狼モード
+WerewolfKillRule	人狼モードのキル
+WerewolfKillTeam	インポスター陣営で 1 晩に 1 人
+WerewolfKillEach	インポスターが 1 人ずつ
 BlizzardCooldown	能力のクール
 BlizzardVision	結晶の近くの人の視界の倍率
 BlizzardTouchTime	死ぬまでに結晶に触れ続ける秒数

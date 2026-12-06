@@ -446,6 +446,8 @@ class IntroCutsceneDestroyPatch
             }
             // 暗転を解除しただけでは各プレイヤーに設定が送られず、視界 0 のまま始まることがあるので送り直す
             Utils.MarkEveryoneDirtySettings();
+            // 人狼モード: すぐに最初の会議
+            Modules.WerewolfMode.OnIntroDestroyed();
 
             _ = new LateTask(() =>
             {

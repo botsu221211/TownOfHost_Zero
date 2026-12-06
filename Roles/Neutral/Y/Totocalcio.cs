@@ -86,6 +86,17 @@ public sealed class Totocalcio : RoleBase, IKiller, IAdditionalWinner
         return CanUseKillButton() ? InitialCoolDown + plusCool : 300f;
     }
     public bool CanUseKillButton() => Player.IsAlive() && BetTargetCount > 0;
+    // 人狼モード: 自投票 → 投票で賭ける
+    public bool CanBetInMeeting => Player.IsAlive() && BetTargetCount > 0;
+    public bool BetInMeeting(PlayerControl target)
+    {
+        if (!CanBetInMeeting || target == null || target.PlayerId == Player.PlayerId) return false;
+        BetTarget = target;
+        BetTargetCount--;
+        Logger.Info($"{Player.GetNameWithRole()} : {target.GetNameWithRole()} に賭けた(人狼モード)", "Totocalcio");
+        Utils.NotifyRoles(SpecifySeer: Player);
+        return true;
+    }
     public bool CanUseImpostorVentButton() => false;
     public override void ApplyGameOptions(IGameOptions opt) => opt.SetVision(false);
     public void OnCheckMurderAsKiller(MurderInfo info)

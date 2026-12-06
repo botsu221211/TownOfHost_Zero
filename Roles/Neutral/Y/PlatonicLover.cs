@@ -81,6 +81,19 @@ public sealed class PlatonicLover : RoleBase, IKiller
         Logger.Info($"PlatonicLover:dead, Turn:{TurnNumber} > {limitTurn}", "PlatonicLover");
     }
 
+    // 人狼モード: 自投票 → 投票で恋人を作る
+    public bool CanMakeLoverInMeeting => Player.IsAlive() && !isMadeLover;
+    public bool MakeLoverInMeeting(PlayerControl target)
+    {
+        if (!CanMakeLoverInMeeting || target == null || target.PlayerId == Player.PlayerId) return false;
+        isMadeLover = true;
+        Logger.Info($"{Player.GetNameWithRole()} : {target.GetNameWithRole()} と恋人になった(人狼モード)", "PlatonicLover");
+        Lovers.playersList.Clear();
+        Player.RpcSetCustomRole(CustomRoles.Lovers);
+        target.RpcSetCustomRole(CustomRoles.Lovers);
+        Utils.NotifyRoles(isForMeeting: true, NoCache: true);
+        return true;
+    }
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;

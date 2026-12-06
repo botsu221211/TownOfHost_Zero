@@ -132,6 +132,8 @@ namespace TownOfHostY
         {
             if (AmongUsClient.Instance.AmHost)
             {
+                // 人狼モード: 夜のキル → すぐ強制会議
+                Modules.WerewolfMode.AfterMeeting();
                 _ = new LateTask(() =>
                 {
                     exiled = AntiBlackout_LastExiled;

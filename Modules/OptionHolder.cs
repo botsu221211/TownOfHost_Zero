@@ -380,13 +380,13 @@ public static class Options
     public static bool IsLoaded = false;
     public static int GetRoleCount(CustomRoles role)
     {
-        if (Modules.JokeRoles.IsDisabled(role) || Modules.VanillaRoles.IsDisabled(role)) return 0;
+        if (Modules.JokeRoles.IsDisabled(role) || Modules.VanillaRoles.IsDisabled(role) || Modules.WerewolfMode.IsDisabled(role)) return 0;
         return GetRoleChance(role) == 0 ? 0 : CustomRoleCounts.TryGetValue(role, out var option) ? option.GetInt() : 0;
     }
 
     public static int GetRoleChance(CustomRoles role)
     {
-        if (Modules.JokeRoles.IsDisabled(role) || Modules.VanillaRoles.IsDisabled(role)) return 0;
+        if (Modules.JokeRoles.IsDisabled(role) || Modules.VanillaRoles.IsDisabled(role) || Modules.WerewolfMode.IsDisabled(role)) return 0;
         return CustomRoleSpawnChances.TryGetValue(role, out var option) ? option.GetInt() : 0;
     }
     public static void Load()
@@ -867,6 +867,8 @@ public static class Options
         Modules.RoleCollection.SetupCustomOption((int)Options.offsetId.FeatOther + 3400);
         // 期間限定: クリスマス機能
         Modules.Christmas.SetupCustomOption((int)Options.offsetId.FeatOther + 3500);
+        // 人狼モード(プリセット画面で切り替える)
+        Modules.WerewolfMode.SetupCustomOption((int)Options.offsetId.FeatOther + 3600);
 
         TextOptionItem.Create((int)offsetId.GModeAdd, "Head.GameMode", TabGroup.ModMainSettings).SetColor(Color.yellow).SetGameMode(CustomGameMode.Standard);
         // シンクロカラーモード
@@ -985,6 +987,7 @@ public static class Options
 
         spawnOption.IsJoke = Modules.JokeRoles.IsJoke(role);
         spawnOption.IsVanillaRole = Modules.VanillaRoles.IsVanilla(role);
+        spawnOption.IsWerewolfExcluded = tab != TabGroup.Addons && Modules.WerewolfMode.IsExcluded(role);
         CustomRoleSpawnChances.Add(role, spawnOption);
         CustomRoleCounts.Add(role, countOption);
     }

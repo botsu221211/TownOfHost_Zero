@@ -37,6 +37,8 @@ namespace TownOfHostY
         public bool IsJoke { get; set; }
         /// <summary>バニラ役の出現率の設定か(バニラ役が非表示の時は隠す)</summary>
         public bool IsVanillaRole { get; set; }
+        /// <summary>人狼モードの時に隠す役職か</summary>
+        public bool IsWerewolfExcluded { get; set; }
         public bool IsFixValue { get; protected set; }
         public bool IsText { get; protected set; }
 
@@ -183,7 +185,8 @@ namespace TownOfHostY
         // Hidden判定
         public virtual bool IsHiddenOn(CustomGameMode mode)
         {
-            return IsEnabled() is false || IsHidden || (IsJoke && !Modules.JokeRoles.Visible) || (IsVanillaRole && !Modules.VanillaRoles.Visible) || (GameMode != CustomGameMode.All && GameMode != mode);
+            return IsEnabled() is false || IsHidden || (IsJoke && !Modules.JokeRoles.Visible) || (IsVanillaRole && !Modules.VanillaRoles.Visible)
+                || (IsWerewolfExcluded && Modules.WerewolfMode.Active) || (GameMode != CustomGameMode.All && GameMode != mode);
         }
 
         public string ApplyFormat(string value)

@@ -45,6 +45,12 @@ public static class MeetingHudPatch
         {
             var voter = Utils.GetPlayerById(srcPlayerId);
             var voted = Utils.GetPlayerById(suspectPlayerId);
+            // 人狼モード: 自投票 → 投票でキルする人などを選ぶ(役職の自投票より先)
+            if (Modules.WerewolfMode.CheckVote(voter, voted) == false)
+            {
+                __instance.RpcClearVote(voter.PlayerId);
+                return false;
+            }
             if (voter.GetRoleClass()?.CheckVoteAsVoter(voted) == false)
             {
                 __instance.RpcClearVote(voter.PlayerId);
@@ -138,6 +144,8 @@ public static class MeetingHudPatch
             MeetingVoteManager.Start();
             // 初めて引いた役職のお知らせ(本人にだけ)
             Modules.RoleCollection.SendNewRoleNotices();
+            // 人狼モード: 自投票で使える物の案内
+            Modules.WerewolfMode.OnStartMeeting();
             // 期間限定(クリスマス): クリスマス役職がいる時の通知(最初の会議だけ・全員)
             Modules.Christmas.OnMeetingStart();
 

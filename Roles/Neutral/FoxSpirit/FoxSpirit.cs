@@ -60,7 +60,7 @@ public sealed class FoxSpirit : RoleBase, ISystemTypeUpdateHook
     public static bool CheckWin()
     {
         return Main.AllAlivePlayerControls.ToArray()
-                .Any(p => p.Is(CustomRoles.FoxSpirit) && p.GetPlayerTaskState().IsTaskFinished);
+                .Any(p => p.Is(CustomRoles.FoxSpirit) && (Modules.WerewolfMode.InGame || p.GetPlayerTaskState().IsTaskFinished)); // 人狼モードはタスクが無いので生きていれば良い
     }
 
     public override bool OnCheckMurderAsTarget(MurderInfo info)
