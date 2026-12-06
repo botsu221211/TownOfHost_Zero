@@ -37,7 +37,9 @@ namespace TownOfHostY.Roles.Neutral
             Meeting = OptionNeedMeeting.GetBool();
 
             WinCount = OptionWinCount.GetInt();
+            FirstWinConut = OptionWinCount.GetInt();
             AddWinCount = OptionAddWinCount.GetInt();
+            FirstAddWinCount = OptionAddWinCount.GetInt();
             if (AddWinCount is 0) AddWinCount = 999;
             Count = 0;
             WinWait = false;
@@ -46,8 +48,8 @@ namespace TownOfHostY.Roles.Neutral
         private static OptionItem OptionWinPriority; static int WinPriority; //勝利優先度
         private static OptionItem OptionKillCooldown; static float KillCooldown; //公開クール
         private static OptionItem OptionCanVent; static bool CanVent; //ベントを使える
-        private static OptionItem OptionWinCount; int WinCount; //単独勝利の公開人数
-        private static OptionItem OptionAddWinCount; int AddWinCount; //追加勝利の公開人数
+        private static OptionItem OptionWinCount; int WinCount; static int FirstWinConut;//単独勝利の公開人数
+        private static OptionItem OptionAddWinCount; int AddWinCount; static int FirstAddWinCount;//追加勝利の公開人数
         private static OptionItem OptionNeedMeeting; static bool Meeting; //会議挟まないと勝てない
         List<byte> PublicedPlayers = new(); //役公開した人
         bool WinWait; //勝利待ちか
@@ -149,9 +151,9 @@ namespace TownOfHostY.Roles.Neutral
         {
             if (AddWinCount != 999)
             {
-                return $"<{RoleInfo.RoleColorCode}>({Count}/{AddWinCount}/{WinCount})</color>";
+                return $"<{RoleInfo.RoleColorCode}>({Count}/{FirstAddWinCount}/{FirstWinConut})</color>";
             }
-            return $"<{RoleInfo.RoleColorCode}>({Count}/{WinCount})</color>";
+            return $"<{RoleInfo.RoleColorCode}>({Count}/{FirstWinConut})</color>";
         }
         public override void OverrideDisplayRoleNameAsSeen(PlayerControl seer, bool isMeeting, ref bool enabled, ref string roleText)
         {
