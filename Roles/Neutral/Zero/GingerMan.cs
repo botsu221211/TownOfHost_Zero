@@ -110,7 +110,7 @@ namespace TownOfHostY.Roles.Neutral
         }
         void Win()
         {
-            if (CustomWinnerHolder.SetPriorityWinner(CustomWinner.FirstVictim, WinPriority, new[] { Player.PlayerId }))
+            if (CustomWinnerHolder.SetPriorityWinner(CustomWinner.GingerMan, WinPriority, new[] { Player.PlayerId }))
             {
                 CustomWinnerHolder.NeutralWinnerIds.Add(Player.PlayerId);
             }
