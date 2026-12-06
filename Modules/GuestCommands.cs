@@ -21,7 +21,7 @@ public static class GuestCommands
         ("GuestCmdTemplate", new[] { "/t", "/template" }),
         ("GuestCmdVoice", new[] { "/vo", "/voice" }),
         ("GuestCmdWhisper", new[] { "/c" }),
-        ("GuestCmdTeamChat", new[] { "/tc", "/impchat", "/lc", "/loverschat", "/jc", "/jackalchat", "/rdc", "/reindeerchat" }),
+        ("GuestCmdTeamChat", new[] { "/tc", "/teamchat", "/impchat", "/lc", "/loverschat", "/jc", "/jackalchat", "/rdc", "/reindeerchat" }),
         ("GuestCmdTimer", new[] { "/timer", "/tm" }),
         ("GuestCmdReady", new[] { "/ready", "/rd" }),
         ("GuestCmdCo", new[] { "/co", "/cl", "/colist" }),

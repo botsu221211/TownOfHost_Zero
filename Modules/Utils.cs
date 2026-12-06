@@ -1268,8 +1268,8 @@ public static class Utils
         sb.Append($"\n/vo - {GetString("Command.voice")}");
         sb.Append($"\n/kf - {GetString("Command.killflash")}");
         sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
-        sb.Append("\n/tc <内容> - インポスターの仲間だけに送る(陣営チャット)");
-        sb.Append("\n/lc ・ /jc ・ /rdc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
+        sb.Append("\n/tc <内容> - 自分の陣営の仲間だけに送る(インポスター・ジャッカル・トナカイ)");
+        sb.Append("\n/lc <内容> - ラバーズの相手だけに送る");
         sb.Append("\n/zeus ・ /zs <役職名> - ゼウスの天罰の役職を指定(会議中)");
         sb.Append("\n/co <役職名> - 全員に CO を出す");
         sb.Append("\n/cl - これまでの CO の一覧");
@@ -1331,8 +1331,8 @@ public static class Utils
         sb.Append($"\n/vo - {GetString("Command.voice")}");
         sb.Append($"\n/kf - {GetString("Command.killflash")}");
         sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
-        sb.Append("\n/tc <内容> - インポスターの仲間だけに送る(陣営チャット)");
-        sb.Append("\n/lc ・ /jc ・ /rdc <内容> - ラバーズ・ジャッカル・トナカイの仲間だけに送る");
+        sb.Append("\n/tc <内容> - 自分の陣営の仲間だけに送る(インポスター・ジャッカル・トナカイ)");
+        sb.Append("\n/lc <内容> - ラバーズの相手だけに送る");
         sb.Append("\n/zeus ・ /zs <役職名> - ゼウスの天罰の役職を指定(会議中)");
         sb.Append("\n/co <役職名> - 全員に CO を出す");
         sb.Append("\n/cl - これまでの CO の一覧");

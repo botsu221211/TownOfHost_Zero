@@ -353,8 +353,8 @@ namespace TownOfHostY
                         SendPrivateMessage(PlayerControl.LocalPlayer, args);
                         break;
 
-                    // 陣営チャット(/tc /lc /jc /rdc)
-                    case "/tc": case "/impchat":
+                    // 陣営チャット(/tc は打った人の陣営・/lc はラバーズ。/impchat /jc /rdc は /tc と同じ)
+                    case "/tc": case "/teamchat": case "/impchat":
                     case "/lc": case "/loverschat":
                     case "/jc": case "/jackalchat":
                     case "/rdc": case "/reindeerchat":
@@ -1171,7 +1171,7 @@ namespace TownOfHostY
                     SendPrivateMessage(player, args);
                     break;
 
-                case "/tc": case "/impchat":
+                case "/tc": case "/teamchat": case "/impchat":
                 case "/lc": case "/loverschat":
                 case "/jc": case "/jackalchat":
                 case "/rdc": case "/reindeerchat":

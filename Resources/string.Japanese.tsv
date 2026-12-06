@@ -1808,11 +1808,11 @@ GuardDogDesignateCount	指定可能回数
 GuardDogBiteCooldown	噛み殺しのクールダウン
 GuardDogOwnerKnowsDog	飼い主から番犬が分かる
 GuardDogKnowOwnerRole	飼い主の役職が分かる
-TeamChat	陣営チャット(/tc /lc /jc /rdc)
+TeamChat	陣営チャット(陣営は /tc・ラバーズは /lc)
 TeamChatImpostor	インポスター(/tc)
 TeamChatLovers	ラバーズ(/lc)
-TeamChatJackal	ジャッカル(/jc)
-TeamChatReindeer	トナカイ(/rdc)
+TeamChatJackal	ジャッカル(/tc)
+TeamChatReindeer	トナカイ(/tc)
 TeamChatInTask	タスク中も使える
 CoCommand	COコマンド(/co /cl)
 Head.GuestCommands	ゲストが使えるコマンド
@@ -1826,7 +1826,7 @@ GuestCmdMyRole	/m(自分の役職)
 GuestCmdTemplate	/t(テンプレート)
 GuestCmdVoice	/vo(読み上げ)
 GuestCmdWhisper	/c(個人秘匿)
-GuestCmdTeamChat	/tc /lc /jc /rdc(陣営チャット)
+GuestCmdTeamChat	/tc /lc(陣営チャット・ラバーズチャット)
 GuestCmdTimer	/timer(ロビーの残り時間)
 GuestCmdReady	/ready(準備OK・全員そろうと自動で開始)
 GuestCmdCo	/co /cl(CO)

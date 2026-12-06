@@ -10,7 +10,9 @@ namespace TownOfHostY.Modules;
 
 /// <summary>
 /// 陣営チャット (TOH_Zero)。同じ陣営の仲間だけに届くメッセージを送る
-/// ・/tc インポスター ・/lc ラバーズ ・/jc ジャッカル ・/rdc トナカイ(覚醒したトナカイとプレゼントしたサンタ)
+/// ・/tc: 陣営の秘匿。打った人の陣営(インポスター・ジャッカル・トナカイ(覚醒したトナカイとプレゼントしたサンタ))の仲間に届く
+/// ・/lc: ラバーズの秘匿。陣営とは別に付くもの(ラバーズ)は分ける。陣営の仲間には届かない
+/// ・前のコマンド(/impchat ・/jc ・/rdc など)も /tc と同じに動く
 /// ・先頭に /cmd を付けると(/cmd tc ...)、打った文がほかの人に見えない
 /// ・会議中だけ(設定でタスク中も)、生きている人だけ使える
 /// </summary>
@@ -48,18 +50,26 @@ public static class TeamChat
             .SetGameMode(CustomGameMode.Standard);
     }
 
-    /// <summary>コマンド名 → 陣営</summary>
-    public static bool TryGetTeam(string command, out Team team)
+    /// <summary>コマンド名 → 秘匿の種類。陣営の秘匿(/tc)は null(打った人の陣営で決める)、ラバーズは Lovers</summary>
+    public static bool TryGetTeam(string command, out Team? team)
     {
         switch (command.ToLower())
         {
-            case "/tc": case "/impchat": team = Team.Impostor; return true;
+            case "/tc": case "/teamchat":
+            case "/impchat": case "/jc": case "/jackalchat": case "/rdc": case "/reindeerchat":
+                team = null; return true;
             case "/lc": case "/loverschat": team = Team.Lovers; return true;
-            case "/jc": case "/jackalchat": team = Team.Jackal; return true;
-            case "/rdc": case "/reindeerchat": team = Team.Reindeer; return true;
         }
         team = default;
         return false;
+    }
+
+    /// <summary>陣営の秘匿(/tc)で、打った人がどの陣営か(陣営チャットの無い人は null)</summary>
+    private static Team? TeamOf(PlayerControl pc)
+    {
+        foreach (var t in new[] { Team.Impostor, Team.Jackal, Team.Reindeer })
+            if (IsMember(pc, t)) return t;
+        return null;
     }
 
     private static bool IsMember(PlayerControl pc, Team team) => pc != null && team switch
@@ -76,10 +86,18 @@ public static class TeamChat
         => Utils.SendMessageAutoSplit(text, true, title, to.PlayerId);
 
     /// <summary>/tc などを受け取った時に呼ぶ(ホストの画面で動く)。args[0] がコマンド、args[1..] が本文</summary>
-    public static void Command(PlayerControl from, string[] args, Team team)
+    public static void Command(PlayerControl from, string[] args, Team? kind)
     {
         if (!AmongUsClient.Instance.AmHost || from == null) return;
         var system = Utils.ColorString(Palette.CrewmateBlue, "【陣営チャット】");
+        if (kind == null && Enabled != null && Enabled.GetBool() && TeamOf(from) == null && GameStates.IsInGame)
+        {
+            Tell(from, system, Lovers.playersList.Any(p => p != null && p.PlayerId == from.PlayerId)
+                ? "あなたの陣営には陣営チャットがありません。\n(ラバーズの相手には /lc で送れます)"
+                : "あなたの陣営には陣営チャットがありません。");
+            return;
+        }
+        var team = kind ?? TeamOf(from) ?? Team.Impostor;
         if (Enabled == null || !Enabled.GetBool() || !TeamEnabled.TryGetValue(team, out var teamOn) || !teamOn.GetBool())
         {
             Tell(from, system, "この陣営チャットは、ホストの設定で使えなくなっています。");
@@ -87,7 +105,7 @@ public static class TeamChat
         }
         if (args.Length < 2 || string.IsNullOrWhiteSpace(string.Join(" ", args.Skip(1))))
         {
-            Tell(from, system, $"使い方: {args[0]} <内容>\n(先頭に /cmd を付けると、打った文がほかの人に見えません)");
+            Tell(from, system, $"使い方: {(team == Team.Lovers ? "/lc" : "/tc")} <内容>\n(先頭に /cmd を付けると、打った文がほかの人に見えません)");
             return;
         }
         var inTask = AllowInTask != null && AllowInTask.GetBool();
