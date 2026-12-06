@@ -237,10 +237,9 @@ static class ExtendedPlayerControl
     {
         if (player == null) return;
         if (!ForceProtect && !player.CanUseKillButton()) return;
+        var cal = (player.GetRoleClass() as IKiller)?.CalculateKillCooldown() ?? Options.DefaultKillCooldown;
 
-        float newCooldown = time >= 0f
-            ? time
-            : (player.GetRoleClass() as IKiller)?.CalculateKillCooldown() ?? Options.DefaultKillCooldown;
+        float newCooldown = time >= 0f ? time : cal;
 
         Main.AllPlayerKillCooldown[player.PlayerId] = newCooldown * 2f;
         player.SyncSettings();
@@ -524,7 +523,8 @@ static class ExtendedPlayerControl
     }
     public static void ResetKillCooldown(this PlayerControl player)
     {
-        Main.AllPlayerKillCooldown[player.PlayerId] = (player.GetRoleClass() as IKiller)?.CalculateKillCooldown() ?? Options.DefaultKillCooldown; //キルクールをデフォルトキルクールに変更
+        var cal = (player.GetRoleClass() as IKiller)?.CalculateKillCooldown() ?? Options.DefaultKillCooldown;
+        Main.AllPlayerKillCooldown[player.PlayerId] = cal > 0f ? cal : 0.01f; //キルクールをデフォルトキルクールに変更
         if (Options.IsCCMode && player.GetCustomRole().IsCCLeaderRoles())
             Main.AllPlayerKillCooldown[player.PlayerId] = CatchCat.LeaderPlayer.CalculateKillCooldown(player);
         if (player.PlayerId == LastImpostor.currentId)
