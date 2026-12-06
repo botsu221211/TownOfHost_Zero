@@ -89,6 +89,7 @@ namespace TownOfHostY
             IsHeader = false;
             IsHeaderName = "";
             IsHidden = false;
+            IsEnabled = () => true;
             IsFixValue = false;
             IsText = false;
             // オブジェクト初期化
