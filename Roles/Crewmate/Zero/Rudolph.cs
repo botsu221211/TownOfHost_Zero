@@ -200,10 +200,15 @@ public sealed class Rudolph : RoleBase, IKiller
         }, 0.5f, "Rudolph.DeadReset");
     }
 
-    // 会議の間はタスクモードにしておき、会議の後に戻す(サンタと同じ)
-    public override void OnStartMeeting()
+    // 会議の間はタスクモードにしておき、会議の後に戻す(サンタと同じ。通報の時点で戻す)
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         restoreAfterMeeting = appointMode;
+        SetAppointMode(false);
+    }
+    public override void OnStartMeeting()
+    {
+        if (appointMode) restoreAfterMeeting = true;
         SetAppointMode(false);
     }
     public override void AfterMeetingTasks()

@@ -334,9 +334,17 @@ public sealed class Santa : RoleBase, IKiller
     }
 
     // 会議の間はタスクモードにしておき(暗転対策とぶつからないように)、会議の後に戻す
-    public override void OnStartMeeting()
+    // 会議の画面ができてからでは遅い(本人の画面がインポスターのまま会議の画面が作られ、インポスターの名前が赤く見える)ので、
+    // 通報の時点で戻す(ゼウスと同じ)
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         restoreAfterMeeting = presentMode || tasksCompleted;
+        SetPresentMode(false);
+    }
+    public override void OnStartMeeting()
+    {
+        // 通報を通らずに始まった会議のため
+        if (presentMode || tasksCompleted) restoreAfterMeeting = true;
         SetPresentMode(false);
     }
     public override void AfterMeetingTasks()
