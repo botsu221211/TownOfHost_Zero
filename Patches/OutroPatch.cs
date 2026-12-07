@@ -113,6 +113,8 @@ class EndGamePatch
             }
             // 統計(参加者ごとの戦績)を数える
             Modules.PlayerStats.OnGameEnd();
+            // 陣営ごとの勝率を数える
+            Modules.TeamStats.OnGameEnd();
 
             Main.VisibleTasksCount = false;
             if (AmongUsClient.Instance.AmHost)
