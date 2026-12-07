@@ -486,6 +486,7 @@ public static class Moderator
             ("/bo", "/bo - 全員の画面を光らせる(試合中)"),
             ("/kill", "/kill <色・ID・名前> - その人を強制的に死亡させる(試合中)"),
             ("/c", "/c <色> <内容> - 霊界からでも個人秘匿を送れる"),
+            ("/report", "/report <内容> - Discord のバグ報告に送る(試合のログ付き)"),
         };
         var allowed = lines.Where(l => IsAllowedForModerator(l.cmd)).Select(l => "\n" + l.text).ToList();
         if (allowed.Count == 0) return "";

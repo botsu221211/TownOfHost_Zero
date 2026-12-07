@@ -115,6 +115,8 @@ class EndGamePatch
             Modules.PlayerStats.OnGameEnd();
             // 陣営ごとの勝率を数える
             Modules.TeamStats.OnGameEnd();
+            // /report で付ける「直前の試合のログ」の終わりを覚える
+            Modules.BugReport.OnGameEnd();
 
             Main.VisibleTasksCount = false;
             if (AmongUsClient.Instance.AmHost)
