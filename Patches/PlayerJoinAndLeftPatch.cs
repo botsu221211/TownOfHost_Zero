@@ -27,18 +27,18 @@ namespace TownOfHostY
 
                 Logger.Info($"{__instance?.GameId}に参加", "OnGameJoined");
                 Main.playerVersion = new Dictionary<byte, PlayerVersion>();
-                try { RPC.RpcVersionCheck(); } catch { }
-                try { if (SoundManager.Instance != null) SoundManager.Instance.ChangeAmbienceVolume(DataManager.Settings.Audio.AmbienceVolume); } catch { }
+                try { RPC.RpcVersionCheck(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
+                try { if (SoundManager.Instance != null) SoundManager.Instance.ChangeAmbienceVolume(DataManager.Settings.Audio.AmbienceVolume); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
 
                 ChatUpdatePatch.DoBlockChat = false;
                 GameStates.InGame = false;
-                try { ErrorText.Instance.Clear(); } catch { }
+                try { ErrorText.Instance.Clear(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 if (AmongUsClient.Instance.AmHost) //以下、ホストのみ実行
                 {
                     if (Main.NormalOptions != null && Main.NormalOptions.KillCooldown == 0f)
                         Main.NormalOptions.KillCooldown = Main.LastKillCooldown.Value;
 
-                    try { AURoleOptions.SetOpt(Main.NormalOptions.Cast<IGameOptions>()); } catch { }
+                    try { AURoleOptions.SetOpt(Main.NormalOptions.Cast<IGameOptions>()); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                     if (AURoleOptions.ShapeshifterCooldown == 0f)
                         AURoleOptions.ShapeshifterCooldown = Main.LastShapeshifterCooldown.Value;
 
@@ -51,7 +51,7 @@ namespace TownOfHostY
                                 Main.KillFlashAfterDead.Add(PlayerControl.LocalPlayer.Data.PlayerName);
                             }
                         }
-                        catch { }
+                        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                     }, 3f, "KillFlashAfterDeadByHost");
                 }
             }
@@ -120,7 +120,7 @@ namespace TownOfHostY
                 }
                 BanManager.CheckBanPlayer(client);
                 BanManager.CheckDenyNamePlayer(client);
-                try { RPC.RpcVersionCheck(); } catch { }
+                try { RPC.RpcVersionCheck(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 Modules.ReadyCheck.OnPlayerJoined();
             }
             catch (Exception ex)
@@ -200,7 +200,7 @@ namespace TownOfHostY
             if (isFailure)
             {
                 Logger.Warn($"正常に完了しなかった切断 - 名前:{(data == null || data.PlayerName == null ? "(不明)" : data.PlayerName)}, 理由:{reason}, ping:{AmongUsClient.Instance.Ping}", "Session");
-                try { ErrorText.Instance.AddError(AmongUsClient.Instance.GameState is InnerNetClient.GameStates.Started ? ErrorCode.OnPlayerLeftPostfixFailedInGame : ErrorCode.OnPlayerLeftPostfixFailedInLobby); } catch { }
+                try { ErrorText.Instance.AddError(AmongUsClient.Instance.GameState is InnerNetClient.GameStates.Started ? ErrorCode.OnPlayerLeftPostfixFailedInGame : ErrorCode.OnPlayerLeftPostfixFailedInLobby); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
             }
         }
     }
@@ -230,7 +230,7 @@ namespace TownOfHostY
                         Modules.DesignatedMix.SendGuideTo(client.Character);
                         TemplateManager.SendTemplate("welcome", client.Character.PlayerId, true);
                     }
-                    catch { }
+                    catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 }, 3f, "Welcome Message");
                 if (Options.AutoDisplayLastResult.GetBool() && PlayerState.AllPlayerStates.Count != 0 && Main.clientIdList.Contains(client.Id))
                 {
@@ -244,7 +244,7 @@ namespace TownOfHostY
                                 Utils.ShowLastResult(client.Character.PlayerId);
                             }
                         }
-                        catch { }
+                        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                     }, 3f, "DisplayLastRoles");
                 }
                 if (Options.AutoDisplayKillLog.GetBool() && PlayerState.AllPlayerStates.Count != 0 && Main.clientIdList.Contains(client.Id))
@@ -259,7 +259,7 @@ namespace TownOfHostY
                                 Utils.ShowKillLog(client.Character.PlayerId);
                             }
                         }
-                        catch { }
+                        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                     }, 3.2f, "DisplayKillLog");
                 }
             }

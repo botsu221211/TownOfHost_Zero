@@ -182,7 +182,7 @@ static class ExtendedPlayerControl
             // データが「変わった」扱いになって全員に送り直され(タイマーなどでほぼ毎秒)、通信が増えるうえ、
             // データに入っている役職でジャッカルなどの画面にインポスターが見えてしまう
             try { if (player.cosmetics != null && player.cosmetics.nameText != null) player.cosmetics.nameText.text = name; }
-            catch { }
+            catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
             return;
         }
         // まとめて、ペースを守って送る(一度にたくさん送ると公式サーバーに切断されるため)

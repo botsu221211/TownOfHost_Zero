@@ -142,7 +142,7 @@ internal static class ChatInputPatches
     public static void IsCharAllowed(TextBoxTMP __instance, [HarmonyArgument(0)] char c, ref bool __result)
     {
         try { ChatInput.OnIsCharAllowed(__instance, c, ref __result); }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
     }
 
     [HarmonyPatch(typeof(TextBoxTMP), nameof(TextBoxTMP.SetText)), HarmonyPrefix]

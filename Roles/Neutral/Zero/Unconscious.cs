@@ -110,7 +110,7 @@ public sealed class Unconscious : RoleBase, IAdditionalWinner
             var name = DestroyableSingleton<TranslationController>.Instance.GetString(room);
             if (!string.IsNullOrEmpty(name)) return name;
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         return Translator.GetString(room.ToString());
     }
 

@@ -131,7 +131,7 @@ class EndGamePatch
                     GameOptionsSender.AllSenders.Clear();
                     GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
                 }
-                catch { }
+                catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
             }
             //オブジェクト破棄
             CustomRoleManager.Dispose();

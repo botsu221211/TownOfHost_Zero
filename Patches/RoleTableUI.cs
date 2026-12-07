@@ -475,13 +475,13 @@ public static class RoleTableUI
     {
         detailIndex[tab] = spawnIndex;
         Layout(menu, tab, true);
-        try { menu.scrollBar.ScrollToTop(); } catch { }
+        try { menu.scrollBar.ScrollToTop(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
     }
     private static void CloseDetail(GameOptionsMenu menu, TabGroup tab)
     {
         detailIndex[tab] = -1;
         Layout(menu, tab, true);
-        try { menu.scrollBar.ScrollToTop(); } catch { }
+        try { menu.scrollBar.ScrollToTop(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
     }
 
     /******** 部品 ********/

@@ -39,7 +39,7 @@ public static class HostPhantomAbility
     {
         var cooldown = 10f;
         try { cooldown = GameOptionsManager.Instance.CurrentGameOptions.GetFloat(FloatOptionNames.PhantomCooldown); }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         maxTimer = Mathf.Max(cooldown, 0.01f);
         timer = maxTimer;
     }
@@ -111,7 +111,7 @@ public static class HostShapeshiftAbility
     {
         var cooldown = 10f;
         try { cooldown = GameOptionsManager.Instance.CurrentGameOptions.GetFloat(FloatOptionNames.ShapeshifterCooldown); }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         maxTimer = Mathf.Max(cooldown, 0.01f);
         timer = maxTimer;
     }
@@ -138,7 +138,7 @@ public static class HostShapeshiftAbility
     {
         if (!menuOpenedByUs || !IsActive) return true;
         menuOpenedByUs = false;
-        try { __instance.Close(); } catch { }
+        try { __instance.Close(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         if (target == null) return false;
         PlayerControl.LocalPlayer.CheckShapeshift(target, false);
         ResetCooldown();

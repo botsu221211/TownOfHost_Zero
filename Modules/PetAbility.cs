@@ -111,7 +111,7 @@ public static class PetAbility
             var writer = AmongUsClient.Instance.StartRpcImmediately(physics.NetId, (byte)RpcCalls.CancelPet, SendOption.None);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
     }
 
     // ほかの人が撫でた
@@ -238,7 +238,7 @@ public static class PetAbility
             {
                 var pc = Utils.GetPlayerById(id);
                 if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
-                try { pc.RpcSetPet(""); } catch { }
+                try { pc.RpcSetPet(""); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
             }
             grantedPet.Clear();
         }

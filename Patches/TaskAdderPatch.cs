@@ -89,7 +89,7 @@ namespace TownOfHostY
                     ((Renderer)__instance.Overlay).enabled = PlayerCustomRole == FileCustomRole;
                 }
             }
-            catch { }
+            catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
             return true;
         }
     }
@@ -108,7 +108,7 @@ namespace TownOfHostY
                     return false;
                 }
             }
-            catch { }
+            catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
             return true;
         }
     }

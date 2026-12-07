@@ -342,7 +342,7 @@ public static class MeetingHudPatch
                 // マッドアンノウンに姿を変えられた人は、ホストの会議画面でも変えた色にする(データの色は変えていないため)
                 if (Roles.Madmate.MadUnknown.TryGetDisguiseColor(target.PlayerId, out var disguiseColor))
                 {
-                    try { pva.PlayerIcon.SetBodyColor(disguiseColor); } catch { }
+                    try { pva.PlayerIcon.SetBodyColor(disguiseColor); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 }
 
                 // 役職説明表示

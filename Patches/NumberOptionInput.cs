@@ -80,7 +80,7 @@ public static class NumberOptionInput
             // 値が変わった時だけ表示を作り直す仕組みなので、作り直させる
             option.oldValue = float.MinValue;
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
     }
 
     private static void Commit()

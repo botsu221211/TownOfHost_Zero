@@ -188,7 +188,7 @@ public static class PlayMenuImages
                 if (createLabelInactive != null && createLabelInactive.activeSelf == hovered) createLabelInactive.SetActive(!hovered);
             }
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
     }
     private static Color Normal() => new(NormalBrightness, NormalBrightness, NormalBrightness, 1f);
 

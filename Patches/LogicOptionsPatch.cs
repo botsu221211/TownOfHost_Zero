@@ -28,7 +28,7 @@ namespace TownOfHostY.Patches
                         return false;
                     }
                 }
-                catch { }
+                catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
 
                 
                 return true;

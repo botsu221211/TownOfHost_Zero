@@ -258,7 +258,7 @@ public static class GameOptionsMenuPatch
             var hoverComp = labelBackground.gameObject.GetComponent<LabelHoverBehaviour>() ?? labelBackground.gameObject.AddComponent<LabelHoverBehaviour>();
             hoverComp.InitializeMenuDescription(option);
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
 
         if (type is OptionTypes.Int or OptionTypes.Float or OptionTypes.String)
         {
@@ -391,7 +391,7 @@ public static class GameOptionsMenuPatch
             {
                 optionBehaviour.Initialize();
             }
-            catch { }
+            catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         }
 
         RefreshChildSettings();

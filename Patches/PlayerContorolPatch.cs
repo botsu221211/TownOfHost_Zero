@@ -564,8 +564,9 @@ public static class PhantomRoleUseAbilityPatch
             if (field != null)
                 duration = (float)field.GetValue(options);
         }
-        catch
+        catch (System.Exception swallowedEx)
         {
+            Logger.Swallowed(swallowedEx);
         }
         return duration;
     }
@@ -851,7 +852,7 @@ static class VentBooter
             var vent = ShipStatus.Instance?.AllVents?.FirstOrDefault(v => v != null && v.Id == enteredId);
             if (vent != null) enteredPos[pc.PlayerId] = (Vector2)vent.transform.position + new Vector2(0f, 0.3636f);
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         BootLoop(physics, pc.PlayerId, enteredId, 0);
     }
 
@@ -907,7 +908,7 @@ static class VentBooter
             var vent = systemType.TryCast<VentilationSystem>();
             if (vent != null && vent.PlayersInsideVents.TryGetValue(playerId, out var id)) return id;
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         return null;
     }
 
@@ -925,7 +926,7 @@ static class VentBooter
                 && systemType.TryCast<VentilationSystem>() is { } vent)
                 return vent.PlayersInsideVents.ContainsKey(pc.PlayerId);
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         return pc.inVent;
     }
 }

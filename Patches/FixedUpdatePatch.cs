@@ -170,7 +170,7 @@ namespace TownOfHostY
                     }
                     else
                     {
-                        try { __instance.cosmetics.nameText.text = Modules.ReadyCheck.Decorate(__instance.PlayerId, __instance?.Data?.PlayerName); } catch { }
+                        try { __instance.cosmetics.nameText.text = Modules.ReadyCheck.Decorate(__instance.PlayerId, __instance?.Data?.PlayerName); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                     }
                 }
 
@@ -208,7 +208,7 @@ namespace TownOfHostY
                         RoleText.enabled = false; // ゲームが始まっておらずフリープレイでなければロールを非表示
                         if (!__instance.AmOwner)
                         {
-                            try { __instance.cosmetics.nameText.text = __instance?.Data?.PlayerName; } catch { }
+                            try { __instance.cosmetics.nameText.text = __instance?.Data?.PlayerName; } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                         }
                     }
 
@@ -344,7 +344,7 @@ namespace TownOfHostY
                 else
                 {
                     // ゲーム中でない場合は RoleText 座標を初期に戻す
-                    try { RoleText.transform.SetLocalY(0.3f); } catch { }
+                    try { RoleText.transform.SetLocalY(0.3f); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 }
             }
             catch (Exception ex)

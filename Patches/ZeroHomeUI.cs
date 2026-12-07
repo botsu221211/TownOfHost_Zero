@@ -194,7 +194,7 @@ public static class ZeroHomeUI
                 || IsOpen(Object.FindObjectOfType<OptionsMenuBehaviour>())
                 || Object.FindObjectOfType<StatsPopup>() != null;
         }
-        catch { }
+        catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         if (open == popupOpen) return;
         popupOpen = open;
         homeRoot.SetActive(!inSubMenu && !popupOpen);

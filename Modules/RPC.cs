@@ -409,7 +409,7 @@ namespace TownOfHostY
                 target = targetClientId < 0 ? "All" : AmongUsClient.Instance.GetClient(targetClientId).PlayerName;
                 from = Main.AllPlayerControls.Where(c => c.NetId == targetNetId).FirstOrDefault()?.Data?.PlayerName;
             }
-            catch { }
+            catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
             Logger.Info($"FromNetID:{targetNetId}({from}) TargetClientID:{targetClientId}({target}) CallID:{callId}({rpcName})", "SendRPC");
         }
         public static string GetRpcName(byte callId)

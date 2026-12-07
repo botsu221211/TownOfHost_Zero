@@ -34,7 +34,7 @@ namespace TownOfHostY
             {
                 System.Console.OutputEncoding = System.Text.Encoding.UTF8;
             }
-            catch { }
+            catch { } // ログの準備中なので、ここではログに出さない
         }
         public static bool isEnable;
         public static HashSet<string> disableList = new();
@@ -112,6 +112,14 @@ namespace TownOfHostY
             SendToFile(text, LogLevel.Message, tag, escapeCRLF, lineNumber, fileName);
         public static void Exception(Exception ex, string tag, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string fileName = "") =>
             SendToFile(ex.ToString(), LogLevel.Error, tag, false, lineNumber, fileName);
+        /// <summary>今までは黙って無視していた例外(中身が空の catch)。同じ場所は 1 回だけ Warn に出す(毎フレームの処理でログが埋まらないように)</summary>
+        private static readonly HashSet<string> swallowedPlaces = new();
+        public static void Swallowed(Exception ex, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string fileName = "")
+        {
+            var place = $"{Path.GetFileName(fileName)}:{lineNumber}";
+            if (!swallowedPlaces.Add(place)) return;
+            SendToFile($"無視した例外({place}・同じ場所はこれ以降出さない): {ex.GetType().Name}: {ex.Message}", LogLevel.Warning, "Swallowed", true, lineNumber, fileName);
+        }
         public static void CurrentMethod([CallerLineNumber] int lineNumber = 0, [CallerFilePath] string fileName = "")
         {
             StackFrame stack = new(1);
