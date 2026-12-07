@@ -1192,6 +1192,7 @@ ModCmdGhostWhisper	霊界からの個人秘匿 (/c)
 ModCmdMs	/ms (会議の強制スキップ)
 ChangeNameToRoleInfoInfoLong	最初のスポーン時、非ホストの名前部分に簡易役職紹介文を表示させる機能。
 RoleAssigningAlgorithm	ランダム抽選アルゴリズム
+NoRepeatRole	同じ役職を連続して引かない
 RoleAssigningAlgorithmInfoLong	役職割り当てやランダムで決定する抽選アルゴリズムを変更する。
 RoleAssigningAlgorithm.Default	デフォルト
 RoleAssigningAlgorithm.NetRandom	.NET System.Random

@@ -277,7 +277,7 @@ class SelectRolesPatch
             if (roleInfo != null && roleInfo.IsDesyncImpostor) continue;
 
             var selectedPlayer = SelectRoles.TakePlayer(customRole, UnassignedPlayers)
-                ?? UnassignedPlayers[rand.Next(UnassignedPlayers.Count)];
+                ?? NoRepeatRole.Pick(customRole, UnassignedPlayers, rand);
             UnassignedPlayers.Remove(selectedPlayer);
 
             PlayerState.GetByPlayerId(selectedPlayer.PlayerId).SetMainRole(customRole, true);
@@ -313,7 +313,7 @@ class SelectRolesPatch
             if (AllPlayers.Count == 0) break;
 
             var player = SelectRoles.TakePlayer(customRole, AllPlayers)
-                ?? AllPlayers[rand.Next(AllPlayers.Count)];
+                ?? NoRepeatRole.Pick(customRole, AllPlayers, rand);
             AllPlayers.Remove(player);
             PlayerState.GetByPlayerId(player.PlayerId).SetMainRole(customRole);
             Logger.Info($"役職設定(desync): {player?.Data?.PlayerName} = {customRole}", "AssignRoles");
@@ -378,6 +378,10 @@ class SelectRolesPatch
 
         SelectRoles.Clear();
         AssignCustomRolesPostProcess(senders);
+        // 次の試合で同じ役職を避けるために覚えておく
+        NoRepeatRole.Record();
+        // 陣営の希望(/hp)は 1 試合だけ
+        TeamHope.OnRolesAssigned();
 
         return false;
     }
@@ -733,7 +737,7 @@ class SelectRolesPatch
         SetColorPatch.IsAntiGlitchDisabled = true;
         for (var i = 0; i < count; i++)
         {
-            var player = players[rand.Next(0, players.Count)];
+            var player = NoRepeatRole.Pick(role, players, rand);
             AssignedPlayers.Add(player);
             players.Remove(player);
             PlayerState.GetByPlayerId(player.PlayerId).SetMainRole(role, true);

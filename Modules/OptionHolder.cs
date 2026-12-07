@@ -509,6 +509,8 @@ public static class Options
             .RegisterUpdateValueEvent((object obj, OptionItem.UpdateValueEventArgs args) => IRandom.SetInstanceById(args.CurrentValue))
             .SetGameMode(CustomGameMode.All)
             .SetColor(Palette.LightBlue);
+        NoRepeatRole.Option = BooleanOptionItem.Create((int)offsetId.FeatSpecial + 110, "NoRepeatRole", false, TabGroup.ModMainSettings, false)
+            .SetColor(Palette.LightBlue);
         RoleAssignManager.SetupOptionItem();
 
         // HideAndSeek //封印
