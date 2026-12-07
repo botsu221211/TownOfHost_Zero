@@ -215,6 +215,8 @@ namespace TownOfHostY
                 if (client == null) return;
                 // 試合の後なら、試合結果の後に役職図鑑のお知らせを出す
                 Modules.RoleCollection.OnHostReturnedToLobby();
+                // 前の試合でエラーがあれば全員に知らせる
+                Modules.MatchErrors.OnHostReturnedToLobby();
                 _ = new LateTask(() =>
                 {
                     try

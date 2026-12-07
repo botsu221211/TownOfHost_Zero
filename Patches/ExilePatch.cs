@@ -73,9 +73,11 @@ namespace TownOfHostY
                     exiled.IsDead = true;
                     PlayerState.GetByPlayerId(exiled.PlayerId).DeathReason = CustomDeathReason.Vote;
 
-                    foreach (var roleClass in CustomRoleManager.AllActiveRoles.Values)
+                    foreach (var roleClass in System.Linq.Enumerable.ToArray(CustomRoleManager.AllActiveRoles.Values))
                     {
-                        roleClass.OnExileWrapUp(exiled, ref DecidedWinner);
+                        // 1 つの役職でエラーが起きても、ほかの役職と追放の処理は続ける
+                        try { roleClass.OnExileWrapUp(exiled, ref DecidedWinner); }
+                        catch (System.Exception ex) { Modules.MatchErrors.Report($"{Utils.GetRoleName(roleClass.Player.GetCustomRole())}の追放後の処理", ex); }
                     }
                     Sending.OnExileWrapUp(exiled.Object);
 

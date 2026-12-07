@@ -171,18 +171,22 @@ public static class CustomRoleManager
 
         Logger.Info($"Real Killer={attemptKiller.GetNameWithRole()}", "MurderPlayer");
 
+        // 1 つの役職でエラーが起きても、ほかの役職とキルの後の処理は続ける
         //キラーの処理
-        (attemptKiller.GetRoleClass() as IKiller)?.OnMurderPlayerAsKiller(info);
+        var killerRole = attemptKiller.GetRoleClass();
+        if (killerRole is IKiller killer)
+            Modules.MatchErrors.RunRole(killerRole, "キルした時の処理", () => killer.OnMurderPlayerAsKiller(info));
 
         //ターゲットの処理
         var targetRole = attemptTarget.GetRoleClass();
         if (targetRole != null)
-            targetRole.OnMurderPlayerAsTarget(info);
+            Modules.MatchErrors.RunRole(targetRole, "キルされた時の処理", () => targetRole.OnMurderPlayerAsTarget(info));
 
         //その他視点の処理があれば実行
         foreach (var onMurderPlayer in OnMurderPlayerOthers.ToArray())
         {
-            onMurderPlayer(info);
+            try { onMurderPlayer(info); }
+            catch (Exception ex) { Modules.MatchErrors.Report($"キルの後の処理({onMurderPlayer.Method.DeclaringType?.Name})", ex); }
         }
 
         if (info.IsMeeting)
@@ -274,9 +278,12 @@ public static class CustomRoleManager
     public static bool OnSabotage(PlayerControl player, SystemTypes systemType)
     {
         bool cancel = false;
-        foreach (var roleClass in AllActiveRoles.Values)
+        foreach (var roleClass in AllActiveRoles.Values.ToArray())
         {
-            if (!roleClass.OnSabotage(player, systemType))
+            // 1 つの役職でエラーが起きても、その役職だけ飛ばす
+            bool allow = true;
+            Modules.MatchErrors.RunRole(roleClass, "サボタージュの処理", () => allow = roleClass.OnSabotage(player, systemType));
+            if (!allow)
             {
                 cancel = true;
             }
@@ -307,7 +314,9 @@ public static class CustomRoleManager
     {
         if (AllRolesInfo.TryGetValue(role, out var roleInfo))
         {
-            roleInfo.CreateInstance(player).Add();
+            // 1 人の役職の準備でエラーが起きても、ほかの人の準備は続ける
+            try { roleInfo.CreateInstance(player).Add(); }
+            catch (Exception ex) { Modules.MatchErrors.Report($"{Utils.GetRoleName(role)}の準備", ex); }
         }
         //AddonAdd
         {

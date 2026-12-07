@@ -1935,8 +1935,9 @@ public static class Utils
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
             state.IsBlackOut = false; //ブラックアウト解除
         }
-        foreach (var roleClass in CustomRoleManager.AllActiveRoles.Values)
-            roleClass.AfterMeetingTasks();
+        // 1 つの役職でエラーが起きても、ほかの役職と会議後の処理は続ける
+        foreach (var roleClass in CustomRoleManager.AllActiveRoles.Values.ToArray())
+            MatchErrors.RunRole(roleClass, "会議後の処理", roleClass.AfterMeetingTasks);
         // 九尾の狐の焼き跡: ターンを減らして出し直す(九尾の狐が死んでいても残りのターンは残す)
         Roles.Neutral.BurnMarks.AfterMeeting();
 

@@ -751,7 +751,8 @@ class ReportDeadBodyPatch
         // 会議の前に死ぬ役職(ベスティーの後追いなど)で役職の一覧が変わることがあるので、写しで回す
         foreach (var role in CustomRoleManager.AllActiveRoles.Values.ToArray())
         {
-            role.OnReportDeadBody(__instance, target);
+            // 1 つの役職でエラーが起きても、ほかの役職と会議の処理は続ける
+            Modules.MatchErrors.RunRole(role, "通報時の処理", () => role.OnReportDeadBody(__instance, target));
         }
         // シーフ: 誰が緊急ボタンを何回使ったか数える
         if (target == null && !SpecialMeeting) Roles.Crewmate.Thief.OnEmergencyCalled(__instance);

@@ -210,7 +210,8 @@ public static class MeetingHudPatch
                 // 役職/属性テキストは NameText の外(PlayerIcon側)に置いているため、
                 // 以前のように NameText 自体をずらす必要はない
             }
-            CustomRoleManager.AllActiveRoles.Values.Do(role => role.OnStartMeeting());
+            // 1 つの役職でエラーが起きても、ほかの役職と会議の処理は続ける
+            CustomRoleManager.AllActiveRoles.Values.ToArray().Do(role => Modules.MatchErrors.RunRole(role, "会議の始めの処理", role.OnStartMeeting));
 
             List<string> messageList = new();
 

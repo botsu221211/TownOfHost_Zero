@@ -92,9 +92,12 @@ public class MeetingVoteManager
         }
 
         bool doVote = true;
-        foreach (var role in CustomRoleManager.AllActiveRoles.Values)
+        foreach (var role in CustomRoleManager.AllActiveRoles.Values.ToArray())
         {
-            var (roleVoteFor, roleNumVotes, roleDoVote) = role.ModifyVote(voter, voteFor, isIntentional);
+            // 1 つの役職でエラーが起きても、その役職の投票の変更だけ飛ばす
+            (byte? roleVoteFor, int? roleNumVotes, bool roleDoVote) = (null, null, true);
+            try { (roleVoteFor, roleNumVotes, roleDoVote) = role.ModifyVote(voter, voteFor, isIntentional); }
+            catch (Exception ex) { MatchErrors.Report($"{Utils.GetRoleName(role.Player.GetCustomRole())}の投票の処理", ex); }
             if (roleVoteFor.HasValue)
             {
                 logger.Info($"{role.Player.GetNameWithRole()} が {voterPc.GetNameWithRole()} の投票先を {GetVoteName(roleVoteFor.Value)} に変更します");
@@ -137,7 +140,23 @@ public class MeetingVoteManager
     /// <param name="applyVoteMode">スキップと同数投票の設定を適用するかどうか</param>
     /// <summary>この会議の結果がもう出たか(結果の表示中に投票を消すと会議が止まるので、その確認用)</summary>
     public bool Ended { get; private set; }
+    /// <summary>会議を終わらせる処理でエラーが起きて、廃村にした(もう何もしない)</summary>
+    private bool failed;
     public void EndMeeting(bool applyVoteMode = true, byte antiCompId = byte.MaxValue)
+    {
+        if (failed) return;
+        try
+        {
+            EndMeetingCore(applyVoteMode, antiCompId);
+        }
+        catch (Exception ex)
+        {
+            // 会議が終わらないまま止まるので、続けずに廃村にする(ロビーで全員に知らせる)
+            failed = true;
+            MatchErrors.Abort("会議を終わらせる処理", ex);
+        }
+    }
+    private void EndMeetingCore(bool applyVoteMode, byte antiCompId)
     {
         Ended = true;
         var result = CountVotes(applyVoteMode, antiCompId != byte.MaxValue);
