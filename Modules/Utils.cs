@@ -1728,7 +1728,10 @@ public static class Utils
             SelfLower.Append(seerRole?.GetLowerText(seer, isForMeeting: isForMeeting));
             SelfLower.Append(PetAbility.GetLowerText(seer, isForMeeting));
             //seerに関わらず発動するLowerText
-            SelfLower.Append(CustomRoleManager.GetLowerTextOthers(seer, isForMeeting: isForMeeting));
+            var lowerOthers = CustomRoleManager.GetLowerTextOthers(seer, isForMeeting: isForMeeting);
+            // ほかの文字(ペット能力の残りなど)とくっつかないように改行を挟む
+            if (lowerOthers.Length > 0 && SelfLower.Length > 0) SelfLower.Append('\n');
+            SelfLower.Append(lowerOthers);
 
             //RealNameを取得 なければ現在の名前をRealNamesに書き込む
             string SeerRealName = seer.GetRealName(isForMeeting);

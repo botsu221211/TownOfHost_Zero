@@ -13,6 +13,7 @@ namespace TownOfHostY.Modules;
 /// ・発射するとチャージ(その場で動けない。頭の上に大きな★)→ ビーム(向いている方向に、名前の文字で大きなビームを描く)
 /// ・ビームの間、ビームの線の上にいる人は死ぬ(死因: 蒸発)
 /// ・会議・死亡・はしごでキャンセル
+/// ・チャージを始めると全員にキルフラッシュ。ほかの人の名前の下に「チャージ中... ○s」を出す(TownOfHost-Pko と同じ)
 /// 画像は送れないので、名前を巨大な文字(★と━)に置き換えて見せている
 /// </summary>
 public sealed class WaveCannonBeam
@@ -27,6 +28,10 @@ public sealed class WaveCannonBeam
     /// <summary>ビームが終わった時(当たったか)</summary>
     private readonly Action<bool> onFinished;
     private readonly string beamColor;
+    /// <summary>ほかの人に出す名前(波動砲・レーザー)</summary>
+    private readonly string warnName;
+    /// <summary>最後に名前を送り直した時の残り秒数(1 秒ごとに送り直す)</summary>
+    private int lastShownSeconds;
 
     public State Now { get; private set; } = State.Idle;
     public bool IsActive => Now != State.Idle;
@@ -51,8 +56,11 @@ public sealed class WaveCannonBeam
     /// <summary>チャージ中かビーム中の波動砲があるか(名前を全員分送り直す必要があるか)</summary>
     public static bool AnyActive => All.Any(b => b.IsActive);
 
-    public WaveCannonBeam(PlayerControl owner, Func<float> chargeTime, Func<float> beamTime, Func<PlayerControl, bool> canHit, Action<bool> onFinished, string beamColor = "#00CFFF")
+    public WaveCannonBeam(PlayerControl owner, Func<float> chargeTime, Func<float> beamTime, Func<PlayerControl, bool> canHit, Action<bool> onFinished, string beamColor = "#00CFFF", string warnName = "波動砲")
     {
+        this.warnName = warnName;
+        // 全員の名前の下にチャージの残りを出す(同じ関数なので何回足しても 1 つ)
+        CustomRoleManager.LowerOthers.Add(GetLowerTextForOthers);
         this.owner = owner;
         this.chargeTime = chargeTime;
         this.beamTime = beamTime;
@@ -83,6 +91,9 @@ public sealed class WaveCannonBeam
         Main.AllPlayerSpeed[owner.PlayerId] = Main.MinSpeed;
         owner.MarkDirtySettings();
         Logger.Info($"{owner.GetNameWithRole()} : 波動砲のチャージを始めた", nameof(WaveCannonBeam));
+        lastShownSeconds = RemainingSeconds;
+        // 全員にキルフラッシュ(音)で知らせる
+        foreach (var pc in Main.AllPlayerControls) pc.KillFlash();
         Utils.NotifyRoles(ForceLoop: true);
         return true;
     }
@@ -123,7 +134,14 @@ public sealed class WaveCannonBeam
         timer += Time.fixedDeltaTime;
         if (Now == State.Charging)
         {
-            if (timer >= chargeTime()) Fire();
+            if (timer >= chargeTime()) { Fire(); return; }
+            // 残り秒数が変わったら名前を送り直す(カウントダウン)
+            var seconds = RemainingSeconds;
+            if (seconds != lastShownSeconds)
+            {
+                lastShownSeconds = seconds;
+                Utils.NotifyRoles(ForceLoop: true);
+            }
             return;
         }
         // ビーム中
@@ -247,11 +265,28 @@ public sealed class WaveCannonBeam
             : ls + $"{ss}{hugeBlank}{se}{ss}{lB}{se}";
     }
 
+    /// <summary>チャージの残り秒数(切り上げ)</summary>
+    private int RemainingSeconds => Mathf.CeilToInt(Math.Max(0f, chargeTime() - timer));
+
     /// <summary>名前の下に出す文字(本人: チャージの残り)</summary>
     public string GetLowerText(string idleText)
     {
-        if (Now == State.Charging) return $"<color=#ff0000>チャージ中... {Math.Max(0f, chargeTime() - timer):F1}s</color>";
+        if (Now == State.Charging) return $"<color=#ff0000>チャージ中... {RemainingSeconds}s</color>";
         if (Now == State.Beam) return "<color=#00CFFF>発射中！</color>";
         return idleText ?? "";
+    }
+
+    /// <summary>ほかの人の名前の下に出す文字(誰かの波動砲がチャージ中なら残り秒数)。撃つ人はわからない</summary>
+    private static string GetLowerTextForOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
+    {
+        seen ??= seer;
+        if (seer == null || seen != seer || isForMeeting) return "";
+        foreach (var beam in All)
+        {
+            if (beam.Now != State.Charging || beam.owner == null || !beam.owner.IsAlive()) continue;
+            if (beam.owner.PlayerId == seer.PlayerId) continue;
+            return $"<color=#ff0000>{beam.warnName}チャージ中... {beam.RemainingSeconds}s</color>";
+        }
+        return "";
     }
 }

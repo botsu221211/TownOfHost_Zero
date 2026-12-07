@@ -42,7 +42,8 @@ public sealed class MadLaser : RoleBase, IKiller
             () => Impostor.WaveCannon.WaveCannonBeamTime,
             target => !target.GetCustomRole().IsImpostorTeam(),
             OnBeamFinished,
-            "#ff1744");
+            "#ff1744",
+            "レーザー");
     }
 
     private static OptionItem OptionCooldown;
