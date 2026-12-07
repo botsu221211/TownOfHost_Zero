@@ -29,6 +29,7 @@ public static class JokeRoles
     {
         CustomRoles.Rudolph,
         CustomRoles.Blizzard,
+        CustomRoles.Krampus,
     };
     static JokeRoles()
     {

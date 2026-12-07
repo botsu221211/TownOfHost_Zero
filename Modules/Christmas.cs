@@ -22,6 +22,8 @@ public static class Christmas
         CustomRoles.Reindeer,
         CustomRoles.Rudolph,
         CustomRoles.Blizzard,
+        CustomRoles.Krampus,
+        CustomRoles.GingerMan,
         CustomRoles.FriedPotato,     // 期間限定でフライドチキン
         CustomRoles.MadFriedPotato,  // 期間限定でマッドフライドチキン
     };

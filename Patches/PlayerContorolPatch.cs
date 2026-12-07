@@ -1016,6 +1016,8 @@ class PlayerControlCompleteTaskPatch
         ret &= Workhorse.OnCompleteTask(pc);
 
         if (Options.IsCCMode) CatchCat.CatPlayer.OnCompleteTask(pc, taskState);
+        // クランプス: 近くでタスクが終わったら確率でキルフラッシュ
+        Roles.Impostor.Krampus.OnAnyCompleteTask(pc);
 
         Utils.NotifyRoles();
         return ret;

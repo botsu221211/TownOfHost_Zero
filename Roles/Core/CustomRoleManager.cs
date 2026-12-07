@@ -530,6 +530,7 @@ public enum CustomRoles
     NoLimiter,
     WaveCannon,
     Blizzard,
+    Krampus,
 
     Godfather,
     Janitor,
