@@ -1255,6 +1255,7 @@ public static class Utils
         sb.Append(formatTag);
         sb.Append(GetString("CommandList"));
         sb.Append("\n<color=#b4e6a0>■ みんなが使えるコマンド</color>");
+        sb.Append("\n/guide - はじめての人向けの「まずはこれだけ」");
         sb.Append($"\n/lastresult - {GetString("Command.lastresult")}");
         sb.Append($"\n/kl - {GetString("Command.killlog")}");
         sb.Append($"\n/now - {GetString("Command.now")}");
@@ -1320,6 +1321,7 @@ public static class Utils
 
         sb.Append(formatTag);
         sb.Append(GetString("CommandList"));
+        sb.Append("\n/guide - はじめての人向けの「まずはこれだけ」");
         sb.Append($"\n/l - {GetString("Command.lastresult")}");
         sb.Append($"\n/kl - {GetString("Command.killlog")}");
         sb.Append($"\n/n - {GetString("Command.now")}");
