@@ -335,6 +335,8 @@ namespace TownOfHostY
                         {
                             RoleText.transform.SetLocalY(0.3f);
                         }
+                        // 波動砲のチャージ・ビーム中は、ホストの画面でも名前を絵にする(TOH_Zero)
+                        if (Modules.WaveCannonBeam.TryGetHostName(seer, target, Suffix.ToString(), out var waveHostName)) target.cosmetics.nameText.text = waveHostName;
                     }
                     catch (Exception ex)
                     {

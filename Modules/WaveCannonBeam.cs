@@ -228,6 +228,19 @@ public sealed class WaveCannonBeam
     }
 
     /// <summary>
+    /// ホストの画面の名前(FixedUpdatePatch から毎フレーム呼ぶ)。
+    /// ホストの画面の名前は毎フレーム組み立て直されるので、ここで絵に置き換えないと一瞬で消える
+    /// </summary>
+    public static bool TryGetHostName(PlayerControl seer, PlayerControl target, string suffix, out string name)
+    {
+        name = null;
+        if (!AmongUsClient.Instance.AmHost || seer == null || target == null || !TryGetName(seer, target, false, out var picture)) return false;
+        // ホスト自身が撃っている時は、ほかの人の画面の本人と同じ並び(役職名はホストの画面では別の文字なので空にする)
+        name = seer.PlayerId == target.PlayerId ? WrapSelfName(picture, "", suffix ?? "") : picture;
+        return true;
+    }
+
+    /// <summary>
     /// 本人の画面の名前: 名前の部分だけを絵にして、上の役職名の行と下の文字(チャージの残りなど)は残す。
     /// ビームの行の高さ(line-height)は、この並び(TownOfHost-Pko の自分の名前の組み立て方)に合わせて決められているので、
     /// 名前を丸ごと絵に置き換えると、本人の画面だけビームが上にずれる
