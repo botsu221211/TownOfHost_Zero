@@ -69,6 +69,7 @@ public static class Moderator
             var lines = new List<string> { "# フレンドコード,PUID,名前" };
             lines.AddRange(entries.Select(e => $"{e.FriendCode},{e.Puid},{e.Name}"));
             File.WriteAllLines(FilePath, lines);
+            Logger.Info($"moderator.txt を保存 ({entries.Count}人)", nameof(Moderator));
         }
         catch (Exception ex)
         {

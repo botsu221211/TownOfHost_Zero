@@ -95,6 +95,7 @@ public static class Awards
             Directory.CreateDirectory("./TOHZ_DATA");
             File.WriteAllLines(FilePath, entries.Select(kv =>
                 $"{kv.Key}\t{kv.Value.Name.Replace('\t', ' ')}\t{string.Join(",", kv.Value.Awards)}"));
+            Logger.Info($"称号を保存 ({entries.Count}人分)", nameof(Awards));
         }
         catch (Exception ex)
         {

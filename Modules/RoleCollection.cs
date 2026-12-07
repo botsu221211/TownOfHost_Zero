@@ -107,6 +107,7 @@ public static class RoleCollection
             var lines = entries.Select(kv =>
                 $"{kv.Key}\t{kv.Value.Name.Replace('\t', ' ')}\t{string.Join(",", kv.Value.Roles.Select(r => r.ToString()))}");
             File.WriteAllLines(FilePath, lines);
+            Logger.Info($"図鑑を保存 ({entries.Count}人分)", nameof(RoleCollection));
         }
         catch (Exception ex)
         {

@@ -102,6 +102,7 @@ public static class PlayerStats
             Directory.CreateDirectory("./TOHZ_DATA");
             File.WriteAllLines(FilePath, entries.Select(kv =>
                 $"{kv.Key}\t{kv.Value.Name.Replace('\t', ' ')}\t{string.Join(",", kv.Value.Values.Select(v => $"{v.Key}={v.Value}"))}"));
+            Logger.Info($"統計を保存 ({entries.Count}人分)", nameof(PlayerStats));
         }
         catch (Exception ex)
         {
