@@ -16,6 +16,8 @@ namespace TownOfHostY
         private static readonly Dictionary<int, OptionItem> _fastOptions = new(1024);
         public static int CurrentPreset { get; set; }
         public static bool IdDuplicated { get; private set; } = false;
+        /// <summary>ID が重複していた設定の数(起動時チェック用)</summary>
+        public static int DuplicatedCount { get; private set; } = 0;
         #endregion
 
         // 必須情報(コンストラクタで必ず設定させる必要がある値)
@@ -124,6 +126,7 @@ namespace TownOfHostY
                 IdDuplicated = true;
 #endif
                 var existing = _fastOptions[id];
+                DuplicatedCount++;
                 Logger.Error(
                     $"ID:{id} が重複しています " +
                     $"(既存: Name={existing.Name}, Tab={existing.Tab}, Default={existing.DefaultValue}; " +

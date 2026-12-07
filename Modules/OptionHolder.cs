@@ -931,6 +931,9 @@ public static class Options
 
         OptionSaver.Load();
 
+        // 設定の ID の重複・翻訳の抜けを確かめてログに出す(試合には影響しない)
+        Modules.StartupCheck.Run();
+
         IsLoaded = true;
     }
 
