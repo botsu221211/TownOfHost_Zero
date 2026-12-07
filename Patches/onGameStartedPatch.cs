@@ -515,6 +515,7 @@ class SelectRolesPatch
         CustomRoleManager.CreateInstance();
         // 役職図鑑に登録(初めての役職は最初の会議で本人に知らせる)
         Modules.RoleCollection.OnRolesAssigned();
+        Modules.PlayerStats.OnRolesAssigned();
         // 期間限定(クリスマス): クリスマス役職がいれば最初の会議で通知
         Modules.Christmas.OnRolesAssigned();
         foreach (var pc in Main.AllPlayerControls)

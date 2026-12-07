@@ -109,6 +109,23 @@ public static class PlayerStats
         }
     }
 
+    /******** 試合の始め: 人を覚える ********/
+
+    /// <summary>この試合の参加者のキー。試合の終わりにはクライアントから引けないことがあるので、始めに覚えておく</summary>
+    private static readonly Dictionary<byte, string> keysThisGame = new();
+
+    /// <summary>役職が配られた直後に呼ぶ(ホスト)</summary>
+    public static void OnRolesAssigned()
+    {
+        keysThisGame.Clear();
+        if (!AmongUsClient.Instance.AmHost) return;
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            var key = RoleCollection.KeyOf(pc);
+            if (key != null) keysThisGame[pc.PlayerId] = key;
+        }
+    }
+
     /******** 試合の終わり: 数える ********/
 
     /// <summary>試合が終わって勝った人(Main.winnerList)が決まった後に呼ぶ(ホスト)</summary>
@@ -128,16 +145,22 @@ public static class PlayerStats
                 return;
             }
             EnsureLoaded();
+            int recorded = 0;
             foreach (var pc in players)
             {
                 var state = PlayerState.GetByPlayerId(pc.PlayerId);
                 if (state == null) continue;
                 var role = state.GetNowMainRole();
                 if (role == CustomRoles.GM) continue;
-                var key = RoleCollection.KeyOf(pc);
-                if (key == null) continue;
+                var key = keysThisGame.TryGetValue(pc.PlayerId, out var k) ? k : RoleCollection.KeyOf(pc);
+                if (key == null)
+                {
+                    Logger.Warn($"{RoleCollection.PlainName(pc)} のフレンドコードが取れないので数えない", nameof(PlayerStats));
+                    continue;
+                }
                 if (!entries.TryGetValue(key, out var e)) entries[key] = e = new Entry();
                 e.Name = RoleCollection.PlainName(pc);
+                recorded++;
 
                 bool win = Main.winnerList.Contains(pc.PlayerId);
                 e[Keys.Games]++;
@@ -174,7 +197,7 @@ public static class PlayerStats
                 GrantAwards(key, e);
             }
             Save();
-            Logger.Info($"{players.Count}人の統計を記録", nameof(PlayerStats));
+            Logger.Info($"{recorded}/{players.Count}人の統計を記録", nameof(PlayerStats));
         }
         catch (Exception ex)
         {

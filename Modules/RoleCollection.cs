@@ -122,6 +122,11 @@ public static class RoleCollection
         if (!string.IsNullOrWhiteSpace(fc)) return "FC:" + fc.Trim().Replace(':', '#').ToUpperInvariant();
         var puid = client?.ProductUserId;
         if (!string.IsNullOrWhiteSpace(puid)) return "PUID:" + puid.Trim();
+        // 試合の終わりなどでクライアントから引けない時は、プレイヤーの情報から取る
+        fc = pc?.Data?.FriendCode;
+        if (!string.IsNullOrWhiteSpace(fc)) return "FC:" + fc.Trim().Replace(':', '#').ToUpperInvariant();
+        puid = pc?.Data?.Puid;
+        if (!string.IsNullOrWhiteSpace(puid)) return "PUID:" + puid.Trim();
         return null;
     }
 
@@ -194,7 +199,11 @@ public static class RoleCollection
                 var role = pc.GetCustomRole();
                 if (!AllRoles.Contains(role)) continue;
                 var key = KeyOf(pc);
-                if (key == null) continue;
+                if (key == null)
+                {
+                    Logger.Warn($"{PlainName(pc)} のフレンドコードが取れないので図鑑に登録しない", nameof(RoleCollection));
+                    continue;
+                }
                 if (!entries.TryGetValue(key, out var e)) entries[key] = e = new Entry();
                 e.Name = PlainName(pc);
                 if (!e.Roles.Add(role))
