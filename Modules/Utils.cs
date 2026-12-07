@@ -1647,6 +1647,7 @@ public static class Utils
     public static void NotifyRoles(bool isForMeeting = false, PlayerControl SpecifySeer = null, bool NoCache = false, bool ForceLoop = false)
     {
         // この中で送る名前はためておき、最後にまとめて送る(Modules.NameSender)
+        Modules.NameSendStats.OnNotifyRoles();
         Modules.NameSender.BeginBatch();
         try
         {
