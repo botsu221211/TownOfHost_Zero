@@ -1556,6 +1556,9 @@ public static class Utils
     public static void ApplySuffix()
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        // ロビーに戻った直後などは自分のプレイヤーがまだ無い(破棄済み)ことがある
+        var localPlayer = PlayerControl.LocalPlayer;
+        if (localPlayer == null || DataManager.player?.Customization == null) return;
         string name = DataManager.player.Customization.Name;
         if (Main.nickName != "") name = Main.nickName;
         if (AmongUsClient.Instance.IsGameStarted)
@@ -1564,7 +1567,8 @@ public static class Utils
             {
                 if (Options.GetNameChangeModes() == NameChange.Color)
                 {
-                        name = Palette.GetColorName(Camouflage.PlayerSkins[PlayerControl.LocalPlayer.PlayerId].ColorId);
+                    if (Camouflage.PlayerSkins.TryGetValue(localPlayer.PlayerId, out var skin))
+                        name = Palette.GetColorName(skin.ColorId);
                 }
             }
         }
@@ -1597,7 +1601,7 @@ public static class Utils
                     break;
             }
         }
-        if (name != PlayerControl.LocalPlayer.name && PlayerControl.LocalPlayer.CurrentOutfitType == PlayerOutfitType.Default) PlayerControl.LocalPlayer.RpcSetName(name);
+        if (name != localPlayer.name && localPlayer.CurrentOutfitType == PlayerOutfitType.Default) localPlayer.RpcSetName(name);
     }
     private static Dictionary<byte, PlayerControl> cachedPlayers = new(15);
     public static PlayerControl GetPlayerById(int playerId) => GetPlayerById((byte)playerId);

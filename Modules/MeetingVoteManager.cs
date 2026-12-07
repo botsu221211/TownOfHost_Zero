@@ -177,7 +177,8 @@ public class MeetingVoteManager
         // インフェクショナー: この会議の投票で感染を広げる
         Roles.Neutral.Infectioner.OnMeetingEnd(AllVotes);
         bool disablejudge = false;
-        if (GingerMan.CheckExile(exiled.PlayerId) is false)
+        // スキップ・同数の時は exiled が null
+        if (exiled != null && GingerMan.CheckExile(exiled.PlayerId) is false)
         {
             exiled = null;
         }
