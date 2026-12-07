@@ -1280,6 +1280,7 @@ public static class Utils
         sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
         sb.Append("\n/award - 自分の称号");
         sb.Append("\n/stats - 自分の統計(試合数・勝率・キル数など)");
+        sb.Append("\n/hp <陣営> - 次の試合でその陣営(I・M・C・N)が少しだけ当たりやすくなる(ロビーのみ)");
 
         sb.Append("\n\n<color=#ffb347>■ ホスト用コマンド</color>");
         sb.Append("\n/map ・ /gr - マップ・ゲームルールの一覧(ロビー投票)");
@@ -1344,6 +1345,7 @@ public static class Utils
         sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
         sb.Append("\n/award - 自分の称号");
         sb.Append("\n/stats - 自分の統計(試合数・勝率・キル数など)");
+        sb.Append("\n/hp <陣営> - 次の試合でその陣営(I・M・C・N)が少しだけ当たりやすくなる(ロビーのみ)");
         sb.Append("\n\n<color=#ffd84d>陣営で絞り込み</color>: /n ・ /n r ・ /a r ・ /h n の後ろに");
         sb.Append("\n I(インポスター) M(マッド) C(クルー) N(ニュートラル) U(コンビ) A(属性)");
         sb.Append("\n(例) /n r i ・ /a r c ・ /h n c");
