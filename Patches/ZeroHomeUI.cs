@@ -20,6 +20,8 @@ public static class ZeroHomeUI
     private const float ButtonPpu = 200f;
     private static readonly Vector3 LogoPos = new(-0.2f, 1.75f, 0f);
     private const float LogoWidth = 4.7f;
+    /// <summary>クリスマスのロゴの高さ(いつものロゴより少し高いくらい)</summary>
+    private const float ChristmasLogoHeight = 2.7f;
     private const string YoutubeUrl = "https://youtube.com/channel/UCwpCNW40HFXXfliw_rFZ9SQ";
     private const string GitHubUrl = "https://github.com/botsu221211/TownOfHost_Zero";
 
@@ -102,7 +104,10 @@ public static class ZeroHomeUI
         }
 
         /******** ロゴ ********/
-        var logo = NewSprite("ZeroHomeLogo", homeRoot.transform, "TownOfHostZero-Logo.png", 970f / LogoWidth, LogoPos);
+        // 期間限定: 12月はクリスマスのロゴ(縦に長いので、高さを決めて大きさを合わせる)
+        var logo = System.DateTime.Now.Month == 12
+            ? NewSprite("ZeroHomeLogo", homeRoot.transform, "TownOfHostZero-Logo-Christmas.png", 615f / ChristmasLogoHeight, LogoPos)
+            : NewSprite("ZeroHomeLogo", homeRoot.transform, "TownOfHostZero-Logo.png", 970f / LogoWidth, LogoPos);
 
         /******** 本体のボタン ********/
         var buttons = leftPanel?.Find("Main Buttons");
