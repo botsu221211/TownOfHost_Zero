@@ -209,6 +209,7 @@ public class Main : BasePlugin
                 //サブ役職
                 {CustomRoles.LastImpostor, "#ff1919"},
                 {CustomRoles.Lovers, "#ff6be4"},
+                {CustomRoles.DoroLovers, "#9b2d5a"},
                 {CustomRoles.Workhorse, "#00ffff"},
 
                 {CustomRoles.AddWatch, "#800080"},

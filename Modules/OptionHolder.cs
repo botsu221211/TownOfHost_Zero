@@ -481,6 +481,7 @@ public static class Options
 
         TextOptionItem.Create((int)offsetId.Text + 12, "Head.NeutralAddOn", TabGroup.Addons).SetColor(Palette.Orange);
         Lovers.SetupCustomOption();
+        Modules.DoroLovers.SetupCustomOption();
 
         TextOptionItem.Create((int)offsetId.Text + 13, "Head.BuffAddOn", TabGroup.Addons).SetColor(Color.yellow);
         AddLight.SetupCustomOption();

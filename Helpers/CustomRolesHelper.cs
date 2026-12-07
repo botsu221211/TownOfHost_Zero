@@ -195,6 +195,7 @@ static class CustomRolesHelper
             CustomRoles.Workhorse or
             CustomRoles.Archenemy or
             CustomRoles.ChainShifterAddon or
+            CustomRoles.DoroLovers or
             CustomRoles.Lovers;
     }
 

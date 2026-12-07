@@ -84,6 +84,8 @@ public static class RoleText
             // 必ず省略せずに先頭に表示させる属性
             foreach (var subRole in subRolesList.Where(role => role.IsFirstWriteAddOn()))
             {
+                // ドロドロラバーズ(TOH_Zero)は、ラバーズの代わりに出す
+                if (subRole == CustomRoles.Lovers && subRolesList.Contains(CustomRoles.DoroLovers)) { count--; continue; }
                 var str = subRole.ToString();
                 // 先頭に表示する属性の中で専用表示にするもの
                 switch (subRole)

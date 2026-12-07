@@ -80,6 +80,8 @@ namespace TownOfHostY
                     if (Stefinder.CheckWinOnGameEnd(originalWinnerTeam)) baseWinnerOverridden = true;
                     // スカーレット: 本命が勝っていて、2人とも生きていれば上書き
                     if (Scarlet.CheckWinOnGameEnd()) baseWinnerOverridden = true;
+                    // ドロドロラバーズ: 勝てるターンなら勝利優先度で勝つ(普通のラバーズの勝ちはしない)
+                    if (Modules.DoroLovers.CheckWinOnGameEnd(originalWinnerTeam, reason)) baseWinnerOverridden = true;
                     if (FoxSpirit.CheckWin() && !reason.Equals(GameOverReason.ImpostorsBySabotage))
                     {
                         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.FoxSpirit);
@@ -96,7 +98,7 @@ namespace TownOfHostY
                             .Where(p => p.Is(CustomRoles.God) && p.IsAlive())
                             .Do(p => CustomWinnerHolder.WinnerIds.Add(p.PlayerId));
                     }
-                    if (Lovers.playersList.Count > 0 && Lovers.playersList.ToArray().All(p => p.IsAlive())
+                    if (Lovers.playersList.Count > 0 && Lovers.playersList.ToArray().All(p => p.IsAlive()) && !Modules.DoroLovers.IsDoroPair
                         && !reason.Equals(GameOverReason.CrewmatesByTask) && !(Lovers.LoversAddWin.GetBool() || PlatonicLover.AddWin))
                     {
                         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lovers);
@@ -170,7 +172,7 @@ namespace TownOfHostY
                     foreach (var pc in Main.AllPlayerControls)
                     {
                         //Lover追加勝利
-                        if (pc.Is(CustomRoles.Lovers) && pc.IsAlive()
+                        if (pc.Is(CustomRoles.Lovers) && pc.IsAlive() && Modules.DoroLovers.CanWinNow(pc)
                             && (Lovers.LoversAddWin.GetBool() || PlatonicLover.AddWin))
                         {
                             CustomWinnerHolder.WinnerIds.Add(pc.PlayerId);

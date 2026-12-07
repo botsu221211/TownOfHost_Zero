@@ -334,7 +334,7 @@ public static class CustomRoleManager
     {
         switch (subRole)
         {
-            case CustomRoles.Lovers: Lovers.Add(playerId); break;
+            case CustomRoles.Lovers: Lovers.Add(playerId); Modules.DoroLovers.OnLoverAdded(); break;
             case CustomRoles.ChainShifterAddon: ChainShifterAddon.Add(playerId); break;
 
             case CustomRoles.AddWatch: AddWatch.Add(playerId); break;
@@ -714,6 +714,7 @@ public enum CustomRoles
 
     Archenemy,
     ChainShifterAddon,
+    DoroLovers, // TOH_Zero: ドロドロラバーズ(ラバーズが確率で置き換わる)
 
     MaxAddon,
 

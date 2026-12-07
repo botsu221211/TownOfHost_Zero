@@ -146,6 +146,8 @@ public static class MeetingHudPatch
             Modules.RoleCollection.SendNewRoleNotices();
             // 人狼モード: 自投票で使える物の案内
             Modules.WerewolfMode.OnStartMeeting();
+            // ドロドロラバーズ: ターンを進める・勝てるターンを過ぎたら会議の後に死ぬ
+            Modules.DoroLovers.OnStartMeeting();
             // 期間限定(クリスマス): クリスマス役職がいる時の通知(最初の会議だけ・全員)
             Modules.Christmas.OnMeetingStart();
 
