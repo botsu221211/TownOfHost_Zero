@@ -4,8 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TownOfHost-Zero 役職Wiki</title>
-  <meta name="description" content="TownOfHost-Zero の役職一覧と説明をまとめたWiki">
+  <meta name="description" content="TownOfHost-Zero の役職一覧と説明をまとめたWikiです。">
   <meta name="theme-color" content="#1f2430">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TownOfHost-Zero 役職Wiki">
+  <meta property="og:description" content="TownOfHost-Zero の役職一覧と説明をまとめたWikiです。">
+  <meta property="og:image" content="https://botsu221211.github.io/TownOfHost_Zero/PreviewImage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://botsu221211.github.io/TownOfHost_Zero/PreviewImage.png">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding-top: 64px; font-family: "Hiragino Sans", "Yu Gothic", sans-serif; line-height: 1.7; color: #1f2430; background: #f5f6fa; }
@@ -66,22 +72,22 @@
     .navbtn:disabled { opacity: .4; cursor: default; }
     .empty { color: #7a8294; padding: 24px 8px; text-align: left; font-size: 15px; word-break: keep-all; line-height: 1.8; margin: 0; }
     @media (max-width: 900px) {
-      .wrap { display: block; height: auto; min-height: 0; }
-      aside { width: auto; border-right: none; height: auto; overflow: visible; }
-      .panel {
+      html:not(.pc-mode) .wrap { display: block; height: auto; min-height: 0; }
+      html:not(.pc-mode) aside { width: auto; border-right: none; height: auto; overflow: visible; }
+      html:not(.pc-mode) .panel {
         position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: auto;
         overflow-y: auto; z-index: 2;
         transform: translateX(100%);
         transition: transform 0.35s ease;
       }
-      .panel { top: 64px; }
-      body.detail-open .panel { transform: translateX(0); }
-      .close {
+      html:not(.pc-mode) .panel { top: 64px; }
+      html:not(.pc-mode) body.detail-open .panel { transform: translateX(0); }
+      html:not(.pc-mode) .close {
         display: block; position: sticky; top: 0; z-index: 3;
         width: 100%; padding: 14px 16px; border: none; border-bottom: 1px solid #e3e6ee;
         background: #fff; font-size: 15px; text-align: left; color: #1f2430; cursor: pointer;
       }
-      main { padding: 20px 18px; }
+      html:not(.pc-mode) main { padding: 20px 18px; }
     }
     body.dark { background: #13161c; color: #e4e7ee; }
     body.dark .topbar, body.dark aside, body.dark .panel, body.dark .foot { background: #1a1e26; border-color: #2a2f3b; }
@@ -458,6 +464,7 @@
     const search = document.getElementById('search');
     const closeBtn = document.getElementById('close');
 
+    if (new URLSearchParams(location.search).has('pc')) document.documentElement.classList.add('pc-mode');
     const BASE_TITLE = document.title;
     let activeTag = null;
     let currentId = -1;
