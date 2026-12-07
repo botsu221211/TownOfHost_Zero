@@ -99,6 +99,8 @@ public static class TeamStats
             var won = new HashSet<string>();
             foreach (var pc in players)
             {
+                // ラバーズ・宿敵は陣営の勝ちに入らないので、陣営の数には入れない
+                if (pc.Is(CustomRoles.Lovers) || pc.Is(CustomRoles.Archenemy)) continue;
                 var team = TeamOf(PlayerState.GetByPlayerId(pc.PlayerId).GetNowMainRole());
                 present.Add(team);
                 if (Main.winnerList.Contains(pc.PlayerId)) won.Add(team);
