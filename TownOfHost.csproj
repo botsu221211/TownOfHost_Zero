@@ -38,6 +38,11 @@
 		</PackageReference>
 	</ItemGroup>
 
+	<!-- コードの点検(Zero闇鍋のリスト・翻訳・設定 ID)。警告を出すだけでビルドは止めない。Python が無ければ飛ばす -->
+	<Target Name="ZeroCodeCheck" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)/tools/codecheck.py')">
+		<Exec Command="python3 &quot;$(MSBuildProjectDirectory)/tools/codecheck.py&quot;" IgnoreExitCode="true" ContinueOnError="true" />
+	</Target>
+
 	<Target Name="Copy" AfterTargets="Build" Condition="'$(AmongUs)' != ''">
 		<Copy SourceFiles="$(OutputPath)$(AssemblyName).dll" DestinationFolder="$(AmongUs)/BepInEx/plugins/" Condition="'$(Configuration)' == 'Debug'" />
 	</Target>
