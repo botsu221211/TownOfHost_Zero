@@ -544,6 +544,7 @@ public enum CustomRoles
     Godfather,
     Janitor,
     Signal,
+    RiftKiller,
     //Madmate
     Madmate,
     MadGuardian,
