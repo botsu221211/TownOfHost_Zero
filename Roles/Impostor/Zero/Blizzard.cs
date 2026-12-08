@@ -163,12 +163,11 @@ public sealed class Blizzard : RoleBase, IImpostor
         Utils.NotifyRoles(ForceLoop: true);
     }
 
-    /// <summary>ためている途中で止める(会議・死亡)。使った回数は戻す</summary>
+    /// <summary>ためている途中で止める(会議・死亡)。使った回数は戻さない</summary>
     private void CancelCharge()
     {
         if (!charging) return;
         charging = false;
-        usesLeft++;
         RestoreSpeed();
         DespawnCrystal();
         Logger.Info($"{Player?.GetNameWithRole()} : 氷の結晶をためている途中でキャンセル", nameof(Blizzard));
