@@ -207,7 +207,7 @@ public static class ZeroSettingUI
         CustomRoles.MadUnknown,
         CustomRoles.WaveCannon, // SuperNewRoles から移植
         CustomRoles.WaveCannonJackal, // SuperNewRoles から移植
-        CustomRoles.MadLaser,
+        CustomRoles.MadLaser, // ネタ役(非表示の時は入らない)
         CustomRoles.Blizzard,
         CustomRoles.Krampus,
         CustomRoles.GingerMan,

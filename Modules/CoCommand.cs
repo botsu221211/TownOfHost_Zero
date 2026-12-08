@@ -44,6 +44,7 @@ public static class CoCommand
         foreach (CustomRoles role in Enum.GetValues(typeof(CustomRoles)))
         {
             if (role >= CustomRoles.MaxMain) continue; // 属性・モード専用の役職は除く
+            if (Modules.JokeRoles.IsRetired(role)) continue; // リストラした役職
             // ひらがな/カタカナ・全角/半角・空白の違いは無視する
             if (ChatCommands.RoleNameKey(role.ToString()) == key) return role;
             var name = ChatCommands.RoleNameKey(Utils.GetRoleName(role).RemoveHtmlTags());
