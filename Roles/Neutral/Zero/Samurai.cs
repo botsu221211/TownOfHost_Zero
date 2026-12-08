@@ -10,7 +10,7 @@ using TownOfHostY.Roles.Core.Interfaces;
 namespace TownOfHostY.Roles.Neutral;
 
 /// <summary>
-/// サムライ / Samurai (TOH_Zero・MoreRolesPlus から移植。試作)
+/// サムライ / Samurai (TOH_Zero・MoreRolesPlus から移植)
 /// 設計は docs/サムライ移植案.md。ホストMODなので、なぞりの代わりに本編のボタンで斬る:
 ///   ペット(いつでも押せる) = 納刀中は居合(抜きながら斬る)、抜刀中は向いている方を斬る
 ///   キル(近くに人がいる時) = その人の向きへ斬る(納刀中なら居合)
