@@ -198,6 +198,8 @@ namespace TownOfHostY
 
                     // トナカイ側(プレゼントしたサンタを含む): トナカイの勝利なら勝者に、ほかの勝利ならサンタは勝てない
                     Reindeer.OnGameEnd(CustomWinnerHolder.WinnerTeam);
+                    // デプラバー: ラバーズを奪われて死んだ人も、ラバーズと一緒に勝てる(設定)
+                    DepriveLover.OnGameEnd();
                     //確定敗北陣営
                     foreach (var pc in Main.AllPlayerControls)
                     {

@@ -636,6 +636,7 @@ public enum CustomRoles
     Neet,
     Stefinder,
     Scarlet,
+    DepriveLover,
     Reindeer,
     Unconscious,
     Zeus,
