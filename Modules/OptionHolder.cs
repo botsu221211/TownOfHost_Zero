@@ -1152,7 +1152,7 @@ public static class Options
         ImpSpecial = 10000,
         ImpDefault = 11000,
         ImpTOH = 12000,
-        ImpY = 20000,
+        ImpY = 20000, // Max: 3000
 
         // Madmate
         MadSpecial = 28000,

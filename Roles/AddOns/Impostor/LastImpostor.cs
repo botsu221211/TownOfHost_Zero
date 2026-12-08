@@ -42,11 +42,12 @@ namespace TownOfHostY.Roles.AddOns.Impostor
             => pc.IsAlive()
             && pc.Is(CustomRoles.LastImpostor)
             && pc.GetCustomRole()
-            is not CustomRoles.Vampire
+                is not CustomRoles.Vampire
                 and not CustomRoles.BountyHunter
                 and not CustomRoles.SerialKiller
                 and not CustomRoles.Greedier
-                and not CustomRoles.Charger;
+                and not CustomRoles.Charger
+                and not CustomRoles.RiftKiller;
 
         public static void SetSubRole()
         {
