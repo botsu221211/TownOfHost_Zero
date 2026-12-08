@@ -92,6 +92,7 @@ namespace TownOfHostY
                 // 称号(/award)
                 case "/award":
                 case "/awards":
+                case "/aw":
                     canceled = true;
                     Modules.Awards.Show(PlayerControl.LocalPlayer);
                     break;
@@ -100,19 +101,22 @@ namespace TownOfHostY
                 case "/stats":
                 case "/stat":
                 case "/統計":
+                case "/st":
                     canceled = true;
                     Modules.PlayerStats.Show(PlayerControl.LocalPlayer);
                     break;
 
-                // 陣営ごとの勝率(ホストだけ)
+                // 陣営ごとの勝率(/ts)
                 case "/teamstats":
                 case "/陣営統計":
+                case "/ts":
                     canceled = true;
                     Modules.TeamStats.Show(PlayerControl.LocalPlayer);
                     break;
 
                 // Discord へのバグ報告(ホスト・モデレーター)
                 case "/report":
+                case "/rp":
                     canceled = true;
                     Modules.BugReport.Command(PlayerControl.LocalPlayer, args);
                     break;
@@ -120,6 +124,7 @@ namespace TownOfHostY
                 // はじめての人向けの案内
                 case "/guide":
                 case "/はじめて":
+                case "/g":
                     canceled = true;
                     Modules.BeginnerGuide.Show(PlayerControl.LocalPlayer);
                     break;
@@ -142,10 +147,12 @@ namespace TownOfHostY
                     Modules.LobbyVote.ShowRules(PlayerControl.LocalPlayer);
                     break;
                 case "/select":
+                case "/sl":
                     canceled = true;
                     Modules.LobbyVote.Select(PlayerControl.LocalPlayer, args);
                     break;
                 case "/vote":
+                case "/vt":
                     canceled = true;
                     Modules.LobbyVote.Vote(PlayerControl.LocalPlayer, args);
                     break;
@@ -180,6 +187,7 @@ namespace TownOfHostY
 
                 // 死んだ人を生き返らせる(ホストだけ・テスト用)
                 case "/revive":
+                case "/rv":
                     canceled = true;
                     Modules.Revive.Command(PlayerControl.LocalPlayer, args);
                     break;
@@ -237,6 +245,7 @@ namespace TownOfHostY
                 // 称号(/award)
                 case "/award":
                 case "/awards":
+                case "/aw":
                     Modules.Awards.Show(player);
                     break;
 
@@ -244,17 +253,27 @@ namespace TownOfHostY
                 case "/stats":
                 case "/stat":
                 case "/統計":
+                case "/st":
                     Modules.PlayerStats.Show(player);
+                    break;
+
+                // 陣営ごとの勝率(/ts)
+                case "/teamstats":
+                case "/陣営統計":
+                case "/ts":
+                    Modules.TeamStats.Show(player);
                     break;
 
                 // Discord へのバグ報告(モデレーターだけ。ほかの人には断りの返事)
                 case "/report":
+                case "/rp":
                     Modules.BugReport.Command(player, args);
                     break;
 
                 // はじめての人向けの案内
                 case "/guide":
                 case "/はじめて":
+                case "/g":
                     Modules.BeginnerGuide.Show(player);
                     break;
 
@@ -266,6 +285,7 @@ namespace TownOfHostY
 
                 // ロビー投票(ゲストは /vote 番号 だけ。締め切りはホストのみ)
                 case "/vote":
+                case "/vt":
                     Modules.LobbyVote.Vote(player, args);
                     break;
 

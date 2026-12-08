@@ -1255,7 +1255,7 @@ public static class Utils
         sb.Append(formatTag);
         sb.Append(GetString("CommandList"));
         sb.Append("\n<color=#b4e6a0>■ みんなが使えるコマンド</color>");
-        sb.Append("\n/guide - はじめての人向けの「まずはこれだけ」");
+        sb.Append("\n/guide ・ /g - はじめての人向けの「まずはこれだけ」");
         sb.Append($"\n/lastresult - {GetString("Command.lastresult")}");
         sb.Append($"\n/kl - {GetString("Command.killlog")}");
         sb.Append($"\n/now - {GetString("Command.now")}");
@@ -1277,18 +1277,18 @@ public static class Utils
         sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
         sb.Append("\n/ready - 準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で開始");
         sb.Append($"\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
-        sb.Append("\n/vote <番号> - ロビー投票に投票する");
+        sb.Append("\n/vote ・ /vt <番号> - ロビー投票に投票する");
         sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
-        sb.Append("\n/award - 自分の称号");
-        sb.Append("\n/stats - 自分の統計(試合数・勝率・キル数など)");
+        sb.Append("\n/award ・ /aw - 自分の称号");
+        sb.Append("\n/stats ・ /st - 自分の統計(試合数・勝率・キル数など)");
+        sb.Append("\n/teamstats ・ /ts - 陣営ごとの勝率(人数別)");
         sb.Append("\n/hp <陣営> - 次の試合でその陣営(I・M・C・N)が少しだけ当たりやすくなる(ロビーのみ)");
 
         sb.Append("\n\n<color=#ffb347>■ ホスト用コマンド</color>");
         sb.Append("\n/map ・ /gr - マップ・ゲームルールの一覧(ロビー投票)");
-        sb.Append("\n/select <番号,番号> ・ /select all - 投票にかけるものを選んで投票を始める");
+        sb.Append("\n/select ・ /sl <番号,番号> ・ /sl all - 投票にかけるものを選んで投票を始める");
         sb.Append("\n/vote end ・ /ve - 投票を締め切って結果を反映する");
-        sb.Append("\n/teamstats - 陣営ごとの勝率(人数別。ホストにだけ出る)");
-        sb.Append("\n/report <内容> - Discord のバグ報告に送る(試合のログ付き。モデレーターも使える)");
+        sb.Append("\n/report ・ /rp <内容> - Discord のバグ報告に送る(試合のログ付き。モデレーターも使える)");
         sb.Append("\n<size=90%>(モデレーターのコマンドは、ホストはいつでも全部使える)</size>");
         sb.Append("\n/mod <ID・色・名前> - モデレーターに追加・解除(/mod だけで一覧)");
         sb.Append("\n/kick ・ /ban <ID・色・名前> - キック・BAN");
@@ -1297,7 +1297,7 @@ public static class Utils
         sb.Append($"\n/mf - 会議を即座に終了する(Shift+Enter+M と同じ)");
         sb.Append("\n/fm - 強制会議");
         sb.Append("\n/ms - 会議を強制スキップする(誰も追放されない)");
-        sb.Append("\n/revive <ID・色・名前> - 死んだ人を生き返らせる(ホストだけ・テスト用)");
+        sb.Append("\n/revive ・ /rv <ID・色・名前> - 死んだ人を生き返らせる(ホストだけ・テスト用)");
         sb.Append("\n/start <秒> - 開始 ・ /cs - 開始を止める");
         sb.Append("\n/kill <色・ID・名前> - その人を強制的に死亡させる(試合中)");
         sb.Append($"\n/brackout ・ /bo - {GetString("Command.killflashall")}");
@@ -1322,7 +1322,7 @@ public static class Utils
 
         sb.Append(formatTag);
         sb.Append(GetString("CommandList"));
-        sb.Append("\n/guide - はじめての人向けの「まずはこれだけ」");
+        sb.Append("\n/guide ・ /g - はじめての人向けの「まずはこれだけ」");
         sb.Append($"\n/l - {GetString("Command.lastresult")}");
         sb.Append($"\n/kl - {GetString("Command.killlog")}");
         sb.Append($"\n/n - {GetString("Command.now")}");
@@ -1345,10 +1345,11 @@ public static class Utils
         sb.Append("\n/ready - 準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で開始");
         sb.Append("\n/rename <名前> - ロビーで自分の名前を変える");
         sb.Append("\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
-        sb.Append("\n/vote <番号> - ロビー投票に投票する");
+        sb.Append("\n/vote ・ /vt <番号> - ロビー投票に投票する");
         sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
-        sb.Append("\n/award - 自分の称号");
-        sb.Append("\n/stats - 自分の統計(試合数・勝率・キル数など)");
+        sb.Append("\n/award ・ /aw - 自分の称号");
+        sb.Append("\n/stats ・ /st - 自分の統計(試合数・勝率・キル数など)");
+        sb.Append("\n/teamstats ・ /ts - 陣営ごとの勝率(人数別)");
         sb.Append("\n/hp <陣営> - 次の試合でその陣営(I・M・C・N)が少しだけ当たりやすくなる(ロビーのみ)");
         sb.Append("\n\n<color=#ffd84d>陣営で絞り込み</color>: /n ・ /n r ・ /a r ・ /h n の後ろに");
         sb.Append("\n I(インポスター) M(マッド) C(クルー) N(ニュートラル) U(コンビ) A(属性)");

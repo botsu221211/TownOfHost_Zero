@@ -1864,6 +1864,7 @@ GuestCmdAward	/award(称号)
 GuestCmdStats	/stats(統計)
 GuestCmdTeamHope	/hp(陣営の希望)
 GuestCmdGuide	/guide(はじめての人への案内)
+GuestCmdTeamStats	/ts(陣営ごとの勝率)
 Head.RoleCollection	★役職図鑑
 RoleCollectionEnabled	役職図鑑を使う
 RoleCollectionNotifyNew	初めての役職を本人に知らせる
