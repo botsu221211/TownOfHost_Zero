@@ -22,6 +22,7 @@ public static class JokeRoles
         CustomRoles.Thief,
         CustomRoles.MadGuesser,
         CustomRoles.MadLaser,
+        CustomRoles.Samurai, // 試作 (まだ正式に入れるか決めていない)
     };
 
     /// <summary>

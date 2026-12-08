@@ -468,6 +468,11 @@ namespace TownOfHostY
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lovers);
                 }
+                else if (Roles.Neutral.Samurai.CheckWinByLivingPlayers()) //修羅に堕ちたサムライの単独勝利
+                {
+                    reason = GameOverReason.ImpostorsByKill;
+                }
+                else if (Roles.Neutral.Samurai.FallenAlive) return false; //堕ちたサムライが生きている間は、人数ではどこも勝てない
                 else if (Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0 && Crew <= Imp) //インポスター勝利
                 {
                     reason = GameOverReason.ImpostorsByKill;

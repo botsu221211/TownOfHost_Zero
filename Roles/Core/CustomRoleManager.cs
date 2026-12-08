@@ -637,6 +637,7 @@ public enum CustomRoles
     Stefinder,
     Scarlet,
     DepriveLover,
+    Samurai,
     Reindeer,
     Unconscious,
     Zeus,

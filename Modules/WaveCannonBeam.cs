@@ -54,7 +54,7 @@ public sealed class WaveCannonBeam
 
     private static readonly List<WaveCannonBeam> All = new();
     /// <summary>チャージ中かビーム中の波動砲があるか(名前を全員分送り直す必要があるか)</summary>
-    public static bool AnyActive => All.Any(b => b.IsActive);
+    public static bool AnyActive => All.Any(b => b.IsActive) || Roles.Neutral.Samurai.UltActive;
 
     public WaveCannonBeam(PlayerControl owner, Func<float> chargeTime, Func<float> beamTime, Func<PlayerControl, bool> canHit, Action<bool> onFinished, string beamColor = "#00CFFF", string warnName = "波動砲")
     {
@@ -221,6 +221,8 @@ public sealed class WaveCannonBeam
     {
         name = null;
         if (isForMeeting || target == null) return false;
+        // サムライの必殺技の演出も同じ仕組みで名前を置き換える
+        if (Roles.Neutral.Samurai.TryGetUltName(seer, target, out name)) return true;
         var beam = All.FirstOrDefault(b => b.IsActive && b.owner != null && b.owner.PlayerId == target.PlayerId);
         if (beam == null) return false;
         name = beam.BuildName(seer);
