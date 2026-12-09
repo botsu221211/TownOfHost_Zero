@@ -36,6 +36,7 @@ public sealed class Blizzard : RoleBase, IImpostor
         player
     )
     {
+        KillCooltimer = Options.DefaultKillCooldown;
         usesLeft = OptionUses.GetInt();
         active = false;
         Instances.Add(this);
@@ -80,7 +81,7 @@ public sealed class Blizzard : RoleBase, IImpostor
             .SetValueFormat(OptionFormat.Seconds);
         OptionVisionRadius = FloatOptionItem.Create(RoleInfo, 16, OptionName.BlizzardVisionRadius, new(0.5f, 20f, 0.5f), 4f, false);
     }
-
+    float KillCooltimer;
     private static readonly List<Blizzard> Instances = new();
     /// <summary>結晶が出ているブリザードがいるか(名前を全員分送り直す・視界を狭める)</summary>
     public static bool AnyActive => Instances.Any(b => b.active);
@@ -128,8 +129,7 @@ public sealed class Blizzard : RoleBase, IImpostor
 
     public override bool OnCheckVanish(ref float killCooldown, ref bool canResetAbilityCooldown)
     {
-        killCooldown = -1f; // キルクールは変えない
-        // 透明にはしないので、本人のボタンが「透明の途中」のまま残らないようにクールを入れ直す
+        killCooldown = KillCooltimer; 
         canResetAbilityCooldown = true;
         if (!AmongUsClient.Instance.AmHost) return false;
         if (active || charging || usesLeft <= 0 || !Player.IsAlive()) return false;
@@ -212,6 +212,13 @@ public sealed class Blizzard : RoleBase, IImpostor
 
     public override void OnFixedUpdate(PlayerControl player)
     {
+        if (AmongUsClient.Instance.AmHost)
+        {
+            if (KillCooltimer > 0f && Player.IsAlive())
+            {
+                KillCooltimer -= Time.fixedDeltaTime;
+            }
+        }
         if (!AmongUsClient.Instance.AmHost || (!active && !charging)) return;
         if (!Player.IsAlive() || !GameStates.IsInTask || GameStates.IsMeeting || MeetingHud.Instance != null)
         {
@@ -243,7 +250,10 @@ public sealed class Blizzard : RoleBase, IImpostor
             crystal?.MoveTo(DummyPos(Fallen));
         }
     }
-
+    public void OnMurderPlayerAsKilller(MurderInfo info)
+    {
+        KillCooltimer = Options.DefaultKillCooldown;
+    }
     /// <summary>結晶の近くにいる人を数え直し、入った人・出た人の視界を送り直す</summary>
     private void UpdateBlinded()
     {

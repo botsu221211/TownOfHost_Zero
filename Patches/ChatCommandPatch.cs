@@ -694,9 +694,11 @@ namespace TownOfHostY
             var roles = CustomRoleManager.AllRolesInfo.Values.Where(role => role.CustomRoleType == roleType);
             foreach (var role in roles)
             {
-                if (role.ChatCommand is null) continue;
 
-                roleCommands[role.RoleName] = role.ChatCommand;
+                roleCommands[role.RoleName] = role.RoleName.ToString();
+                /*if (role.ChatCommand is null) continue;
+
+                roleCommands[role.RoleName] = role.ChatCommand;*/
             }
         }
         /// <summary>コマンドに /cmd が付いていないとき、送った本人にだけ使い方を教える</summary>
