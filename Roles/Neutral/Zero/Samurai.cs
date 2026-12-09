@@ -134,7 +134,14 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     /// ★テスト用 (あとで false に戻す): true の間は、必殺技が最初から何度でも使え、
     /// サムライがいる試合は人数では終わらない (インポスターとサムライだけになっても続く)
     /// </summary>
-    private const bool TestMode = false;
+    internal const bool TestMode = false;
+    /// <summary>テストモード中は、ホストを必ずサムライにする (役職を配る前に呼ぶ・設定でサムライが 0 人でも入る)</summary>
+    public static void ReserveHostForTest()
+    {
+        if (!TestMode || !AmongUsClient.Instance.AmHost || PlayerControl.LocalPlayer == null) return;
+        Modules.SelectRoles.Set(PlayerControl.LocalPlayer.PlayerId, CustomRoles.Samurai);
+        Logger.Info("テストモード: ホストをサムライにする", "Samurai");
+    }
     /// <summary>必殺技: 半径・キルボタン 2 回押しの間隔・斬るまでの間 (斬る人と斬られる人がその場で止まる)</summary>
     /// <summary>必殺技: 半径・溜め切った居合をさらに溜める秒数 (MoreRolesPlus と同じ。溜め切っただけでは必殺技にならないので、人混みで不意に撃たない)</summary>
     private const float UltRadius = 4f, UltChargeTime = 1.2f;
