@@ -30,11 +30,14 @@
     aside h3 { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #8a92a6; margin: 0; padding: 14px 8px 6px; border-top: 1px solid #eef0f5; }
     aside h3:first-of-type { border-top: none; padding-top: 4px; }
     aside a { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin: 0; text-decoration: none; border-radius: 6px; font-size: 14px; line-height: 1.5; transition: background .15s, color .15s; }
-    aside a::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; flex-shrink: 0; }
+    aside a::before { content: "★"; width: auto; height: auto; border-radius: 0; background: none; font-size: 10px; line-height: 1; opacity: .6; flex-shrink: 0; }
     aside a:hover { background: #f5f7fb; }
     aside a + a { margin-top: 1px; }
     aside a.active { background: #f0f4fb; font-weight: 600; box-shadow: inset 3px 0 0 #4a90d9; }
     aside a.active::before { opacity: 1; }
+    aside a .rname { flex: 1; min-width: 0; }
+    aside .newtag { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #4a90d9; padding: 1px 7px; border-radius: 999px; flex-shrink: 0; line-height: 16px; }
+    body.dark aside .newtag { color: #0f1a14; background: #9cc4f0; }
     .panel { flex: 1; min-width: 0; background: #fff; height: 100%; overflow-y: auto; }
     .close { display: none; }
     main { padding: 28px 32px; max-width: 760px; }
@@ -412,6 +415,97 @@
       intro: "君の持ち物はいただいた"
       desc: "他人から様々なものを盗むクルーメイトです。\nプレイヤーの近くでペットを撫でることでそのプレイヤーから様々なものを盗みます。\n以下の中から対象のプレイヤーが所持しているものをランダムに盗みます。\n「ボタンの残数」「バフ属性」「デバフ属性」\nまた、一定確率で「自爆」「不発」が発生します。\n対象のプレイヤーから盗むことができない場合、確定で「不発」となります。\nラバーズなど一部の属性は盗むことができません。"
       options: ["盗みクールダウン","自爆確率","不発確率"]
+    },
+    {
+      name: "クランプス"
+      en: "Krampus"
+      team: "インポスター"
+      color: "#ff1919"
+      tags: ["インポスター","通常役職"]
+      intro: "タスクをしない悪い子にお仕置きしよう！"
+      desc: "タスクをしていないプレイヤーをキルすることを狙うインポスターです。\nキルしたプレイヤーのタスク完了数が設定数以下だった場合、成功となり次回のキルクールダウンが短縮されます（設定の日数になるまでは成功にならない）。\n自身の周囲でプレイヤーがタスクを完了させると、一定確率でキルフラッシュが起こります。\nキルで属性を付与するが有効の場合、キルごとに設定された属性のうち1つがランダムに付与されます。"
+      options: ["通常キルクールダウン","成功キルクールダウン","成功対象になるタスク完了数","キルで属性を付与する","検知できる確率","検知範囲(x)","キルに成功するようになる日数","ニュートラルを成功対象に含める"]
+      new: true
+    },
+    {
+      name: "ジンジャーマン"
+      en: "Gingerman"
+      team: "ニュートラル"
+      color: "#f4a460"
+      tags: ["ニュートラル","通常役職"]
+      intro: "Run, run, as fast as you can!"
+      desc: "キルボタンを押すとターゲットに自身がジンジャーマンであることを明かすことができる。一定人数に役職を明かすと単独勝利。\nこの役職は追放されても死亡しない。キルされると通常通り死亡し、キラーにランダムな属性を付与する。"
+      win: "一定人数に役職を明かすと単独勝利"
+      options: ["勝利する人数","追加勝利する人数(0 = 無効)","会議後に勝利する","キルクール","ベントを使える","死亡していても勝利できる","勝利優先度"]
+      new: true
+    },
+    {
+      name: "ルドルフ"
+      en: "Rudolph"
+      team: "クルーメイト"
+      color: "#b5651d"
+      tags: ["クルーメイト","通常役職"]
+      intro: "真っ赤な鼻でサンタを先導する導きとなろう"
+      desc: "ペットを撫でるとタスクモード⇔任命モードを切り替える。\n任命モードでキルボタンを押すと、相手をサンタに任命できる(1回だけ)。任命されたサンタはタスクが無い。\nただし相手がインポスター陣営なら自殺する。\n任命した後はモードを切り替えられず、ペットを撫でると任命したサンタを自分の所にテレポートさせる。\n自分の名前は全員の画面で常に赤い。\n赤く光るお鼻で、停電の影響を受けない。"
+      options: ["任命クールタイム","サンタを呼ぶクールタイム"]
+      new: true
+    },
+    {
+      name: "マッドレーザー"
+      en: "Mad Laser"
+      team: "マッドメイト"
+      color: "#ff1919"
+      tags: ["マッドメイト","ネタ役職"]
+      intro: "レーザーで最後の悪あがきをせよ"
+      desc: "インポスターが全滅するとレーザー(波動砲)が解禁されるマッドです。通常キルはできません。\n解禁されるとファントムのボタンでレーザーを撃てる(チャージ → ビーム。設定回数まで)。\nインポスターが全滅しても、レーザーが残っている間はクルーは勝てない。撃ち切るか死ぬとクルーの勝ち。レーザーでクルーを全滅させるとインポスター陣営の勝ち。"
+      win: "①インポスター陣営の勝利\n②レーザーでクルーを全滅させる"
+      options: ["レーザーのクール","使用回数","波動砲のチャージ時間"]
+      new: true
+    },
+    {
+      name: "ブリザード"
+      en: "Blizzard"
+      team: "インポスター"
+      color: "#ff1919"
+      tags: ["インポスター","通常役職"]
+      intro: "すべてを白銀の世界に沈めてあげよう"
+      desc: "[ファントムボタン]：ためる時間(設定)の後に、自分のいる場所にどでかい氷の結晶を出す(設定回数まで)。結晶はそこからゆっくり下へ落ちていき、設定の秒数触れ続けた人は死ぬ(インポスターには当たらない・離れると数え直し)。\nためている間は動けない。結晶が出た後は自由に動ける(結晶はその場に残る)。また、結晶の近く(範囲は設定)にいる人は視界が狭くなる(倍率は設定・自分はならない)。\n結晶は設定の秒数で消える。会議で消える(ためている途中でも回数は減る)。"
+      options: ["氷の結晶が消える秒数","能力の使用可能回数","能力のクール","結晶の近くの人の視界の倍率","死ぬまでに結晶に触れ続ける秒数","結晶が出るまでのためる秒数","視界が狭くなる範囲(マス)"]
+      new: true
+    },
+    {
+      name: "波動砲"
+      en: "Wave Cannon"
+      team: "インポスター"
+      color: "#ff1919"
+      tags: ["インポスター","通常役職","移植"]
+      intro: "波動砲で敵を一掃しろ"
+      desc: "[ファントムボタン]：波動砲を撃つ。チャージの間はその場から動けない。\nチャージが終わると、向いている方向にビームが出る。ビームの線の上にいる人は死ぬ(インポスターには当たらない)。\n会議・はしごなどでキャンセルされる。\n(SuperNewRolesから移植)"
+      options: ["波動砲のクール","波動砲のチャージ時間","撃った後にキルクールもリセット"]
+      new: true
+    },
+    {
+      name: "波動砲ジャッカル"
+      en: "Wave Cannon Jackal"
+      team: "ニュートラル"
+      color: "#00b4eb"
+      tags: ["ニュートラル","通常役職","移植"]
+      intro: "波動砲で全てを撃ち抜け"
+      desc: "誰でもキルできる。さらに[ファントムボタン]で波動砲を撃てる(チャージ中は動けない・ジャッカル陣営には当たらない)。\nサイドキックを作れる設定なら、ペットを撫でるとキルモード⇔サイドキックモードが切り替わる。\n死ぬとサイドキックがジャッカルに代わってキルできるようになる。\n(SuperNewRolesから移植)"
+      options: ["キルクール","ベントを使える","サボタージュを使用できる","インポスター視界","キノコカオス中に名前が見える","サイドキックを作れる","波動砲のクール","波動砲のチャージ時間","撃った後にキルクールもリセット"]
+      new: true
+    },
+    {
+      name: "ドロドロラバーズ"
+      en: "Doro Lovers"
+      team: "属性"
+      color: "#9b2d5a"
+      tags: ["属性"]
+      intro: "あなたなんていらない"
+      desc: "ラバーズができた時に、設定の確率でラバーズがこれに置き換わる(試合開始のラバーズ・純愛者で恋人になった人)。\nラバーズと同じく、恋人の片方が死ぬともう片方も死ぬ。\n設定されたターンの時にしか勝てない(勝てる時は勝利優先度で勝つ)。\n勝てるターンが過ぎると(○ターン以内・指定の時)、2人とも死亡する。\nターンは試合の始めが1で、会議が始まるたびに1増える。"
+      win: "恋人の2人が生き残り、勝てるターンに勝利優先度で勝利"
+      options: ["ラバーズの上書き確率","ドロラバの勝利優先度","勝てるターン","勝てるターン(以内)","勝てるターン(以上)","最低ターン","最高ターン"]
+      new: true
     }
   ]
   </script>
@@ -433,7 +527,10 @@
 
     const roles = (() => {
       try {
-        return Hjson.parse(document.getElementById('roles-data').textContent);
+        const parsed = Hjson.parse(document.getElementById('roles-data').textContent);
+        // new: true の役職には「新規」タグを自動で付ける(HJSON の tags には書かない)
+        parsed.forEach(r => { if (r.new) r.tags = [...(r.tags || []), '新規']; });
+        return parsed;
       } catch (e) {
         console.error('役職データのHJSONに誤りがあります', e);
         return [];
@@ -448,7 +545,8 @@
       "通常役職": "#bbbbbb",
       "ネタ役職": "#ff5cf7",
       "移植": "#dc82ff",
-      "コンビネーション": "#a3e635"
+      "コンビネーション": "#a3e635",
+      "新規": "#4a90d9"
     };
     const TAG_PALETTE = ["#4a90d9", "#2e9e6a", "#e08a2e", "#2aa3b8", "#c28a1f", "#d05f9c", "#6f7fd0", "#4f9d4f"];
     function tagColor(t) {
@@ -458,7 +556,7 @@
       return TAG_PALETTE[h % TAG_PALETTE.length];
     }
 
-    const TEAMS = ["クルーメイト", "インポスター", "マッドメイト", "ニュートラル"];
+    const TEAMS = ["クルーメイト", "インポスター", "マッドメイト", "ニュートラル", "属性"];
     const list = document.getElementById('list');
     const content = document.getElementById('content');
     const search = document.getElementById('search');
@@ -518,13 +616,23 @@
         if (items.length === 0) continue;
         shown += items.length;
         const h = document.createElement('h3');
-        h.textContent = `${team}陣営 (${items.length})`;
+        h.textContent = `${team}${team === "属性" ? "" : "陣営"} (${items.length})`;
         list.appendChild(h);
         for (const { r, i } of items) {
           const a = document.createElement('a');
           a.href = '#';
           a.dataset.i = i;
-          a.textContent = r.name;
+          const nameEl = document.createElement('span');
+          nameEl.className = 'rname';
+          nameEl.textContent = r.name;
+          a.appendChild(nameEl);
+          if (r.new) {
+            a.classList.add('isnew');
+            const badge = document.createElement('span');
+            badge.className = 'newtag';
+            badge.textContent = 'new';
+            a.appendChild(badge);
+          }
           a.addEventListener('click', e => {
             e.preventDefault();
             if (pressedLink !== a) return;
@@ -577,7 +685,7 @@
       const prevId = pos > 0 ? order[pos - 1] : null;
       const nextId = pos >= 0 && pos < order.length - 1 ? order[pos + 1] : null;
       const tags = (r.tags || []).map(t => `<span class="tagpill" style="border-color:${tagColor(t)};color:${tagColor(t)}">${t}</span>`).join('');
-      const win = r.win ? `<h2>勝利条件</h2><p>${r.win}</p>` : '';
+      const win = r.win ? `<h2>勝利条件</h2><p class="description">${r.win}</p>` : '';
       const optList = r.options || [];
       const opts = optList.map(o => `<li>${o}</li>`).join('');
       const optsSection = optList.length ? `<h2>設定項目</h2><ul>${opts}</ul>` : '';
