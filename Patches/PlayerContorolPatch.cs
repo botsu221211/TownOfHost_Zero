@@ -500,6 +500,7 @@ public static class PlayerControlCheckVanishPatch
             writer.Write(true);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
+        Modules.PhantomButtonFix.ScheduleResend(phantom); // Zero: 連打でボタンが消えないように、少し後にもう一度送る
     }
     private static void SendVanishToSelfOnly(PlayerControl phantom)
     {
