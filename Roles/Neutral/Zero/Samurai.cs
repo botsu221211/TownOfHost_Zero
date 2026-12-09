@@ -17,13 +17,13 @@ namespace TownOfHostY.Roles.Neutral;
 ///   ファントム = 納刀中は斬らずに抜く、抜刀中は踏み込み。抜刀中に設定秒数立ち止まると自動で納刀
 /// ・斬ると当たった人と立ち合いになり、体力(100)が減る。0 で倒れる。刀を振るたびに「気」が減り、尽きると少し振れない
 /// ・居合の溜め = 納刀して立ち止まっている秒数 (3 秒で溜め切り)。溜め切ったペットの居合は、立ち合いの外の人・戦えない人を一太刀で倒す
-/// ・必殺技: 道を決めた後に 1 回、納刀中にキルボタンを 2 回押すと、周りの人を全員まとめて斬る
+/// ・必殺技: 道を決めた後に 1 回、溜め切った居合をさらに 1.2 秒溜めると、次の居合 (ペット・キル) が周りの人を全員まとめて斬る
 /// ・抜刀中・立ち合い中のサムライは、キルされても体力が 50 より多ければ倒れずに体力が 50 減る
 /// ・守の道: インポスターを設定数斬って生き残り、クルーが勝てば一緒に勝つ
 /// ・修羅の道: インポスター以外を設定数斬ると堕ちる。堕ちた後に生存者の設定割合を斬るか、
 ///   自分以外の生存者が 1 人以下(インポスターでない)になると単独勝利。堕ちている間はクルー・インポスターは人数では勝てない
 /// </summary>
-public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
+public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -123,7 +123,8 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
     /******** 数字 (MoreRolesPlus と同じ) ********/
     private const float KiMax = 100f;
     private const float StrokeCost = 18f, ChainCost = 10f, ChainGap = 0.8f;
-    private const float RegenSheathed = 34f, RegenStill = 16f, RegenMoving = 12f;
+    // 気の戻り (毎秒): MoreRolesPlus (34・16・12) より少し遅くした
+    private const float RegenSheathed = 29f, RegenStill = 13.5f, RegenMoving = 10f;
     private const float SpentTime = 1.6f, SpentRefill = 25f;
     // 居合の溜め: 納刀して立ち止まっている秒数 (歩くと溜め直し)。溜め切りの一太刀はペットの居合だけ
     private const float ChargeTime = 3.0f, ChargeDelay = 0.12f, FullCharge = 0.93f;
@@ -135,7 +136,8 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
     /// </summary>
     private const bool TestMode = false;
     /// <summary>必殺技: 半径・キルボタン 2 回押しの間隔・斬るまでの間 (斬る人と斬られる人がその場で止まる)</summary>
-    private const float UltRadius = 4f, DoubleTap = 0.5f, UltPause = 1.2f;
+    /// <summary>必殺技: 半径・溜め切った居合をさらに溜める秒数 (MoreRolesPlus と同じ。溜め切っただけでは必殺技にならないので、人混みで不意に撃たない)</summary>
+    private const float UltRadius = 4f, UltChargeTime = 1.2f;
     private const int IaiCharged = 30;
     private const float BodyPad = 0.35f;
     private const float ArcHalf = 60f;     // 斬りの扇の半分の角度
@@ -164,6 +166,7 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         Duels.Clear();
         DuelStartedAt.Clear();
         CounterAt.Clear();
+        ClearDuelExtras();
         announced = false;
         CutDoors.Clear();
     }
@@ -192,6 +195,7 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
             if (pc.GetRoleClass() is not Samurai) DuelStartedAt[id] = Time.time;
             Utils.NotifyRoles(SpecifySeer: pc);
         }
+        OnDuelStarted(a, b);
     }
     /// <summary>サムライと立ち合いを始めた時刻 (相手の側。知らせを大きく出す間)</summary>
     private static readonly Dictionary<byte, float> DuelStartedAt = new();
@@ -207,16 +211,18 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
     {
         if (Duels.Count == 0) { DuelStartedAt.Clear(); return; }
         var now = Time.time;
+        var ended = new List<(byte, byte)>();
         foreach (var key in Duels.Keys.ToArray())
         {
             var a = Utils.GetPlayerById(key.Item1);
             var b = Utils.GetPlayerById(key.Item2);
-            if (a == null || b == null || !a.IsAlive() || !b.IsAlive()) { Duels.Remove(key); continue; }
+            if (a == null || b == null || !a.IsAlive() || !b.IsAlive()) { Duels.Remove(key); ended.Add(key); continue; }
             var far = Vector2.Distance(a.GetTruePosition(), b.GetTruePosition()) > LeaveDistance;
             if (!far) Duels[key] = -1f;
             else if (Duels[key] < 0f) Duels[key] = now;
-            else if (now - Duels[key] >= LeaveSeconds) Duels.Remove(key);
+            else if (now - Duels[key] >= LeaveSeconds) { Duels.Remove(key); ended.Add(key); }
         }
+        foreach (var key in ended) OnDuelEnded(key);
         // 大きな知らせは CounterNoticeTime 秒だけ (過ぎたら小さくする)
         foreach (var (id, at) in DuelStartedAt.ToArray())
         {
@@ -254,11 +260,13 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
     private int impostorKills, otherKills, carnageKills, carnageGoal;
     private bool fallen, pathDone;
     private bool ultUsed, ultRunning;
-    /// <summary>納刀中のキルボタンを 1 回押した時刻 (2 回目を待っている間。-1 = 待っていない)</summary>
-    private float tapAt = -1f;
 
     /// <summary>必殺技: 道を決めた (守の道を極めた・修羅に堕ちた) 後、1 試合に 1 回</summary>
     private bool UltReady => TestMode || ((pathDone || fallen) && !ultUsed);
+    /// <summary>納刀して立ち止まっている秒数 (居合の溜め)</summary>
+    private float ChargeSeconds => drawn ? 0f : Time.time - sheathedAt - ChargeDelay;
+    /// <summary>必殺技の溜めができている (溜め切ってから、さらに UltChargeTime 溜めた)。次の居合が必殺技になる</summary>
+    private bool UltCharged => UltReady && !ultRunning && ChargeSeconds >= ChargeTime + UltChargeTime;
 
     private bool Spent => Time.time < spentUntil;
     private bool Ready => readyAt > 0f && Time.time >= readyAt;
@@ -281,28 +289,8 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
     {
         info.DoKill = false;
         if (info.IsSuicide) return;
+        if (TryBindPress()) return; // 鍔迫り合いの連打
         var target = info.AttemptTarget;
-        // 必殺技が撃てる時は、納刀中のキルボタンを少し待って、2 回目が来たら必殺技・来なければ普通の居合
-        if (!drawn && UltReady && !ultRunning && Ready && !Spent)
-        {
-            var now = Time.time;
-            if (tapAt >= 0f && now - tapAt <= DoubleTap)
-            {
-                tapAt = -1f;
-                if (TryUlt()) return;
-                SwingAt(target);
-                return;
-            }
-            tapAt = now;
-            var stamp = now;
-            _ = new LateTask(() =>
-            {
-                if (tapAt != stamp) return; // 2 回目が来た・会議になった
-                tapAt = -1f;
-                if (target != null && target.IsAlive()) SwingAt(target);
-            }, DoubleTap, "Samurai.WaitDoubleTap");
-            return;
-        }
         SwingAt(target);
     }
     private void SwingAt(PlayerControl target)
@@ -454,7 +442,7 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
     {
         if (!Player.IsAlive() || Player.inVent) return;
         var offset = (Vector2)Player.transform.position - Player.GetTruePosition();
-        Player.RpcSnapTo(truePos + offset);
+        Warp(Player, truePos + offset);
     }
     private void EndUlt()
     {
@@ -498,7 +486,8 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
                 return true;
             }
         }
-        return false;
+        // 立ち合いの入りの幕・外の人の画面での影 (Samurai.Duel.cs)
+        return TryGetDuelName(seer, target, out name);
     }
     // 名前の文字の組み立て。ゲームそのままの画面 (ゲスト) では名前の 2 行目より下が切れるので、
     // 重ねる絵も全部 1 行の中で作る (<space> で戻って上から描き、<voffset> で高さをそろえる)
@@ -586,6 +575,7 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || !GameStates.IsInTask) return;
         if (Spent || !Ready) return;
+        if (bind != null && (bind.A == this || bind.B == this)) return; // 鍔迫り合いの最中はキルボタンの連打だけ
         var now = Time.time;
         var iai = !drawn;
         // 居合の溜め = 納刀して立ち止まっている秒数 (歩くと溜め直し)
@@ -595,7 +585,12 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         chain = chained ? chain + 1 : 0;
         lastSwingAt = now;
         UseKi(chained ? ChainCost : StrokeCost);
+        // 必殺技の溜めができていれば、この居合が必殺技 (範囲に誰もいなければ普通の居合のまま・回数も減らない)
+        if (iai && UltCharged && TryUlt()) return;
         if (iai) SetDrawn(true);
+        // 別のサムライの斬りが届きかけている所へ斬り返したら、弾き合い (どちらにも当たらない)
+        if (TryClash(dir)) return;
+        SwingSound();
 
         var damage = iai ? 20 + (int)(IaiCharged * charge) : chain switch { 0 => 20, 1 => 30, _ => 40 };
         // 溜め切りの一太刀は、向きを自分で合わせるペットの居合だけ (キルボタンは相手に自動で向くので一太刀にしない)
@@ -620,10 +615,12 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         {
             // 溜め切りの居合は、立ち合いの外からの不意打ちなら誰でも、戦えない人なら立ち合いの中でも一太刀
             var dmg = full && (!InDuelWith(Player.PlayerId, target.PlayerId) || !IsFighter(target)) ? MaxHp : damage;
-            counted |= Hit(target, dmg);
+            counted |= Strike(target, dmg, target.GetTruePosition() - me);
         }
         if (counted) UpdatePath();
         CutDoorsInArc(me, dir);
+        // 溜めた居合 (2 段以上) の後は、斬った向きへ駆け抜ける
+        if (iai && charge >= DashThroughCharge) SnapBy(Player, dir, DashThroughDistance);
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
@@ -640,7 +637,7 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         if (go < 0.5f) return; // 目の前が壁
         UseKi(DashCost);
         lastActiveAt = Time.time;
-        Player.RpcSnapTo((Vector2)Player.transform.position + dir * go);
+        Warp(Player, (Vector2)Player.transform.position + dir * go);
         Logger.Info($"{Player.GetNameWithRole()} : 踏み込み {go:0.00}", nameof(Samurai));
         Utils.NotifyRoles(SpecifySeer: Player);
     }
@@ -777,6 +774,8 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask) return false;
         var foe = DuelFoe(pc);
         if (foe == null) return false;
+        // キルボタンを持つ人はキルボタンで打てるので、ペットは回避 (MoreRolesPlus と同じ)。持たない人はペットで反撃 (Zero オリジナル)
+        if (HasKillTimer(pc)) { Dodge(pc, foe); return true; }
         var now = Time.time;
         if (CounterAt.TryGetValue(pc.PlayerId, out var last) && now - last < CounterCooldown) return true;
         var from = pc.GetTruePosition();
@@ -866,7 +865,7 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         else if (spentUntil > 0f && ki <= 0f) { ki = SpentRefill; spentUntil = 0f; }
         else ki = Mathf.Min(KiMax, ki + Time.fixedDeltaTime * (!drawn ? RegenSheathed : moving ? RegenMoving : RegenStill));
         var full = !drawn && now - sheathedAt - ChargeDelay >= ChargeTime * FullCharge;
-        var step = Spent ? -2 : Mathf.FloorToInt(ki / 20f) + (Ready ? 0 : 100) + (full ? 10 : 0);
+        var step = Spent ? -2 : Mathf.FloorToInt(ki / 20f) + (Ready ? 0 : 100) + (full ? 10 : 0) + (UltCharged ? 1000 : 0);
         if (step != shownKiStep)
         {
             shownKiStep = step;
@@ -882,13 +881,17 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         if (killer == null || killer.GetRoleClass() is Samurai) return true; // サムライ同士は体力で決める
         // 抜刀中か、その相手と立ち合っていれば、体力が 50 より多い間は倒れない
         if (!drawn && !InDuelWith(killer.PlayerId, Player.PlayerId)) return true;
-        var left = HpOf(Player.PlayerId) - KilledDamage;
+        // 立ち合い中は舌の一撃 (弱いがキルの待ちが短い)。立ち合いの外からの最初の一撃は重い
+        var tongue = InDuelWith(killer.PlayerId, Player.PlayerId);
+        var left = HpOf(Player.PlayerId) - (tongue ? TongueDamage : KilledDamage);
         if (left <= 0) return true;
         Hp[Player.PlayerId] = left;
         JoinDuel(killer.PlayerId, Player.PlayerId);
-        killer.RpcProtectedMurderPlayer(Player);
         Player.RpcProtectedMurderPlayer(Player);
-        Logger.Info($"{Player.GetNameWithRole()} : {killer.GetNameWithRole()} のキルを刀で受けた (体力 {left})", nameof(Samurai));
+        // 立ち合いの間は、キルの待ちを短くする (終わったら普通の長さで数え直す)
+        TongueUsers.Add(killer.PlayerId);
+        killer.SetKillCooldown(TongueCooldown);
+        Logger.Info($"{Player.GetNameWithRole()} : {killer.GetNameWithRole()} の{(tongue ? "舌の一撃" : "キル")}を受けた (体力 {left})", nameof(Samurai));
         Utils.NotifyRoles(SpecifySeer: Player);
         Utils.NotifyRoles(SpecifySeer: killer);
         return false;
@@ -903,13 +906,13 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         ki = KiMax;
         spentUntil = 0f;
         chain = 0;
-        tapAt = -1f;
         ultRunning = false;
         ultVictims.Clear();
         Hp.Clear();
         Duels.Clear();
         DuelStartedAt.Clear();
         CounterAt.Clear();
+        ClearDuelExtras();
         if ((CutRestoreMode)OptionCutRestore.GetValue() == CutRestoreMode.Meeting) CutDoors.Clear();
     }
     public override void AfterMeetingTasks()
@@ -990,9 +993,12 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         if (seer.PlayerId == seen.PlayerId && DuelFoe(seer) != null)
         {
             var big = DuelStartedAt.ContainsKey(seer.PlayerId);
+            var fighter = HasKillTimer(seer);
+            var how = fighter ? "キルで反撃・ペットで回避" : "ペットを撫でて反撃";
             bar += big
-                ? "\n<size=120%><color=#ffd84d>【サムライに斬られている！】ペットを撫でて反撃しろ！</color></size>"
-                : "\n<size=70%><color=#ffd84d>ペットを撫でて反撃</color></size>";
+                ? $"\n<size=120%><color=#ffd84d>【サムライに斬られている！】{how}しろ！</color></size>"
+                : $"\n<size=70%><color=#ffd84d>{how}</color></size>";
+            if (fighter) bar += $"<size=70%><color=#9fd8ff>　回避 {DodgeText(seer.PlayerId)}</color></size>";
         }
         return bar;
     }
@@ -1003,9 +1009,9 @@ public sealed class Samurai : RoleBase, IKiller, IAdditionalWinner
         if (seer != Player || seen != Player || isForMeeting || !Player.IsAlive()) return "";
         var bars = Mathf.Clamp(Mathf.FloorToInt(ki / 20f), 0, 5);
         var kiText = Spent ? "<color=#ff6666>刀が下がった…</color>" : $"気 {new string('■', bars)}{new string('□', 5 - bars)}";
-        var state = !Ready ? "構え中…" : drawn ? "抜刀" : Time.time - sheathedAt - ChargeDelay >= ChargeTime * FullCharge ? "納刀(溜め切り)" : "納刀";
-        var ult = UltReady ? "　<color=#ffd84d>必殺技: 納刀中にキル 2 回</color>" : "";
-        return Utils.ColorString(RoleInfo.RoleColor, $"{kiText}　{state}") + ult;
+        var state = !Ready ? "構え中…" : drawn ? "抜刀" : UltCharged ? "<color=#ffd84d>納刀(必殺技)</color>" : ChargeSeconds >= ChargeTime * FullCharge ? "納刀(溜め切り)" : "納刀";
+        var ult = UltReady && !UltCharged ? "　<color=#ffd84d>必殺技: 溜め切った居合をさらに溜める</color>" : "";
+        return Utils.ColorString(RoleInfo.RoleColor, $"{kiText}　{state}") + ult + BindText();
     }
 
     public override string GetProgressText(bool comms = false)

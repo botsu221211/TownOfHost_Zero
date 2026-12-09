@@ -163,6 +163,7 @@ class CheckMurderPatch
             }
         }
         TimeSinceLastKill[killer.PlayerId] = 0f;
+        if (!killerMyselfInvoke && Roles.Neutral.Samurai.BlockKillInDuel(killer, target)) return false; // Zero: サムライと立ち合い中は舌の一撃・口で受ける
 
         // HideAndSeek_キルボタンが使用可能か
         if ((Options.CurrentGameMode == CustomGameMode.HideAndSeek || Options.IsStandardHAS) && Options.HideAndSeekKillDelayTimer > 0)

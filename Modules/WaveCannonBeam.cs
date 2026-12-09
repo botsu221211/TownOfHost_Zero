@@ -54,7 +54,7 @@ public sealed class WaveCannonBeam
 
     private static readonly List<WaveCannonBeam> All = new();
     /// <summary>チャージ中かビーム中の波動砲があるか(名前を全員分送り直す必要があるか)</summary>
-    public static bool AnyActive => All.Any(b => b.IsActive) || Roles.Neutral.Samurai.UltActive;
+    public static bool AnyActive => All.Any(b => b.IsActive) || Roles.Neutral.Samurai.NamesActive;
 
     public WaveCannonBeam(PlayerControl owner, Func<float> chargeTime, Func<float> beamTime, Func<PlayerControl, bool> canHit, Action<bool> onFinished, string beamColor = "#00CFFF", string warnName = "波動砲")
     {
@@ -201,6 +201,8 @@ public sealed class WaveCannonBeam
             if (!canHit(target)) continue;
             // 期間限定(クリスマス): ラバーズは爆破でしか死なない
             if (Christmas.LoversBombOnly && Christmas.IsProtectedLover(target)) continue;
+            // 抜刀中のサムライは刀で受ける
+            if (Roles.Neutral.Samurai.TryBlockBeam(target, myPos)) continue;
 
             var state = PlayerState.GetByPlayerId(target.PlayerId);
             state.DeathReason = CustomDeathReason.Evaporation;
