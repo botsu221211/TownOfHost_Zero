@@ -19,7 +19,7 @@ public static class PetAbility
 {
     /// <summary>クールダウンがこれ以上なら「今は使えない」</summary>
     public const float Unusable = 255f;
-    private const float MinInterval = 0.5f; // 連打対策
+    private const float MinInterval = 0.25f; // 連打対策 (サムライの斬り・回避が遅れて感じないように短め)
     private const string DefaultPetId = "pet_test"; // 紫のペット
 
     public static OptionItem AutoGrantPet;
