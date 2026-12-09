@@ -3,6 +3,7 @@ using HarmonyLib;
 using UnityEngine;
 
 using TownOfHostY.Roles.Core;
+using TownOfHostY.Roles.Core.Interfaces;
 
 namespace TownOfHostY;
 
@@ -34,7 +35,7 @@ public static class RoleButtonImages
         [CustomRoles.Jackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JackalAbility.png") },
         [CustomRoles.Stefinder] = new[] { (Slot.Kill, "Button.StefinderKill.png") },
         [CustomRoles.Bestie] = new[] { (Slot.Kill, "Button.BestieKill.png") },
-        [CustomRoles.Samurai] = new[] { (Slot.Kill, "Button.SamuraiKill.png"), (Slot.Pet, "Button.SamuraiKill.png"), (Slot.Ability, "Button.SamuraiAbility.png") }
+        [CustomRoles.Samurai] = new[] { (Slot.Kill, "Button.SamuraiKill.png"), (Slot.Pet, "Button.SamuraiPet.png") },
     };
 
     // ボタンごとの元の絵(差し替える前の絵)
@@ -92,7 +93,21 @@ public static class RoleButtonImages
             button.graphic.sprite = sprite;
             Logger.Info($"{slot} のボタンの絵を {file} にしました", nameof(RoleButtonImages));
         }
+        // 使える時は色と灰色化を使える状態に揃え、使えない時は灰色に戻す
+        var pc = PlayerControl.LocalPlayer;
+        bool usable = pc != null && pc.IsAlive() && GameStates.IsInTask && IsUsable(pc, slot);
+        button.graphic.color = usable ? Palette.EnabledColor : Palette.DisabledGrey;
+        button.graphic.material.SetFloat(DesatId, usable ? 0f : 1f);
     }
+
+    // そのボタンが今使えるかどうか (キルは役職の判定、能力とペットは生きていれば使える扱い)
+    private static bool IsUsable(PlayerControl pc, Slot slot)
+    {
+        if (slot != Slot.Kill) return true;
+        return pc.GetRoleClass() is IKiller k ? k.CanUseKillButton() : false;
+    }
+
+    private static readonly int DesatId = Shader.PropertyToID("_Desat");
 
     // 元の絵と同じ大きさになるように読み込む
     private static Sprite Load(string file, Sprite baseSprite)
