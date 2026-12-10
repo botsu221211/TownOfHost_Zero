@@ -605,6 +605,7 @@ public enum CustomRoles
     Rudolph,
     Caribou,
     Bestie,
+    Accuser,
     Thief,
     Sympathizer,
     Medic,
