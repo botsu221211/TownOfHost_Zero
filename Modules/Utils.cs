@@ -564,7 +564,7 @@ public static class Utils
                 }
 
                 var subroleString = $"<size=85%>{GetString(subroleName)}</size>".Color(GetRoleColor(subRole).ToReadableColor());
-                var subroleInfoString = $"{GetString($"{subroleName}InfoLong")}</line-height></size>";
+                var subroleInfoString = $"{Modules.SwitchSafeText.Wrap(GetString($"{subroleName}InfoLong"))}</line-height></size>";
 
                 sb.Append(subroleString).Append(formatTag).Append(subroleInfoString);
 
@@ -584,19 +584,18 @@ public static class Utils
         if (roleInfo == null)
         {
             const string oldTag = "<size=70%><line-height=1.6pic>";
-            sb.Append($"<size=85%>{GetString(roleNameKey)}</size>".Color(color)).Append(oldTag).Append(infoLong).Append("</line-height></size>");
+            sb.Append($"<size=85%>{GetString(roleNameKey)}</size>".Color(color)).Append(oldTag).Append(Modules.SwitchSafeText.Wrap(infoLong)).Append("</line-height></size>");
             return oldTag;
         }
         const string formatTag = "<size=60%><line-height=1.5pic>";
         sb.Append($"<b><size=140%>{GetString(roleNameKey)}</size></b>".Color(color)).Append('\n');
         if (Translator.HasString($"{role}Info"))
-            sb.Append($"<size=85%>{GetString($"{role}Info")}</size>".Color(color)).Append('\n');
+            sb.Append($"<size=85%>{Modules.SwitchSafeText.Wrap(GetString($"{role}Info"))}</size>".Color(color)).Append('\n');
+        // Switch で伏字にならないように、1 行 24 文字・数字 5 つまでで折り返す (Modules/SwitchSafeText.cs)
         sb.Append("<size=62%>")
-          .Append($"陣営: {TeamText(roleInfo.CustomRoleType)}    ")
-          .Append($"判定: {CountText(roleInfo.CountType)}    ")
-          .Append($"元の役職: {BaseRoleText(roleInfo.BaseRoleType.Invoke())}")
+          .Append(Modules.SwitchSafeText.Wrap($"陣営: {TeamText(roleInfo.CustomRoleType)}    判定: {CountText(roleInfo.CountType)}    元の役職: {BaseRoleText(roleInfo.BaseRoleType.Invoke())}"))
           .Append("</size>\n");
-        sb.Append(formatTag).Append(StripTeamLine(infoLong)).Append("</line-height></size>");
+        sb.Append(formatTag).Append(Modules.SwitchSafeText.Wrap(StripTeamLine(infoLong))).Append("</line-height></size>");
         return formatTag;
     }
 
