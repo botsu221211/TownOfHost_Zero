@@ -426,6 +426,10 @@ public abstract class RoleBase : IDisposable
     /// <param name="ExilePlayerid">実際に追放する人</param>
     /// <returns>裁決を成立させるかどうか</returns>
     public virtual bool CallJudgeVote(PlayerControl voter, PlayerControl votefor, ref byte ExilePlayerid) => false;
+    // 役職の中で Translator を書かずに使えるように (Translator.GetString の形を全部そろえる。1 つでも欠けると、その形を使う役職がビルドできない)
+    public static string GetString(string s, System.Collections.Generic.Dictionary<string, string> replacementDic = null) => Translator.GetString(s, replacementDic);
+    public static string GetString(string str, SupportedLangs langId) => Translator.GetString(str, langId);
+    public static string GetString(StringNames stringName) => Translator.GetString(stringName);
 
     protected enum GeneralOption
     {

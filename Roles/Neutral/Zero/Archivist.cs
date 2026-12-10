@@ -8,7 +8,6 @@ using HarmonyLib;
 using MS.Internal.Xml.XPath;
 using TownOfHostY.Attributes;
 using TownOfHostY.Modules;
-using static TownOfHostY.Translator;
 using TownOfHostY.Roles.Core;
 using TownOfHostY.Roles.Core.Interfaces;
 
