@@ -163,7 +163,8 @@ namespace TownOfHostY.Roles.Neutral
             } , 5f, "");
         }
 #pragma warning restore IDE0305
-        public static bool DoVote(byte voter) => Archivists.Any(arch => !arch.Stealed.Contains(voter));
+        // 投票できない = どれかのアーキビストに票を盗まれている (アーキビストがいない試合では全員投票できる)
+        public static bool DoVote(byte voter) => !Archivists.Any(arch => arch.Stealed.Contains(voter));
         public override string GetProgressText(bool comms = false)
         {
             return $"<{RoleInfo.RoleColorCode}>({(DecreasedTime == 0 ? "+-0" : DecreasedTime)}s)</color>";
