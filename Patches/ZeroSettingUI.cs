@@ -219,6 +219,7 @@ public static class ZeroSettingUI
         CustomRoles.Santa, // SuperNewRoles から移植
         CustomRoles.Rudolph, // クリスマス役職(1月からネタ役)
         CustomRoles.Bestie,
+        CustomRoles.Caribou,
         CustomRoles.Reindeer,
         CustomRoles.Unconscious,
         CustomRoles.Zeus,

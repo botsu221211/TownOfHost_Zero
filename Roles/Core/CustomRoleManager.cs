@@ -603,6 +603,7 @@ public enum CustomRoles
     GuardDog,
     Santa,
     Rudolph,
+    Caribou,
     Bestie,
     Thief,
     Sympathizer,
