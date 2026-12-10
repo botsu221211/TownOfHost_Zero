@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using AmongUs.GameOptions;
 using UnityEngine;
 
 using TownOfHostY.Roles.Core;
+using TownOfHostY.Roles.Crewmate;
 
 namespace TownOfHostY.Roles.Neutral;
 
@@ -15,7 +17,8 @@ namespace TownOfHostY.Roles.Neutral;
 ///   舌の一撃     立ち合い中のキルボタンを持つ人は、キルボタンでサムライを打つ (キルの待ちは短くなり、サムライ以外はキルできない)
 ///   口で受ける   サムライの斬りが届く前 (ParryWindow 秒) にキルボタンを押すと、刀を受けて弾く (サムライは少し振れない)
 ///   回避         立ち合い中のキルボタンを持つ人は、ペットで飛び退く (2 回分まで溜まる・少しの間当たらない)
-///   反撃         キルボタンを持たない人は、ペットでサムライを打つ (Zero オリジナル)
+///   武装         キルボタンを持たない人は、立ち合いの間だけ自分の画面でインポスターになり、キルボタンで打つ (Zero オリジナル)
+///   反撃         ホストはインポスターにできないので、キルボタンを持たないホストだけはペットでサムライを打つ
 ///   弾き合い     サムライ同士の斬りが重なると、どちらにも当たらず二人とも弾かれる。続くと鍔迫り合い (キルボタンの連打勝負)
 ///   光線を受ける 抜刀中で気のあるサムライは、波動砲のビームを刀で受ける (気を使って後ろへ押される)
 ///   影           立ち合いの外の人の画面では、立ち合っている人の名前が隠れる (誰が戦っているか分からない)
@@ -78,6 +81,8 @@ public sealed partial class Samurai
         LastClash.Clear();
         bind?.Restore?.Invoke();
         bind = null;
+        if (GameStates.IsInTask) DisarmAll("立ち合いを全部畳んだ");
+        ArmedFighters.Clear();
     }
 
     /// <summary>名前を作り直し続ける必要があるか (波動砲の AnyActive から。立ち合い中は外の人の画面で名前を隠すため)</summary>
@@ -87,12 +92,15 @@ public sealed partial class Samurai
     private static void OnDuelStarted(byte a, byte b)
     {
         // キルボタンを持つ側は、立ち合いの間キルボタンが舌になる: キルの待ちを短くする (サムライ以外はキルできない・終わったら数え直す)
+        // ペットで能力を使う役職の人は、立ち合いの間だけインポスターにして、キルボタンで戦えるようにする
         foreach (var id in new[] { a, b })
         {
             var pc = Utils.GetPlayerById(id);
-            if (pc == null || !pc.IsAlive() || pc.GetRoleClass() is Samurai || !HasKillTimer(pc)) continue;
+            if (pc == null || !pc.IsAlive() || pc.GetRoleClass() is Samurai) continue;
+            if (ShouldArm(pc)) Arm(pc);
+            if (!HasKillTimer(pc)) continue;
             TongueUsers.Add(id);
-            pc.SetKillCooldown(TongueCooldown);
+            SetFighterCooldown(pc);
         }
         // 必殺技の最中に入った立ち合い (すぐ倒れる) は幕を出さない
         if (Instances.Any(s => s.ultRunning)) { Utils.NotifyRoles(ForceLoop: true); return; }
@@ -121,6 +129,8 @@ public sealed partial class Samurai
             if (InDuel(id)) continue;
             DodgeStock.Remove(id);
             DodgeUntil.Remove(id);
+            // 立ち合いの間だけインポスターにしていた人は元の役職に戻す (キルの待ちの数え直しもいらない)
+            if (ArmedFighters.ContainsKey(id)) { TongueUsers.Remove(id); Disarm(id, "立ち合いが終わった"); continue; }
             // 舌の一撃で短くしたキルの待ちを、普通の長さで数え直す
             if (TongueUsers.Remove(id))
             {
@@ -346,13 +356,21 @@ public sealed partial class Samurai
     {
         if (!AmongUsClient.Instance.AmHost || killer == null || target == null || killer.GetRoleClass() is Samurai) return false;
         var foes = Instances.Where(s => s.Player != null && s.Player.IsAlive() && InDuelWith(s.Player.PlayerId, killer.PlayerId)).ToList();
-        if (foes.Count == 0) return false;
+        // インポスターにした人は、戻すまでの間に立ち合いが終わっていても本当のキルはできない
+        if (foes.Count == 0) return IsArmed(killer);
         var p = Pending.FirstOrDefault(x => !x.Cancelled && x.Target == killer.PlayerId && foes.Contains(x.By));
         if (p != null)
         {
             p.Cancelled = true;
             Pending.Remove(p);
             p.By.Parried(killer);
+            return true;
+        }
+        // 立ち合いの間だけインポスターにした人のキル: 立ち合っているサムライなら打つ (本当のキルにはしない)
+        if (IsArmed(killer))
+        {
+            if (target.GetRoleClass() is Samurai armedFoe && foes.Contains(armedFoe) && !armedFoe.ultRunning) armedFoe.TakeCounter(killer);
+            SetFighterCooldown(killer);
             return true;
         }
         if (target.GetRoleClass() is Samurai s && foes.Contains(s)) return false;
@@ -366,11 +384,67 @@ public sealed partial class Samurai
         Player.SetKillCooldown(ParryStun);
         Player.RpcProtectedMurderPlayer(by);
         TongueUsers.Add(by.PlayerId);
-        by.SetKillCooldown(TongueCooldown);
+        SetFighterCooldown(by);
         Logger.Info($"{by.GetNameWithRole()} が {Player.GetNameWithRole()} の刀を口で受けた", nameof(Samurai));
         Utils.NotifyRoles(SpecifySeer: Player);
         Utils.NotifyRoles(SpecifySeer: by);
     }
+
+    /******** 武装 (キルボタンを持たない人・Zero オリジナル) ********/
+    /// <summary>立ち合いの間だけ、本人の画面でインポスターにしている人 → 元の本編の役職</summary>
+    private static readonly Dictionary<byte, RoleTypes> ArmedFighters = new();
+
+    /// <summary>立ち合いの間だけインポスターにしている人か (本人の画面でキルボタンがある)</summary>
+    public static bool IsArmed(PlayerControl pc) => pc != null && ArmedFighters.ContainsKey(pc.PlayerId);
+
+    /// <summary>
+    /// インポスターにする人か: キルボタンを持たない人 (サムライ以外) 全員。
+    /// ホストは本人の画面の役職を変えられない (キルボタンは MOD が出す) ので、ほかの人だけ
+    /// </summary>
+    private static bool ShouldArm(PlayerControl pc)
+        => pc != null && pc.IsAlive() && !pc.AmOwner && pc.GetClientId() != -1 && !IsArmed(pc)
+           && pc.GetRoleClass() is not Samurai && !HasKillTimer(pc);
+
+    private static void Arm(PlayerControl pc)
+    {
+        var clientId = pc.GetClientId();
+        ArmedFighters[pc.PlayerId] = pc.GetCustomRole().GetRoleTypes();
+        // 本物のインポスター側の人は、この人の画面でクルーに見せる (仲間に見えないように)
+        foreach (var other in Main.AllAlivePlayerControls)
+        {
+            if (other.PlayerId == pc.PlayerId || !GuardDog.IsRealImpostorSide(other)) continue;
+            other.RpcSetRoleDesync(RoleTypes.Crewmate, clientId);
+        }
+        pc.RpcSetRoleDesync(RoleTypes.Impostor, clientId);
+        pc.MarkDirtySettings();
+        Logger.Info($"{pc.GetNameWithRole()} : サムライとの立ち合いの間だけインポスターにした", nameof(Samurai));
+    }
+
+    private static void Disarm(byte id, string why)
+    {
+        if (!ArmedFighters.Remove(id, out var original)) return;
+        var pc = Utils.GetPlayerById(id);
+        if (pc == null || pc.Data == null || pc.Data.Disconnected) return;
+        var clientId = pc.GetClientId();
+        // 死んでいたら幽霊のクルー (生きた役職を送ると本人の画面で生き返る)。本物のインポスター側はクルーに見せたままでよい。
+        // 立ち合いの間に自分でキルボタンを出した役職 (ルドルフの任命モードなど) は、インポスターのままにする
+        var back = !pc.IsAlive() ? RoleTypes.CrewmateGhost : HasKillTimer(pc) ? RoleTypes.Impostor : original;
+        if (clientId != -1) pc.RpcSetRoleDesync(back, clientId);
+        pc.MarkDirtySettings();
+        Logger.Info($"{pc.GetNameWithRole()} : 元の役職に戻した ({why})", nameof(Samurai));
+        if (GameStates.IsInTask) Utils.NotifyRoles(SpecifySeer: pc);
+    }
+    private static void DisarmAll(string why)
+    {
+        foreach (var id in ArmedFighters.Keys.ToArray()) Disarm(id, why);
+    }
+
+    /// <summary>立ち合いの間のキルの待ち (舌の一撃)。インポスターにした人はキルできる役職ではないので、強制で送る</summary>
+    private static void SetFighterCooldown(PlayerControl pc)
+        => pc.SetKillCooldown(TongueCooldown, ForceProtect: IsArmed(pc));
+
+    // 会議の前 (通報の時点) に元の役職に戻す (会議の画面で役職がずれないように)
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => DisarmAll("会議");
 
     /******** 回避 (ペット・キルボタンを持つ人) ********/
     private static float DodgeStockOf(byte id)

@@ -51,6 +51,8 @@ public static class PetAbility
         wasInTask = false;
     }
 
+    /// <summary>ペットで能力を使う役職か(サムライの立ち合いで使う)</summary>
+    public static bool HasPetRole(PlayerControl pc) => PetRole(pc) != null;
     private static RoleBase PetRole(PlayerControl pc)
     {
         var role = pc?.GetRoleClass();

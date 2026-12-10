@@ -186,7 +186,7 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     private static bool InDuelWith(byte a, byte b) => Duels.ContainsKey(Key(a, b));
     /// <summary>
     /// 立ち合いに入れる。始まった時は、二人とも体力を出す (本人と相手の画面だけ。MoreRolesPlus と同じ)。
-    /// 相手には「ペットを撫でて反撃」を知らせる (Zero オリジナル)
+    /// 相手には反撃のしかた (キルで反撃) を知らせる (Zero オリジナル)
     /// </summary>
     private static void JoinDuel(byte a, byte b)
     {
@@ -717,7 +717,7 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         if (!HasKillTimer(target)) target.RpcProtectedMurderPlayer(target);
     }
     private static bool HasKillTimer(PlayerControl pc)
-        => pc.GetCustomRole().IsImpostor() || (pc.GetRoleClass() is IKiller k && k.CanUseKillButton());
+        => IsArmed(pc) || pc.GetCustomRole().IsImpostor() || (pc.GetRoleClass() is IKiller k && k.CanUseKillButton());
 
     /// <summary>刀を受けて戦える人 (インポスター・キルできる人・サムライ)</summary>
     private static bool IsFighter(PlayerControl pc)
@@ -727,9 +727,9 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     private bool Hit(PlayerControl target, int damage)
     {
         var left = HpOf(target.PlayerId) - damage;
-        JoinDuel(Player.PlayerId, target.PlayerId);
         if (left > 0)
         {
+            JoinDuel(Player.PlayerId, target.PlayerId);
             Hp[target.PlayerId] = left;
             Clang(target);
             Utils.NotifyRoles(SpecifySeer: target);
@@ -739,6 +739,7 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         var info = new MurderInfo(Player, target, Player, target);
         if (!CustomRoleManager.RunGuards(info, target.GetRoleClass()) || !info.CanKill || !info.DoKill)
         {
+            JoinDuel(Player.PlayerId, target.PlayerId);
             Hp[target.PlayerId] = 1;
             Logger.Info($"{Player.GetNameWithRole()} の斬りが {target.GetNameWithRole()} のガードに止められた", nameof(Samurai));
             Utils.NotifyRoles(SpecifySeer: target);
@@ -748,8 +749,10 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         var impostor = target.GetCustomRole().IsImpostor();
         var state = PlayerState.GetByPlayerId(target.PlayerId);
         state.DeathReason = CustomDeathReason.Kill;
-        // 倒した人が相手の所へ移らないように、斬られた人が自分で倒れる形にする
+        // 倒した人が相手の所へ移らないように、斬られた人が自分で倒れる形にする。
+        // ただし、キルされた時の能力 (ベイト・トラッパーなど) にはサムライが斬ったと伝える (自殺に見えないように)
         target.SetRealKiller(Player);
+        CustomRoleManager.CheckMurderInfos[target.PlayerId] = new MurderInfo(Player, target, target, target);
         target.RpcMurderPlayer(target);
         Logger.Info($"{Player.GetNameWithRole()} が {target.GetNameWithRole()} を斬った", nameof(Samurai));
         if (impostor) impostorKills++;
@@ -758,7 +761,7 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         return true;
     }
 
-    /******** ペットで反撃 (Zero オリジナル) ********/
+    /******** ペットで反撃 (Zero オリジナル・今はインポスターにできないホストだけ) ********/
     /// <summary>サムライと立ち合っている (サムライではない) 人なら、そのサムライ。いなければ null</summary>
     private static Samurai DuelFoe(PlayerControl pc)
     {
@@ -781,7 +784,8 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask) return false;
         var foe = DuelFoe(pc);
         if (foe == null) return false;
-        // キルボタンを持つ人はキルボタンで打てるので、ペットは回避 (MoreRolesPlus と同じ)。持たない人はペットで反撃 (Zero オリジナル)
+        // キルボタンを持つ人 (立ち合いの間だけインポスターにした人も) はキルボタンで打てるので、ペットは回避 (MoreRolesPlus と同じ)。
+        // インポスターにできないホストだけは、キルボタンが無ければペットで反撃
         if (HasKillTimer(pc)) { Dodge(pc, foe); return true; }
         var now = Time.time;
         if (CounterAt.TryGetValue(pc.PlayerId, out var last) && now - last < CounterCooldown) return true;
@@ -804,7 +808,7 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         {
             Hp[Player.PlayerId] = left;
             by.RpcProtectedMurderPlayer(Player); // 撫でた人の画面で、刀で受けた音と光
-            Logger.Info($"{Player.GetNameWithRole()} : {by.GetNameWithRole()} のペットの反撃を受けた (体力 {left})", nameof(Samurai));
+            Logger.Info($"{Player.GetNameWithRole()} : {by.GetNameWithRole()} の反撃を受けた (体力 {left})", nameof(Samurai));
             Utils.NotifyRoles(SpecifySeer: Player);
             Utils.NotifyRoles(SpecifySeer: by);
             return;
@@ -813,8 +817,9 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         var state = PlayerState.GetByPlayerId(Player.PlayerId);
         state.DeathReason = CustomDeathReason.Kill;
         Player.SetRealKiller(by);
+        CustomRoleManager.CheckMurderInfos[Player.PlayerId] = new MurderInfo(by, Player, Player, Player);
         Player.RpcMurderPlayer(Player);
-        Logger.Info($"{by.GetNameWithRole()} がペットの反撃で {Player.GetNameWithRole()} を倒した", nameof(Samurai));
+        Logger.Info($"{by.GetNameWithRole()} が反撃で {Player.GetNameWithRole()} を倒した", nameof(Samurai));
         Utils.NotifyRoles(SpecifySeer: by);
     }
 
@@ -834,8 +839,9 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask) return;
         var now = Time.time;
-        // 立ち合いの見直しは、いるサムライの 1 人目だけが 0.25 秒ごとにする (死んでいてもする)
-        if (Instances.Count > 0 && Instances[0] == this && (int)(now * 4) != (int)((now - Time.fixedDeltaTime) * 4)) { TickDuels(); TickDoors(); }
+        // 立ち合いの見直しは、いるサムライの 1 人目だけが 0.25 秒ごとにする (死んでいてもする)。
+        // 1 人目が抜けた (PlayerControl が無い) 時は次の人がする (見直しが止まって名前が「？？？」のまま残らないように)
+        if (Instances.FirstOrDefault(s => s.Player != null) == this && (int)(now * 4) != (int)((now - Time.fixedDeltaTime) * 4)) { TickDuels(); TickDoors(); }
         if (!Player.IsAlive()) return;
         if (readyAt <= 0f)
         {
@@ -996,16 +1002,18 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         var filled = Mathf.Clamp(Mathf.CeilToInt(hp / 20f), 0, 5);
         var color = hp > 50 ? "#7fff7f" : hp > 25 ? "#ffd84d" : "#ff4d4d";
         var bar = $"<size=70%><color={color}>♥{new string('■', filled)}{new string('□', 5 - filled)}{hp}</color></size>";
-        // サムライの相手の自分の画面: ペットで反撃できると知らせる (始まってしばらくは大きく)
+        // サムライの相手の自分の画面: 反撃のしかたを知らせる (始まってしばらくは大きく。ペットで反撃はホストだけ)
         if (seer.PlayerId == seen.PlayerId && DuelFoe(seer) != null)
         {
             var big = DuelStartedAt.ContainsKey(seer.PlayerId);
             var fighter = HasKillTimer(seer);
-            var how = fighter ? "キルで反撃・ペットで回避" : "ペットを撫でて反撃";
+            // ペットで能力を使う役職の人は、ペットが自分の能力になるので回避はない
+            var noDodge = IsArmed(seer) && PetAbility.HasPetRole(seer);
+            var how = noDodge ? "キルで反撃" : fighter ? "キルで反撃・ペットで回避" : "ペットを撫でて反撃";
             bar += big
                 ? $"\n<size=120%><color=#ffd84d>【サムライに斬られている！】{how}しろ！</color></size>"
                 : $"\n<size=70%><color=#ffd84d>{how}</color></size>";
-            if (fighter) bar += $"<size=70%><color=#9fd8ff>　回避 {DodgeText(seer.PlayerId)}</color></size>";
+            if (fighter && !noDodge) bar += $"<size=70%><color=#9fd8ff>　回避 {DodgeText(seer.PlayerId)}</color></size>";
         }
         return bar;
     }
