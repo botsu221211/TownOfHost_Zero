@@ -1295,8 +1295,13 @@ public static class StandardIntroHelper
     public static void SyncDesyncViewers()
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        // 本物のインポスターが 1 人も生きていない時は、身代わり (サムライ・ジャッカルなど) をインポスターのまま残す。
+        // クルーに戻すと、客の画面でインポスターが 0 人になり、追放の後に暗転する (本家 Y も身代わりを戻さない)
+        var realImpostorAlive = Main.AllAlivePlayerControls.Any(p => p.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor != true
+            && p.GetCustomRole().GetRoleTypes() is RoleTypes.Impostor or RoleTypes.Shapeshifter or RoleTypes.Phantom or RoleTypes.Viper);
         foreach (var pc in Main.AllPlayerControls)
         {
+            if (!realImpostorAlive) break;
             if (pc.Data == null || pc.Data.Disconnected || !pc.IsAlive()) continue;
             if (pc.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor != true) continue;
             foreach (var viewer in Main.AllPlayerControls)
