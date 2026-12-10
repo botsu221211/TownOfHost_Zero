@@ -14,7 +14,7 @@ public sealed class Accuser : RoleBase
             CustomRoles.Accuser,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
-            (int)Options.offsetId.CrewY + 2600,
+            (int)Options.offsetId.CrewY + 2900,
             SetupOptionItem,
             "糾弾者",
             "#9e8c5a"
@@ -124,6 +124,7 @@ public sealed class Accuser : RoleBase
                 Logger.Info($"{Player.GetNameWithRole()} : {votedFor.GetNameWithRole()} はキルをしていなかったため、不発した。", nameof(Accuser));
                 Utils.SendMessageAutoSplit($"{votedFor.GetRealName(true)} はキルをしていなかったため、不発してしまった！ざんねん。", true, Title, Player.PlayerId);
                 if (OptionDieOnFail.GetBool())
+                {
                     MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReasonSuicide, Player.PlayerId);
                     Utils.SendMessageAutoSplit("能力を不発してしまったため、会議後に死亡してしまう！", true, Title, Player.PlayerId);
                 }
