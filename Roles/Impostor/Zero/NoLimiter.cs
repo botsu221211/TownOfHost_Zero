@@ -107,7 +107,7 @@ public sealed class NoLimiter : RoleBase, IImpostor
     private PlayerControl FindTarget()
     {
         if (Player.inVent) return null;
-        var range = NormalGameOptionsV10.KillDistances[Mathf.Clamp(Main.NormalOptions.KillDistance, 0, 2)];
+        var range = NormalGameOptionsV12.KillDistances[Mathf.Clamp(Main.NormalOptions.KillDistance, 0, 2)];
         var me = Player.GetTruePosition();
         return Main.AllAlivePlayerControls
             .Where(p => p.PlayerId != Player.PlayerId && !p.inVent && !p.Is(CustomRoleTypes.Impostor))

@@ -116,6 +116,7 @@ public class MeetingVoteManager
         }
         numVotes = PlusVote.OnVote(voter, numVotes);
         TieBreaker.OnVote(voter, voteFor);
+        if (!Archivist.DoVote(voter)) doVote = false;
 
         if (doVote)
         {

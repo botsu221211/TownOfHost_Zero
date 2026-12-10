@@ -12,7 +12,7 @@ namespace TownOfHostY.Modules
     public class MeetingTimeManager
     {
         private static int DiscussionTime;
-        private static int VotingTime;
+        public static int VotingTime;
         private static int DefaultDiscussionTime;
         private static int DefaultVotingTime;
 

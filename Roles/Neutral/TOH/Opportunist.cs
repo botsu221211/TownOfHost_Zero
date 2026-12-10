@@ -29,8 +29,5 @@ public sealed class Opportunist : RoleBase, IAdditionalWinner
     {
     }
 
-    public bool CheckWin(ref CustomRoles winnerRole)
-    {
-        return Player.IsAlive();
-    }
+    public bool CheckWin(ref CustomRoles winnerRole) => Player.IsAlive();
 }

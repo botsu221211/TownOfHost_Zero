@@ -655,7 +655,7 @@ public enum CustomRoles
     Pirate,
     Gang,
     ChainShifter,
-
+    Archivist,
     GM,
     GodfatherAndJanitor,
     SignalAndCalling,

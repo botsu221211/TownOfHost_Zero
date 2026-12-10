@@ -388,6 +388,7 @@ Pirate	海賊
 Gang	一味
 ChainShifter	チェインシフター
 GingerMan	ジンジャーマン
+Archivist	アーキビスト
 
 ArsonistInfo	燃やせ
 JesterInfo	追放されよう
@@ -421,6 +422,7 @@ PirateInfo	海賊団船長とはこの私だ
 GangInfo	一味として船長を勝たせるんだ
 ChainShifterInfo	あなたは負けよっ！
 GingerManInfo	Run, run, as fast as you can! 
+ArchivistInfo	時を蝕み、勝利へと近づこう
 	
 ArsonistInfoLong	(ニュートラル):\nキルボタンを使おうとすると、ターゲットに油を塗れる。\nすべてのクルーに油を塗ったら船を燃やして勝利する。
 JesterInfoLong	(ニュートラル):\n会議で追放された時に単独勝利できる。\n追放されず試合が終了orキルされると敗北。
@@ -447,7 +449,8 @@ OgreInfoLong	[ニュートラル]:\nゲーム終了時、インポスターが1�
 PirateInfoLong	[ニュートラル]\n最初にキルした人は死ぬが、海賊の一味になり「海賊の勝利」を目指す。一味のタスクが進むと海賊が強くなる(25%:ベント 50%:キル 75%:バフ属性 100%:インポスターが分かる)。\nインポスター全滅かつ、海賊がクルーの人数以上になると単独勝利。
 GangInfoLong	[ニュートラル]\n海賊の勝利を目指そう。一味のタスク完了度により海賊の能力が拡大する。\n[タスク]\n25%完了：ベント使用可能\n50%完了：キル可能\n75%完了：バフ属性の付与\n100%完了：インポスターが誰か分かる
 ChainShifterInfoLong	[ニュートラル]\nチェインシフターでゲームを終了すると負けになる役職。\nチェインシフターは他のクルーの近くにしばらくいることで相手に移すことができる。\nチェインシフターを移した後に変化した役職で勝利できる。\n(ネタ役)
-GingerManInfoLong	[ニュートラル]\nキルボタンを押すとターゲットに自身がジンジャーマンであることを明かすことができる。一定人数に役職を明かすと単独勝利。\nこの役職は追放されても死亡しない。キルされると通常通り死亡し、キラーにランダムな属性を付与する。。
+GingerManInfoLong	[ニュートラル]:\nキルボタンを押すとターゲットに自身がジンジャーマンであることを明かすことができる。一定人数に役職を明かすと単独勝利。\nこの役職は追放されても死亡しない。キルされると通常通り死亡し、キラーにランダムな属性を付与する。。
+ArchivistInfoLong	[ニュートラル]:\nキルボタンを使おうとすると、ターゲットの票数を0票にすることができる。\n票数を0票にした相手にもう一度キルボタンを使うと票数を元に戻し、会議時間が一定時間短縮される。\n会議時間が0秒になった状態で会議が開始すると単独勝利。
 
 # ユニット役職	
 	
@@ -988,6 +991,9 @@ VendettaSelfKillRequired	自身で対象をキルしないと勝利できない
 GingerManWinCount	勝利する人数
 GingerManAddWinCount	追加勝利する人数(0 = 無効)
 GingerManMeeting	会議後に勝利する	
+ArchivistWinPriority	<#ffffff>アーキビスト</color>の勝利優先順位
+ArchivistFirstNotify	最初の会議で存在を通知する
+ArchivistTargetNotify	ターゲットに票が盗まれていることを通知する
 
 # オプション:ユニット設定	
 	
@@ -1694,7 +1700,10 @@ Jungle_RightDown	ジャングル右下
 SplashZone	スプラッシュゾーン
 Dropship_Left	ドロップシップ外左
 VentEnterTaskMaxCount	タスク数 [ベント選択タスクOnly](1ターン最大1個可能)
-	
+ArchivistText	盗む
+ArchivistAliveNotify	時を蝕む者が、この船に存在するようだ...\n<size=30%>時を蝕む者・・・アーキビストのこと。	</size>
+ArchivistTargetNotifySteal		アーキビストに記憶を奪われたようだ...
+ArchivistTargetNotify	失われた記憶が戻ってきたようだ...
 	
 CatchCat	猫取合戦
 CCInfoStart	猫取合戦の説明

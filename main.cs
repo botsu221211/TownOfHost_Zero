@@ -354,7 +354,11 @@ public enum CustomWinner
     NineTailedFox = CustomRoles.NineTailedFox,
     Zeus = CustomRoles.Zeus,
     GingerMan = CustomRoles.GingerMan,
+<<<<<<< Updated upstream
     Samurai = CustomRoles.Samurai,
+=======
+    Archivist = CustomRoles.Archivist,
+>>>>>>> Stashed changes
 
     //CC
     RedL = CustomRoles.CCRedLeader,
