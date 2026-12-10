@@ -146,7 +146,7 @@ namespace TownOfHostY.Roles.Neutral
         public static void OnReportDeadBody()
         {
             if (!CustomRoles.Archivist.IsPresent()) return;
-            if (MeetingTimeManager.VotingTime <= 0)
+            if (MeetingTimeManager.archivisttime <= 0)
             {
                 var pcs = Main.AllPlayerControls.Where(p => p.Is(CustomRoles.Archivist));
                 HashSet<byte> ids = new();
@@ -164,7 +164,7 @@ namespace TownOfHostY.Roles.Neutral
             } , 5f, "");
         }
 #pragma warning restore IDE0305
-        public static bool DoVote(byte voter) => Archivists.Any(arch => arch.Stealed.Contains(voter));
+        public static bool DoVote(byte voter) => Archivists.Any(arch => !arch.Stealed.Contains(voter));
         public override string GetProgressText(bool comms = false)
         {
             return $"<{RoleInfo.RoleColorCode}>({(DecreasedTime == 0 ? "+-0" : DecreasedTime)}s)</color>";

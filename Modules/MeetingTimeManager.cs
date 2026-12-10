@@ -12,7 +12,8 @@ namespace TownOfHostY.Modules
     public class MeetingTimeManager
     {
         private static int DiscussionTime;
-        public static int VotingTime;
+        private static int VotingTime;
+        public static int archivisttime; //アーキビスト判定用の実際の会議時間
         private static int DefaultDiscussionTime;
         private static int DefaultVotingTime;
 
@@ -33,6 +34,7 @@ namespace TownOfHostY.Modules
         {
             DiscussionTime = DefaultDiscussionTime;
             VotingTime = DefaultVotingTime;
+            archivisttime = DiscussionTime + VotingTime;
         }
         public static void OnReportDeadBody()
         {
@@ -76,8 +78,10 @@ namespace TownOfHostY.Modules
             }
 
             int TotalMeetingTime = DiscussionTime + VotingTime;
+            archivisttime = BonusMeetingTime; //アーキビストの判定用に使う時間
             //時間の下限、上限で刈り込み
             BonusMeetingTime = Math.Clamp(TotalMeetingTime + BonusMeetingTime, MeetingTimeMin, MeetingTimeMax) - TotalMeetingTime;
+            archivisttime += VotingTime; 
             if (BonusMeetingTime >= 0)
                 VotingTime += BonusMeetingTime; //投票時間を延長
             else
@@ -90,6 +94,7 @@ namespace TownOfHostY.Modules
                 }
             }
             Logger.Info($"DiscussionTime:{DiscussionTime}, VotingTime{VotingTime}", "MeetingTimeManager.OnReportDeadBody");
+            Archivist.OnReportDeadBody();
         }
     }
 }
