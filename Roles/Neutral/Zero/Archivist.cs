@@ -145,7 +145,7 @@ namespace TownOfHostY.Roles.Neutral
         public static void OnReportDeadBody()
         {
             if (!CustomRoles.Archivist.IsPresent()) return;
-            if (MeetingTimeManager.VotingTime <= 0)
+            if (MeetingTimeManager.archivisttime <= 0)
             {
                 var pcs = Main.AllPlayerControls.Where(p => p.Is(CustomRoles.Archivist));
                 HashSet<byte> ids = new();
