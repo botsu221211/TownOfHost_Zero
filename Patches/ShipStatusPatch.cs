@@ -131,7 +131,8 @@ namespace TownOfHostY
         public static bool Prefix(ref bool __result)
         {
             if (Options.DisableTaskWin.GetBool() || Options.NoGameEnd.GetBool() || TaskState.InitialTotalTasks == 0
-                || Options.IsCCMode/* || Options.IsONMode*/)
+                || Options.IsCCMode/* || Options.IsONMode*/
+                || Options.CurrentGameMode == CustomGameMode.Standard) // TOH_Zero: タスク勝利は MOD の判定(人数の判定の後)でする。本体の判定が先に動くとインポスター勝利がタスク勝利になる
             {
                 __result = false;
                 return false;
