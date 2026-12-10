@@ -53,6 +53,7 @@ namespace TownOfHostY
             Logger.Info(text, "SendChat");
 
             var hasCmdPrefix = args[0] == "/cmd" && args.Length >= 2;
+            Modules.HostPrivateCommand.Begin(hasCmdPrefix, args); // TOH_Zero: ホストの /cmd 付きはホストにだけ出す
             if (hasCmdPrefix)
             {
                 string cmdArg = args[1].StartsWith("/") ? args[1] : "/" + args[1];

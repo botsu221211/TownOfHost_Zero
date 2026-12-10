@@ -20,6 +20,9 @@ namespace TownOfHostY
     /// </summary>
     partial class ChatCommands
     {
+        /// <summary>SendChat の処理の後(例外の時も)に、ホストの /cmd 付きの状態を戻す</summary>
+        public static void Finalizer() => Modules.HostPrivateCommand.End();
+
         /// <summary>ホストのコマンドのうち TOH_Zero で足したもの。Zero のコマンドなら true</summary>
         private static bool HandleZeroHostCommand(string[] args, ref bool canceled)
         {

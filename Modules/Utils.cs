@@ -1380,6 +1380,7 @@ public static class Utils
     public static void SendMessageAutoSplit(string text, bool showTitle, string title = "", byte sendTo = byte.MaxValue, string formatTag = "<size=70%><line-height=1.6pic>")
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        sendTo = Modules.HostPrivateCommand.Redirect(sendTo); // TOH_Zero: ホストの /cmd 付きコマンドは全員に出さない
 
         const int MAX_LENGTH = 320;
         const int MAX_LINES = 13;
