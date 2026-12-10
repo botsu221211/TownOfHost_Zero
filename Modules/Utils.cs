@@ -1808,7 +1808,7 @@ public static class Utils
             // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする(役職名の行と下の文字は残す。TownOfHost-Pko と同じ並び)
             if (Modules.WaveCannonBeam.TryGetName(seer, seer, isForMeeting, out var waveName))
                 name = Modules.WaveCannonBeam.WrapSelfName(waveName, SelfRoleName,
-                    SelfLower.Length != 0 ? $"<size={fontSize}>{SelfLower}</size>" : "");
+                    Modules.WaveCannonBeam.SelfLower(seer, SelfLower.Length != 0 ? $"<size={fontSize}>{SelfLower}</size>" : ""));
             //適用
             seer.RpcSetNamePrivate(name, true, force: NoCache);
 

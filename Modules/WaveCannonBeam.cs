@@ -256,6 +256,20 @@ public sealed class WaveCannonBeam
         return "<line-height=85%>" + s + "\r\n";
     }
 
+    /// <summary>
+    /// 撃っている本人の画面の、名前の下の文字。ビームの絵の高さは下の文字が 1 行だけの時に合わせてあるので、
+    /// ほかの下の文字 (ペットのクールダウンなど) は出さず、TownOfHost-Pko と同じ大きさの 1 行にする (行が増えると本人の画面だけビームがずれる)。
+    /// 撃っていない時 (サムライの必殺技など) は今までの文字のまま
+    /// </summary>
+    public static string SelfLower(PlayerControl seer, string normal)
+    {
+        var beam = All.FirstOrDefault(b => b.IsActive && b.owner != null && seer != null && b.owner.PlayerId == seer.PlayerId);
+        if (beam == null) return normal;
+        return beam.Now == State.Charging
+            ? $"<size=100%><color=#ff0000>チャージ中... {beam.RemainingSeconds}s</color></size>"
+            : "<size=60%><color=#00CFFF>発射中！</color></size>";
+    }
+
     private string BuildName(PlayerControl seer)
     {
         var myColor = "#" + ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[owner.Data.DefaultOutfit.ColorId]);
