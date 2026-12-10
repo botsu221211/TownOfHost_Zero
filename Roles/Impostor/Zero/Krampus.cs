@@ -26,7 +26,7 @@ public sealed class Krampus : RoleBase, IImpostor
             CustomRoles.Krampus,
             () => RoleTypes.Impostor,
             CustomRoleTypes.Impostor,
-            (int)Options.offsetId.ImpY + 3100,
+            (int)Options.offsetId.ImpY + 3000,
             SetupOptionItem,
             "クランプス"
         );

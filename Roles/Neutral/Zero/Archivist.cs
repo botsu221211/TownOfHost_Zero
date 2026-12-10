@@ -8,6 +8,7 @@ using HarmonyLib;
 using MS.Internal.Xml.XPath;
 using TownOfHostY.Attributes;
 using TownOfHostY.Modules;
+using static TownOfHostY.Translator;
 using TownOfHostY.Roles.Core;
 using TownOfHostY.Roles.Core.Interfaces;
 
@@ -22,7 +23,7 @@ namespace TownOfHostY.Roles.Neutral
                 CustomRoles.Archivist,
                 () => RoleTypes.Impostor,
                 CustomRoleTypes.Neutral,
-                (int)Options.offsetId.NeuY + 2600,
+                (int)Options.offsetId.NeuY + 2800,
                 SetupOptionItem,
                 "アーキビスト",
                 "#ffffff",
@@ -135,7 +136,7 @@ namespace TownOfHostY.Roles.Neutral
         public override void OnStartMeeting()
         {
             NotifySteal.Do(p => Utils.SendMessageAutoSplit(GetString("ArchivistTargetNotifySteal"), true, sendTo: p));
-            NotifyKaesu.Do(p => Utils.SendMessageAutoSplit(GetString("ArchivistTargetNotify"), true, sendTo: p));
+            NotifyKaesu.Do(p => Utils.SendMessageAutoSplit(GetString("ArchivistTargetNotifyReturn"), true, sendTo: p));
 
             StealedOnTurn.Clear();
             NotifySteal.Clear();

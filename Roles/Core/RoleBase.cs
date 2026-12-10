@@ -426,8 +426,7 @@ public abstract class RoleBase : IDisposable
     /// <param name="ExilePlayerid">実際に追放する人</param>
     /// <returns>裁決を成立させるかどうか</returns>
     public virtual bool CallJudgeVote(PlayerControl voter, PlayerControl votefor, ref byte ExilePlayerid) => false;
-    public static string GetString(string str) => Translator.GetString(str);
-    public static string GetString(StringNames str) => Translator.GetString(str);
+
     protected enum GeneralOption
     {
         Cooldown,
