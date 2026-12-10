@@ -764,8 +764,7 @@ class ReportDeadBodyPatch
         Main.ShowChangeMainRole.Clear();
 
         MeetingTimeManager.OnReportDeadBody();
-        Archivist.OnReportDeadBody();
-
+       
         // 全員分を作り直すが、前に送った名前と同じものは送らない(大人数の部屋で一度に送りすぎると、公式サーバーの不正対策でホストが切断される)
         Utils.NotifyRoles(isForMeeting: true, ForceLoop: true);
 

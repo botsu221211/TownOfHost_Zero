@@ -94,6 +94,7 @@ namespace TownOfHostY.Modules
                 }
             }
             Logger.Info($"DiscussionTime:{DiscussionTime}, VotingTime{VotingTime}", "MeetingTimeManager.OnReportDeadBody");
+            Archivist.OnReportDeadBody();
         }
     }
 }
