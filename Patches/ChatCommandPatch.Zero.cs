@@ -136,6 +136,13 @@ namespace TownOfHostY
                     Modules.TeamHope.Command(PlayerControl.LocalPlayer, args);
                     break;
 
+                // 確定役職(/force 役職名 でオン・もう一度でオフ)
+                case "/force":
+                case "/fc":
+                    canceled = true;
+                    Modules.ForcedRoles.Command(PlayerControl.LocalPlayer, args);
+                    break;
+
                 // ロビー投票(/map /gr で一覧 → /select で候補 → /vote で投票 → /ve で締め切り)
                 case "/map":
                     canceled = true;

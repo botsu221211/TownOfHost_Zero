@@ -142,6 +142,7 @@ namespace TownOfHostY.Roles
             }
 
             RemoveRolesWithoutPartner();
+            Modules.ForcedRoles.Apply(AssignRoleList, AssignCount); // TOH_Zero: 確定役職(/force)
             AssignRoleList.Sort();
             Logger.Info($"{string.Join(", ", AssignCount)}", "AssignCount");
             Logger.Info($"{string.Join(", ", AssignRoleList)}", "AssignRoleList");
