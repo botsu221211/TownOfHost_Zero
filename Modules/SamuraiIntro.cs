@@ -24,11 +24,11 @@ public static class SamuraiIntro
     private const float SkyIn = 0.3f, MarkAt = 0.35f, MarkIn = 0.4f, TitleAt = 0.6f, NameAt = 0.8f, TextIn = 0.25f;
     private const float SlashAt = 1.0f, SlashGrow = 0.1f, SlashFade = 0.55f, FlashFade = 0.3f;
     private const float MoonCutAngle = 28f, SplitAt = 0.12f, SplitTime = 0.9f;
-    // 乱れ斬り (10 回に 1 回・サムライのテストモード中は毎回): 月を何度も斬り、月が欠片に砕けて散る
-    private const float RareChance = 0.1f, RareChanceTest = 1f, RareGap = 0.11f;
+    // 乱れ斬り (10 回に 1 回): 月を何度も斬り、月が欠片に砕けて散る
+    private const float RareChance = 0.1f, RareGap = 0.11f;
     private const int RareCuts = 5;
-    // 切れ込み (それぞれ 10 回に 1 回・テストモード中は毎回): 斬る前から月に斬る線の切れ込みが入っている (ネタバレ)
-    private const float SpoilerChance = 0.1f, SpoilerChanceTest = 1f;
+    // 切れ込み (それぞれ 10 回に 1 回): 斬る前から月に斬る線の切れ込みが入っている (ネタバレ)
+    private const float SpoilerChance = 0.1f;
     private const int StarCount = 40, CurtainCount = 5, MoteCount = 18;
     private const float MarkAlpha = 0.6f;
     /// <summary>役職名の上の肩書き (おふざけ)。毎回この中から 1 つ選ぶ</summary>
@@ -162,8 +162,8 @@ public static class SamuraiIntro
         // 月 (右上)。斬るまでは切れ目のない 1 枚を出し、斬った瞬間に欠片へ替える (欠片を重ねると境目に細い切れ込みが見えるため)
         p.MoonSize = h * 0.26f;
         p.MoonPos = new Vector3(c.x + w * 0.32f, c.y + h * 0.26f, z - 0.05f);
-        p.Rare = UnityEngine.Random.value < (Roles.Neutral.Samurai.TestMode ? RareChanceTest : RareChance);
-        p.Spoiler = UnityEngine.Random.value < (Roles.Neutral.Samurai.TestMode ? SpoilerChanceTest : SpoilerChance);
+        p.Rare = UnityEngine.Random.value < RareChance;
+        p.Spoiler = UnityEngine.Random.value < SpoilerChance;
         var cuts = p.Rare ? RandomCuts(rng) : new[] { new Cut { Angle = MoonCutAngle, Offset = 0f } };
         p.MoonWhole = Quad(root, "MoonWhole", MoonTexture(_ => true), p.MoonPos.x, p.MoonPos.y, p.MoonPos.z, p.MoonSize, p.MoonSize, layer);
         BuildPieces(p, root, cuts, rng, layer);

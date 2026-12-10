@@ -130,18 +130,6 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     private const float ChargeTime = 3.0f, ChargeDelay = 0.12f, FullCharge = 0.93f;
     /// <summary>試合の始め・会議の後に刀を振れない秒数</summary>
     private const float ReadyDelay = 10f;
-    /// <summary>
-    /// ★テスト用 (あとで false に戻す): true の間は、必殺技が最初から何度でも使え、
-    /// サムライがいる試合は人数では終わらない (インポスターとサムライだけになっても続く)
-    /// </summary>
-    internal const bool TestMode = false;
-    /// <summary>テストモード中は、ホストを必ずサムライにする (役職を配る前に呼ぶ・設定でサムライが 0 人でも入る)</summary>
-    public static void ReserveHostForTest()
-    {
-        if (!TestMode || !AmongUsClient.Instance.AmHost || PlayerControl.LocalPlayer == null) return;
-        Modules.SelectRoles.Set(PlayerControl.LocalPlayer.PlayerId, CustomRoles.Samurai);
-        Logger.Info("テストモード: ホストをサムライにする", "Samurai");
-    }
     /// <summary>必殺技: 半径・キルボタン 2 回押しの間隔・斬るまでの間 (斬る人と斬られる人がその場で止まる)</summary>
     /// <summary>必殺技: 半径・溜め切った居合をさらに溜める秒数 (MoreRolesPlus と同じ。溜め切っただけでは必殺技にならないので、人混みで不意に撃たない)</summary>
     private const float UltRadius = 4f, UltChargeTime = 1.2f;
@@ -269,7 +257,7 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     private bool ultUsed, ultRunning;
 
     /// <summary>必殺技: 道を決めた (守の道を極めた・修羅に堕ちた) 後、1 試合に 1 回</summary>
-    private bool UltReady => TestMode || ((pathDone || fallen) && !ultUsed);
+    private bool UltReady => (pathDone || fallen) && !ultUsed;
     /// <summary>納刀して立ち止まっている秒数 (居合の溜め)</summary>
     private float ChargeSeconds => drawn ? 0f : Time.time - sheathedAt - ChargeDelay;
     /// <summary>必殺技の溜めができている (溜め切ってから、さらに UltChargeTime 溜めた)。次の居合が必殺技になる</summary>
@@ -974,7 +962,6 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     /// <summary>人数の判定 (CheckGameEndPatch) で呼ぶ。勝てる修羅がいれば単独勝利にする</summary>
     public static bool CheckWinByLivingPlayers()
     {
-        if (TestMode) return false;
         var winner = Instances.FirstOrDefault(s => s.CheckFallenWinReady());
         if (winner == null) return false;
         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Samurai);
@@ -984,7 +971,7 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
     }
 
     /// <summary>修羅に堕ちたサムライが生きている間は、クルーもインポスターも人数では勝てない (キル役として数える)</summary>
-    public static bool FallenAlive => (TestMode && Instances.Count > 0) || Instances.Any(s => s.fallen && s.Player != null && s.Player.IsAlive());
+    public static bool FallenAlive => Instances.Any(s => s.fallen && s.Player != null && s.Player.IsAlive());
 
     /******** 表示 ********/
     // 抜いている間は、全員の画面で名前に刀の印 (「刃」。⚔ は本編の文字に無く四角になる)
