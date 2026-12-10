@@ -207,9 +207,10 @@ public static class ZeroSettingUI
         CustomRoles.MadUnknown,
         CustomRoles.WaveCannon, // SuperNewRoles から移植
         CustomRoles.WaveCannonJackal, // SuperNewRoles から移植
-        CustomRoles.MadLaser,
+        CustomRoles.MadLaser, // ネタ役(非表示の時は入らない)
         CustomRoles.Blizzard,
         CustomRoles.Krampus,
+        CustomRoles.RiftKiller,
         CustomRoles.GingerMan,
         CustomRoles.FriedPotato,
         CustomRoles.MadFriedPotato,
@@ -219,6 +220,7 @@ public static class ZeroSettingUI
         CustomRoles.Santa, // SuperNewRoles から移植
         CustomRoles.Rudolph, // クリスマス役職(1月からネタ役)
         CustomRoles.Bestie,
+        CustomRoles.Caribou,
         CustomRoles.Reindeer,
         CustomRoles.Unconscious,
         CustomRoles.Zeus,
@@ -228,6 +230,8 @@ public static class ZeroSettingUI
         CustomRoles.Neet, // ExtremeRoles から移植
         CustomRoles.Stefinder, // SuperNewRoles から移植
         CustomRoles.Scarlet, // Nebula on the Ship から移植
+        CustomRoles.DepriveLover,
+        CustomRoles.Samurai, // MoreRolesPlus から移植
         CustomRoles.SignalAndCalling,
         CustomRoles.NoLimiter, // ネタ役(非表示の時は入らない)
         CustomRoles.FirstVictim, // ネタ役

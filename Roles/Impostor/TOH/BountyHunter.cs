@@ -184,6 +184,7 @@ public sealed class BountyHunter : RoleBase, IImpostor
     {
         if (Player.IsAlive())
         {
+            Player.ResetKillCooldown(); // 本家 2026.12.06 の修正: キルした時のキルクールのままにならないように
             Player.RpcResetAbilityCooldown();
             ChangeTimer = 0f;
         }

@@ -12,7 +12,7 @@ namespace TownOfHostY.Modules;
 /// 陣営ごとの勝率 (TOH_Zero)
 /// ・試合が終わるたびに、クルー・インポスター(マッド含む)・ニュートラルが「その試合にいたか」「勝ったか」を数えて、ホストの PC に保存する
 ///   人数(〜8人・9〜12人・13人〜)ごとにも分けて数える。ゲームバランスの調整に使う
-/// ・ホストが /teamstats (/陣営統計) と打つと、ホストにだけ出る
+/// ・/teamstats (/陣営統計・/ts) と打つと、打った人にだけ出る(だれでも使える。記録はホストの PC のもの)
 /// ・数える試合は統計(/stats)と同じ: 通常モード・4人以上・引き分け(廃村)以外
 /// </summary>
 public static class TeamStats
@@ -124,7 +124,7 @@ public static class TeamStats
         }
     }
 
-    /// <summary>/teamstats: 陣営ごとの勝率(ホストにだけ)</summary>
+    /// <summary>/teamstats: 陣営ごとの勝率(打った人にだけ)</summary>
     public static void Show(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;

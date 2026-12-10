@@ -145,7 +145,8 @@ public static class RoleCollection
     private static HashSet<CustomRoles> AllRoles
         => allRoles ??= CustomRoleManager.AllRolesInfo
             .Where(kv => kv.Value.CustomRoleType != CustomRoleTypes.Unit && !kv.Key.IsAddOn() && !kv.Key.IsOtherAddOn()
-                && kv.Key is not CustomRoles.GM and not CustomRoles.HASFox and not CustomRoles.HASTroll)
+                && kv.Key is not CustomRoles.GM and not CustomRoles.HASFox and not CustomRoles.HASTroll
+                && !Modules.JokeRoles.IsRetired(kv.Key))
             .Select(kv => kv.Key)
             .ToHashSet();
 

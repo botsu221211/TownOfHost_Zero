@@ -264,8 +264,30 @@ public static class LobbyVote
     private static void SetMap(byte id, string name)
     {
         if (Main.NormalOptions == null) return;
+        // 今の設定だけを書き換えると、本編のマップ選び(保存されたホストの設定・ロビーの絵・設定画面の選択)とずれて、
+        // 後からホストが手でマップを変えられなくなる。本編がマップを選んだ時と同じ所を全部そろえる
+        var gom = GameOptionsManager.Instance;
         Main.NormalOptions.MapId = id;
+        try
+        {
+            gom.CurrentGameOptions?.SetByte(ByteOptionNames.MapId, id);
+            if (gom.GameHostOptions != null)
+            {
+                gom.GameHostOptions.SetByte(ByteOptionNames.MapId, id);
+                gom.SaveNormalHostOptions();
+            }
+        }
+        catch (Exception ex) { Logger.Swallowed(ex); }
+        try { GameStartManager.Instance?.UpdateMapImage((MapNames)id); }
+        catch (Exception ex) { Logger.Swallowed(ex); }
+        // 設定画面が開いていたら、マップの選択もそろえる
+        try
+        {
+            foreach (var picker in UnityEngine.Object.FindObjectsOfType<GameOptionsMapPicker>())
+                picker.SelectMap(id);
+        }
+        catch (Exception ex) { Logger.Swallowed(ex); }
         GameManager.Instance?.LogicOptions?.SyncOptions();
-        Logger.Info($"マップを {name}({id}) にした", nameof(LobbyVote));
+        Logger.Info($"マップを {name}({id}) にした(ホストの保存設定・ロビーの絵もそろえた)", nameof(LobbyVote));
     }
 }

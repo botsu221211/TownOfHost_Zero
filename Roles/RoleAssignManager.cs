@@ -142,6 +142,7 @@ namespace TownOfHostY.Roles
             }
 
             RemoveRolesWithoutPartner();
+            Modules.ForcedRoles.Apply(AssignRoleList, AssignCount); // TOH_Zero: 確定役職(/force)
             AssignRoleList.Sort();
             Logger.Info($"{string.Join(", ", AssignCount)}", "AssignCount");
             Logger.Info($"{string.Join(", ", AssignRoleList)}", "AssignRoleList");
@@ -185,6 +186,19 @@ namespace TownOfHostY.Roles
                         Logger.Info($"{role} の代わりに {replacement} を引き直しました", "AssignRoleList");
                     }
                 }
+                // デプラバー: ラバーズが出ない試合では外して引き直す
+                if (AssignRoleList.Contains(CustomRoles.DepriveLover) && !Neutral.DepriveLover.CanAssign(AssignRoleList))
+                {
+                    var removed = AssignRoleList.RemoveAll(r => r == CustomRoles.DepriveLover);
+                    changed = true;
+                    Logger.Info($"DepriveLover はラバーズが出ないので外しました ({removed}人)", "AssignRoleList");
+                    for (int i = 0; i < removed; i++)
+                    {
+                        var replacement = DrawReplacement(CustomRoles.DepriveLover.GetAssignRoleType(), CustomRoles.DepriveLover);
+                        if (replacement != null) AssignRoleList.Add(replacement.Value);
+                        Logger.Info($"DepriveLover の代わり: {replacement?.ToString() ?? "普通の役職"}", "AssignRoleList");
+                    }
+                }
                 if (!changed) break;
             }
         }
@@ -207,6 +221,7 @@ namespace TownOfHostY.Roles
                 if (role.GetAssignRoleType() != type) continue;
                 if (AssignRoleList.Count(r => r == role) >= role.GetAssignCount()) continue;
                 if (RequiredPartners.TryGetValue(role, out var partners) && !partners.Any(p => AssignRoleList.Contains(p))) continue;
+                if (role == CustomRoles.DepriveLover && !Neutral.DepriveLover.CanAssign(AssignRoleList)) continue;
                 candidates.Add((role, chance));
             }
             if (candidates.Count == 0) return null;

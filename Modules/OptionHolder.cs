@@ -992,6 +992,7 @@ public static class Options
             .SetGameMode(customGameMode);
 
         spawnOption.IsJoke = Modules.JokeRoles.IsJoke(role);
+        if (Modules.JokeRoles.IsRetired(role)) spawnOption.SetHidden(true);
         spawnOption.IsVanillaRole = Modules.VanillaRoles.IsVanilla(role);
         spawnOption.IsWerewolfExcluded = tab != TabGroup.Addons && Modules.WerewolfMode.IsExcluded(role);
         CustomRoleSpawnChances.Add(role, spawnOption);

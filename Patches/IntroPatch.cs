@@ -26,6 +26,7 @@ class SetUpRoleTextPatch
     public static void Apply(IntroCutscene __instance)
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        Modules.SamuraiIntro.TryPlay(__instance);
         _ = new LateTask(() =>
         {
             // 覚醒前の覚醒役職は、イントロもクルーメイト(?)

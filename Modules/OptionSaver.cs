@@ -146,7 +146,7 @@ public static class OptionSaver
         try
         {
             var jsonString = JsonSerializer.Serialize(GenerateSingleOptionsData(), new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(OptionSaverFileInfo.FullName, jsonString);
+            SafeFile.WriteAllText(OptionSaverFileInfo.FullName, jsonString); // Zero: 途中で落ちても壊れないように
         }
         catch (Exception ex)
         {
@@ -167,7 +167,7 @@ public static class OptionSaver
         {
             var presetFilePath = GetPresetFilePath(presetIndex);
             var jsonString = JsonSerializer.Serialize(GeneratePresetData(presetIndex), new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(presetFilePath, jsonString);
+            SafeFile.WriteAllText(presetFilePath, jsonString); // Zero: 途中で落ちても壊れないように
         }
         catch (Exception ex)
         {
@@ -187,8 +187,23 @@ public static class OptionSaver
     /// <summary>現在のオプションをjsonファイルに保存</summary>
     public static void Save()
     {
+        // Zero: 保存したファイルを読み込む前に保存すると、初期値でファイルを上書きしてしまう(起動のたびに設定が消える原因)
+        if (!loaded)
+        {
+            if (!warnedEarlySave)
+            {
+                warnedEarlySave = true;
+                logger.Warn($"設定の読み込み前に保存しようとしたので止めました\n{Environment.StackTrace}");
+            }
+            return;
+        }
         SaveSingleOptions();
         SaveAllPresets();
+        // Zero: 保存した件数をログに出す (設定が消えた時に、いつ何を保存したか追えるように)
+        if (AmongUsClient.Instance == null || AmongUsClient.Instance.AmHost)
+            logger.Info($"設定を保存 (プリセット {OptionItem.CurrentPreset + 1}・全 {OptionItem.AllOptions.Count} 件)");
+        else
+            logger.Info("ホストではないので設定を保存しませんでした");
     }
 
     /// <summary>シングルオプションをjsonファイルから読み込み</summary>
@@ -201,21 +216,15 @@ public static class OptionSaver
             return;
         }
 
-        try
+        // Zero: 本体が壊れていたら控え(.bak)から読む。どちらも読めない時だけ初期値で上書きする
+        if (SafeFile.TryRead(OptionSaverFileInfo.FullName, json => JsonSerializer.Deserialize<SerializableSingleOptionsData>(json), out var data, out _))
         {
-            var jsonString = File.ReadAllText(OptionSaverFileInfo.FullName);
-            if (jsonString.Length <= 0)
-            {
-                logger.Info("シングルオプションデータが空のためデフォルト値を保存");
-                SaveSingleOptions();
-                return;
-            }
-
-            LoadSingleOptionsData(JsonSerializer.Deserialize<SerializableSingleOptionsData>(jsonString));
+            LoadSingleOptionsData(data);
+            logger.Info($"シングルオプションを読み込み ({data.SingleOptions?.Count ?? 0} 件)");
         }
-        catch (Exception ex)
+        else
         {
-            logger.Warn($"シングルオプションの読み込みに失敗しました。デフォルト値で上書きします: {ex.Message}");
+            logger.Warn("シングルオプションを読み込めませんでした。デフォルト値で上書きします");
             SaveSingleOptions();
         }
     }
@@ -231,21 +240,15 @@ public static class OptionSaver
             return;
         }
 
-        try
+        // Zero: 本体が壊れていたら控え(.bak)から読む。どちらも読めない時だけ初期値で上書きする
+        if (SafeFile.TryRead(presetFilePath, json => JsonSerializer.Deserialize<SerializablePresetData>(json), out var data, out _))
         {
-            var jsonString = File.ReadAllText(presetFilePath);
-            if (jsonString.Length <= 0)
-            {
-                logger.Info($"Preset {presetIndex} が空のためデフォルト値を保存");
-                SavePreset(presetIndex);
-                return;
-            }
-
-            LoadPresetData(presetIndex, JsonSerializer.Deserialize<SerializablePresetData>(jsonString));
+            LoadPresetData(presetIndex, data);
+            logger.Info($"Preset {presetIndex} を読み込み ({data.PresetOptions?.Count ?? 0} 件)");
         }
-        catch (Exception ex)
+        else
         {
-            logger.Warn($"Preset {presetIndex} の読み込みに失敗しました: {ex.Message}");
+            logger.Warn($"Preset {presetIndex} を読み込めませんでした。デフォルト値で上書きします");
             SavePreset(presetIndex);
         }
     }
@@ -264,7 +267,10 @@ public static class OptionSaver
     {
         LoadSingleOptions();
         LoadAllPresets();
+        loaded = true;
     }
+    private static bool loaded;
+    private static bool warnedEarlySave;
 
     /// <summary>プリセットファイルパスを取得</summary>
     private static string GetPresetFilePath(int presetIndex)

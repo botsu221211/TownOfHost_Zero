@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using HarmonyLib;
 using UnityEngine;
@@ -125,19 +126,22 @@ public static class BugReport
             {
                 var (log, logName, note) = ReadLog(from, to, phase);
                 using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-                using var form = new MultipartFormDataContent();
-                form.Add(new StringContent(text), "text");
-                form.Add(new StringContent(reporter), "reporter");
-                form.Add(new StringContent(by), "by");
-                form.Add(new StringContent($"TOH_Zero v{Main.PluginVersion}"), "version");
-                form.Add(new StringContent(phase + note), "phase");
-                form.Add(new StringContent(map), "map");
-                form.Add(new StringContent(mode), "mode");
-                form.Add(new StringContent(players), "players");
+                using var form = NewForm();
+                AddField(form, "text", text);
+                AddField(form, "reporter", reporter);
+                AddField(form, "by", by);
+                AddField(form, "version", $"TOH_Zero v{Main.PluginVersion}");
+                AddField(form, "phase", phase + note);
+                AddField(form, "map", map);
+                AddField(form, "mode", mode);
+                AddField(form, "players", players);
                 if (log != null)
                 {
-                    form.Add(new StringContent(logName), "logname");
-                    form.Add(new ByteArrayContent(log), "log", logName);
+                    AddField(form, "logname", logName);
+                    var file = new ByteArrayContent(log);
+                    file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                    file.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data") { Name = Quote("log"), FileName = Quote(logName) };
+                    form.Add(file);
                 }
                 using var req = new HttpRequestMessage(HttpMethod.Post, Url) { Content = form };
                 req.Headers.Add("X-TOHZ-Report-Key", Key);
@@ -153,6 +157,24 @@ public static class BugReport
                 results.Enqueue((to_, $"送れませんでした: {ex.GetType().Name} {ex.Message}", false));
             }
         });
+    }
+
+    // .NET の MultipartFormDataContent は name=text のように名前を "" で囲まず、boundary は "" で囲む。
+    // Cloudflare の Worker (request.formData()) はこれを読めずに 400 を返すので、ふつうの形 (name="text"・boundary=...) で送る
+    private static MultipartFormDataContent NewForm()
+    {
+        var boundary = "----TOHZero" + Guid.NewGuid().ToString("N");
+        var form = new MultipartFormDataContent(boundary);
+        form.Headers.Remove("Content-Type");
+        form.Headers.TryAddWithoutValidation("Content-Type", "multipart/form-data; boundary=" + boundary);
+        return form;
+    }
+    private static string Quote(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+    private static void AddField(MultipartFormDataContent form, string name, string value)
+    {
+        var c = new StringContent(value ?? "", System.Text.Encoding.UTF8);
+        c.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data") { Name = Quote(name) };
+        form.Add(c);
     }
 
     /// <summary>ログの範囲を読む(裏のスレッド)。大きすぎる時は圧縮する</summary>

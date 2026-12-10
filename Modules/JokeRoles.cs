@@ -20,7 +20,18 @@ public static class JokeRoles
         CustomRoles.ChainShifter,
         CustomRoles.Vampire,
         CustomRoles.Thief,
+        CustomRoles.MadGuesser,
+        CustomRoles.MadLaser,
     };
+
+    /// <summary>
+    /// リストラした役職: 設定画面に出ず、どのモードでも抽選されない(本家の役職はファイルを残したまま止める)
+    /// </summary>
+    public static readonly HashSet<CustomRoles> RetiredRoles = new()
+    {
+        CustomRoles.MadBrackOuter,
+    };
+    public static bool IsRetired(CustomRoles role) => RetiredRoles.Contains(role);
 
     /// <summary>
     /// 期間限定の役職: 12月は普通の役職、1月からはネタ役(MOD を起動した日で決まる)
@@ -51,8 +62,8 @@ public static class JokeRoles
 
     public static bool IsJoke(CustomRoles role) => Roles.Contains(role);
 
-    /// <summary>今は使えないネタ役か(非表示の時のネタ役)</summary>
-    public static bool IsDisabled(CustomRoles role) => !Visible && IsJoke(role);
+    /// <summary>今は使えないネタ役か(非表示の時のネタ役・リストラした役職)</summary>
+    public static bool IsDisabled(CustomRoles role) => IsRetired(role) || (!Visible && IsJoke(role));
 
     public static void SetVisible(bool visible)
     {

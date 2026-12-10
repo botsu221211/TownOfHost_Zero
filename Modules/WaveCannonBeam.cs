@@ -54,7 +54,7 @@ public sealed class WaveCannonBeam
 
     private static readonly List<WaveCannonBeam> All = new();
     /// <summary>チャージ中かビーム中の波動砲があるか(名前を全員分送り直す必要があるか)</summary>
-    public static bool AnyActive => All.Any(b => b.IsActive);
+    public static bool AnyActive => All.Any(b => b.IsActive) || Roles.Neutral.Samurai.NamesActive;
 
     public WaveCannonBeam(PlayerControl owner, Func<float> chargeTime, Func<float> beamTime, Func<PlayerControl, bool> canHit, Action<bool> onFinished, string beamColor = "#00CFFF", string warnName = "波動砲")
     {
@@ -201,6 +201,8 @@ public sealed class WaveCannonBeam
             if (!canHit(target)) continue;
             // 期間限定(クリスマス): ラバーズは爆破でしか死なない
             if (Christmas.LoversBombOnly && Christmas.IsProtectedLover(target)) continue;
+            // 抜刀中のサムライは刀で受ける
+            if (Roles.Neutral.Samurai.TryBlockBeam(target, myPos)) continue;
 
             var state = PlayerState.GetByPlayerId(target.PlayerId);
             state.DeathReason = CustomDeathReason.Evaporation;
@@ -221,6 +223,8 @@ public sealed class WaveCannonBeam
     {
         name = null;
         if (isForMeeting || target == null) return false;
+        // サムライの必殺技の演出も同じ仕組みで名前を置き換える
+        if (Roles.Neutral.Samurai.TryGetUltName(seer, target, out name)) return true;
         var beam = All.FirstOrDefault(b => b.IsActive && b.owner != null && b.owner.PlayerId == target.PlayerId);
         if (beam == null) return false;
         name = beam.BuildName(seer);
@@ -250,6 +254,20 @@ public sealed class WaveCannonBeam
         string s = roleName + "\r\n" + picture;
         if (lower != "") s = "\n" + s + "<line-height=85%>\r\n " + lower + "</line-height>";
         return "<line-height=85%>" + s + "\r\n";
+    }
+
+    /// <summary>
+    /// 撃っている本人の画面の、名前の下の文字。ビームの絵の高さは下の文字が 1 行だけの時に合わせてあるので、
+    /// ほかの下の文字 (ペットのクールダウンなど) は出さず、TownOfHost-Pko と同じ大きさの 1 行にする (行が増えると本人の画面だけビームがずれる)。
+    /// 撃っていない時 (サムライの必殺技など) は今までの文字のまま
+    /// </summary>
+    public static string SelfLower(PlayerControl seer, string normal)
+    {
+        var beam = All.FirstOrDefault(b => b.IsActive && b.owner != null && seer != null && b.owner.PlayerId == seer.PlayerId);
+        if (beam == null) return normal;
+        return beam.Now == State.Charging
+            ? $"<size=100%><color=#ff0000>チャージ中... {beam.RemainingSeconds}s</color></size>"
+            : "<size=60%><color=#00CFFF>発射中！</color></size>";
     }
 
     private string BuildName(PlayerControl seer)

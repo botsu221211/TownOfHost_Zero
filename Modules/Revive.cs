@@ -18,6 +18,7 @@ namespace TownOfHostY.Modules;
 /// 本編の決まりで直せないこと(TownOfHost_L の作者が実機で確認):
 /// ・生き返った本人の画面は、インポスター系の役職ならその場で戻るが、クルー系の役職は次の会議まで
 ///   幽霊のボタンと「死亡した」の見出しが残り、通報ボタンも出ない
+///   (壁もすり抜けて歩ける。TOH_Zero では本人の画面でだけ一度インポスターにしてから戻す: ReviveCrewClient。実機で確かめ中)
 /// ・死体を消す RPC が無いので、ほかの人の画面には死体が残る(ホストの画面では消す)。生き返った人の死体は通報できないようにする
 /// 会議・追放の演出の間と会議明けの直後は行わず、予約しておいて安全になった所で 1 人ずつ行う。
 /// 生き返らせた直後(SetRole が落ち着く前)に会議を開くと客の会議の画面が壊れるので、その間の通報は止める。
@@ -160,7 +161,13 @@ public static class Revive
             if (viewer == null || viewer.Data == null || viewer.Data.Disconnected || CustomNetObject.Is(viewer)) continue;
             var clientId = viewer.GetClientId();
             if (clientId == -1) continue;
-            try { pc.RpcSetRoleDesync(LivingRole(pc, viewer), clientId); }
+            try
+            {
+                var living = LivingRole(pc, viewer);
+                if (viewer.PlayerId == pc.PlayerId && !pc.AmOwner && !IsImpostorType(living))
+                    ReviveCrewClient(pc, clientId, living, gen);
+                else pc.RpcSetRoleDesync(living, clientId);
+            }
             catch (System.Exception ex) { Logger.Exception(ex, nameof(Revive)); }
         }
 
@@ -194,6 +201,34 @@ public static class Revive
             Utils.NotifyRoles(ForceLoop: true);
             Utils.SendMessageAutoSplit($"{Moderator.PlainName(pc)} が生き返りました。", true, Title);
         }, 0.2f, "Revive_Data");
+    }
+
+    private static bool IsImpostorType(RoleTypes role)
+        => role is RoleTypes.Impostor or RoleTypes.Shapeshifter or RoleTypes.Phantom or RoleTypes.Viper;
+
+    /// <summary>
+    /// クルー系の役職で生き返った本人の画面: 本編の客はクルー系の SetRole では幽霊から戻らず、
+    /// 次の会議まで壁をすり抜けて歩ける・幽霊のボタンが残る。インポスター系の SetRole なら戻るので、
+    /// 本人の画面でだけ一度インポスターにしてから、1 秒後に本当の役職に戻す。
+    /// その間に本物のインポスターが仲間に見えないよう、本人の画面では先にクルーに見せておく(会議明けの配り直しで元に戻る)
+    /// </summary>
+    private static void ReviveCrewClient(PlayerControl pc, int clientId, RoleTypes living, int gen)
+    {
+        foreach (var imp in Main.AllPlayerControls)
+        {
+            if (imp == null || imp.PlayerId == pc.PlayerId || CustomNetObject.Is(imp) || !Roles.Crewmate.GuardDog.IsRealImpostorSide(imp)) continue;
+            imp.RpcSetRoleDesync(RoleTypes.Crewmate, clientId);
+        }
+        pc.RpcSetRoleDesync(RoleTypes.Impostor, clientId);
+        Logger.Info($"{pc.GetNameWithRole()}: 本人の画面で幽霊から戻すため、一度インポスターにする", nameof(Revive));
+        _ = new LateTask(() =>
+        {
+            if (gen != generation || pc == null || pc.Data == null || pc.Data.Disconnected || !pc.IsAlive() || !GameStates.IsInGame) return;
+            if (MeetingHud.Instance || ExileController.Instance) return; // 会議明けの配り直しに任せる
+            pc.RpcSetRoleDesync(living, clientId);
+            pc.RpcResetAbilityCooldown();
+            Logger.Info($"{pc.GetNameWithRole()}: 本人の画面の役職を {living} に戻した", nameof(Revive));
+        }, BetweenRevives, "Revive_CrewClient");
     }
 
     /// <summary>生きている pc を viewer の画面でどの役職に見せるか(試合の始めの配り方と同じ決まり)</summary>

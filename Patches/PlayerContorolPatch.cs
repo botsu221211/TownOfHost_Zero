@@ -156,13 +156,14 @@ class CheckMurderPatch
             float minTime = Mathf.Max(0.02f, AmongUsClient.Instance.Ping / 1000f * 6f); //※AmongUsClient.Instance.Pingの値はミリ秒(ms)なので÷1000
             //TimeSinceLastKillに値が保存されていない || 保存されている時間がminTime以上 => キルを許可
             //↓許可されない場合
-            if (TimeSinceLastKill.TryGetValue(killer.PlayerId, out var time) && time < minTime)
+            if (TimeSinceLastKill.TryGetValue(killer.PlayerId, out var time) && time < minTime && !Roles.Neutral.Samurai.IgnoreRapidKillGuard(killer))
             {
                 Logger.Info("前回のキルからの時間が早すぎるため、キルをブロックしました。", "CheckMurder");
                 return false;
             }
         }
         TimeSinceLastKill[killer.PlayerId] = 0f;
+        if (!killerMyselfInvoke && Roles.Neutral.Samurai.BlockKillInDuel(killer, target)) return false; // Zero: サムライと立ち合い中は舌の一撃・口で受ける
 
         // HideAndSeek_キルボタンが使用可能か
         if ((Options.CurrentGameMode == CustomGameMode.HideAndSeek || Options.IsStandardHAS) && Options.HideAndSeekKillDelayTimer > 0)
@@ -500,6 +501,7 @@ public static class PlayerControlCheckVanishPatch
             writer.Write(true);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
+        Modules.PhantomButtonFix.ScheduleResend(phantom); // Zero: 連打でボタンが消えないように、少し後にもう一度送る
     }
     private static void SendVanishToSelfOnly(PlayerControl phantom)
     {

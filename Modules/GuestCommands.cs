@@ -27,12 +27,13 @@ public static class GuestCommands
         ("GuestCmdCo", new[] { "/co", "/cl", "/colist" }),
         ("GuestCmdAdd", new[] { "/add", "/追加" }),
         ("GuestCmdKillFlash", new[] { "/killflash", "/kf" }),
-        ("GuestCmdVote", new[] { "/vote" }),
+        ("GuestCmdVote", new[] { "/vote", "/vt" }),
         ("GuestCmdRoleCollection", new[] { "/rc", "/rolecollection", "/rolescollection" }),
-        ("GuestCmdAward", new[] { "/award", "/awards" }),
-        ("GuestCmdStats", new[] { "/stats", "/stat", "/統計" }),
+        ("GuestCmdAward", new[] { "/award", "/awards", "/aw" }),
+        ("GuestCmdStats", new[] { "/stats", "/stat", "/統計", "/st" }),
         ("GuestCmdTeamHope", new[] { "/hp", "/hope" }),
-        ("GuestCmdGuide", new[] { "/guide", "/はじめて" }),
+        ("GuestCmdGuide", new[] { "/guide", "/はじめて", "/g" }),
+        ("GuestCmdTeamStats", new[] { "/teamstats", "/陣営統計", "/ts" }),
     };
     private static readonly Dictionary<string, OptionItem> Options = new();
 

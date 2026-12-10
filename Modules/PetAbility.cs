@@ -19,7 +19,7 @@ public static class PetAbility
 {
     /// <summary>クールダウンがこれ以上なら「今は使えない」</summary>
     public const float Unusable = 255f;
-    private const float MinInterval = 0.5f; // 連打対策
+    private const float MinInterval = 0.25f; // 連打対策 (サムライの斬り・回避が遅れて感じないように短め)
     private const string DefaultPetId = "pet_test"; // 紫のペット
 
     public static OptionItem AutoGrantPet;
@@ -51,6 +51,8 @@ public static class PetAbility
         wasInTask = false;
     }
 
+    /// <summary>ペットで能力を使う役職か(サムライの立ち合いで使う)</summary>
+    public static bool HasPetRole(PlayerControl pc) => PetRole(pc) != null;
     private static RoleBase PetRole(PlayerControl pc)
     {
         var role = pc?.GetRoleClass();
@@ -89,6 +91,7 @@ public static class PetAbility
         if (!GameStates.IsInTask || GameStates.IsMeeting || ExileController.Instance != null) return;
         if (pc.inVent || pc.inMovingPlat || pc.onLadder || pc.walkingToVent) return;
         var role = PetRole(pc);
+        if (role == null && Roles.Neutral.Samurai.TryCounterByPet(pc)) return; // Zero: サムライと立ち合っている人はペットで反撃
         if (role == null) return;
 
         if (lastPet.TryGetValue(pc.PlayerId, out var last) && Now - last < MinInterval) return;
@@ -123,7 +126,7 @@ public static class PetAbility
             if ((RpcCalls)callId != RpcCalls.Pet || !AmongUsClient.Instance.AmHost || GameStates.IsLobby) return;
             var pc = __instance.myPlayer;
             if (pc == null || pc.AmOwner) return;
-            if (PetRole(pc) != null && GameStates.IsInTask)
+            if ((PetRole(pc) != null || Roles.Neutral.Samurai.CanCounterByPet(pc)) && GameStates.IsInTask)
             {
                 // 撫でたまま動けなくならないように、撫でるのをすぐやめさせる
                 CancelPet(__instance);

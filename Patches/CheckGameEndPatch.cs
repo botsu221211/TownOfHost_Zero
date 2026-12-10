@@ -198,6 +198,8 @@ namespace TownOfHostY
 
                     // トナカイ側(プレゼントしたサンタを含む): トナカイの勝利なら勝者に、ほかの勝利ならサンタは勝てない
                     Reindeer.OnGameEnd(CustomWinnerHolder.WinnerTeam);
+                    // デプラバー: ラバーズを奪われて死んだ人も、ラバーズと一緒に勝てる(設定)
+                    DepriveLover.OnGameEnd();
                     //確定敗北陣営
                     foreach (var pc in Main.AllPlayerControls)
                     {
@@ -466,6 +468,11 @@ namespace TownOfHostY
                     reason = GameOverReason.ImpostorsByKill;
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lovers);
                 }
+                else if (Roles.Neutral.Samurai.CheckWinByLivingPlayers()) //修羅に堕ちたサムライの単独勝利
+                {
+                    reason = GameOverReason.ImpostorsByKill;
+                }
+                else if (Roles.Neutral.Samurai.FallenAlive) return false; //堕ちたサムライが生きている間は、人数ではどこも勝てない
                 else if (Jackal == 0 && Pirate == 0 && Fox == 0 && Reindeer == 0 && Zeus == 0 && Crew <= Imp) //インポスター勝利
                 {
                     reason = GameOverReason.ImpostorsByKill;

@@ -259,6 +259,7 @@ class SelectRolesPatch
         }
         RpcSetRoleReplacer.StartReplace(senders);
 
+        Roles.Neutral.Samurai.ReserveHostForTest();
         RoleAssignManager.SelectAssignRoles();
 
         var assignRoleList = RoleAssignManager.GetAssignRoleList();

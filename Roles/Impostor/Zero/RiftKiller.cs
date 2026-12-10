@@ -17,7 +17,7 @@ namespace TownOfHostY.Roles.Impostor
                 CustomRoles.RiftKiller,
                 () => RoleTypes.Phantom,
                 CustomRoleTypes.Impostor,
-                (int)Options.offsetId.ImpY + 3000,
+                (int)Options.offsetId.ImpY + 3100,
                 SetupOptionItem,
                 "リフトキラー"
             );
