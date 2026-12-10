@@ -61,7 +61,7 @@ public sealed class WaveCannon : RoleBase, IImpostor
             .SetValueFormat(OptionFormat.Seconds);
         OptionChargeTime = FloatOptionItem.Create(RoleInfo, 12, OptionName.WaveCannonChargeTime, new(0.5f, 15f, 0.5f), 3f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        OptionSyncKillCooldown = BooleanOptionItem.Create(RoleInfo, 13, OptionName.WaveCannonSyncKillCooldown, false, false);
+        OptionSyncKillCooldown = BooleanOptionItem.Create(RoleInfo, 13, OptionName.WaveCannonSyncKillCooldown, true, false);
     }
 
     public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();

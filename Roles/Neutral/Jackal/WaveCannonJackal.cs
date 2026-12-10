@@ -79,7 +79,7 @@ public sealed class WaveCannonJackal : RoleBase, IKiller, ISchrodingerCatOwner
             .SetValueFormat(OptionFormat.Seconds);
         OptionChargeTime = FloatOptionItem.Create(RoleInfo, 15, OptionName.WaveCannonChargeTime, new(0.5f, 15f, 0.5f), 3f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        OptionSyncKillCooldown = BooleanOptionItem.Create(RoleInfo, 16, OptionName.WaveCannonSyncKillCooldown, false, false);
+        OptionSyncKillCooldown = BooleanOptionItem.Create(RoleInfo, 16, OptionName.WaveCannonSyncKillCooldown, true, false);
     }
 
     public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
