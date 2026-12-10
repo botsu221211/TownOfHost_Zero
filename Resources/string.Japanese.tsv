@@ -247,7 +247,7 @@ Detector	ディテクター
 Rabbit	ラビット
 VentManager	ベントマネージャー
 NiceGuesser	ナイスゲッサー
-Accuser 糾弾者
+Accuser	糾弾者
 	
 CustomCrewmateInfo	あんな能力も使えるようになりました
 NiceWatcherInfo	みんなの投票に目を光らせよう
@@ -303,7 +303,7 @@ VentManagerInfo	ベント、ベント、ベント！
 NiceGuesserInfo	推測して撃ち抜こう
 NormalDetectiveInfo	情報収集。殺人事件解決。
 NormalJudgeInfo	会議で裁きを下そう。
-AccuserInfo その罪を問いただせ
+AccuserInfo	その罪を問いただせ
 	
 CustomCrewmateInfoLong	ホストが設定した属性を持つクルーメイト。
 NiceWatcherInfoLong	(クルー陣営):\n全員の投票先を見ることができる。
@@ -357,7 +357,7 @@ DetectorInfoLong	[クルー陣営]\n設定タスク量を完了すると、死�
 RabbitInfoLong	[クルー陣営]\n設定タスク完了すると、タスクを1つ完了させる毎にその時のランダムな1インポスターがどの方向にいるかが矢印で5秒間表示される。\nタスク全完了後もカウントされないタスクが発生し、完了するごとに能力を使用できる。
 VentManagerInfoLong	[クルー陣営]\nベントを掃除しよう。ただそれだけ。
 NiceGuesserInfoLong	(クルー陣営):\n会議中に他のプレイヤーの役職を当てる事でそのプレイヤーを死亡(死因:射殺)させることができる。\nなお役職の推測をミスした場合、自身が死亡(死因:誤爆)する。
-AccuserInfoLong [クルー陣営]\n会議で自投票で能力発動。\n1度でもキルをしている人に投票すると投票先の人の役職を全体に公開する。
+AccuserInfoLong	[クルー陣営]\n会議で自投票で能力発動。\n1度でもキルをしている人に投票すると投票先の人の役職を全体に公開する。
 	
 # ニュートラル役職	
 	
@@ -920,8 +920,8 @@ RabbitRedistributionShortTasks	再配布されるショートタスク数
 ElderDiaInLife	寿命で死亡する
 ElderLifetime	寿命までの秒数
 ElderTimeMoveMeeting	会議中も寿命までの時間をカウントする
-AccuserUses 能力使用回数
-AccuserDieOnFail 能力を不発した時死亡する
+AccuserUses	能力使用回数
+AccuserDieOnFail	能力を不発した時死亡する
 	
 # オプション:ニュートラル設定	
 	
@@ -1180,7 +1180,7 @@ HideGameSettings	ゲーム設定を隠す
 HideGameSettingsInfoLong	ゲーム設定を参加者に見せないようにする機能。\n参加者から送信されるコマンドでは現在のゲーム設定を秘匿したりする。
 RoleOptions	役職設定
 ModeOptions	モード設定
-AutoDisplayLastResult　  自動的に試合結果を表示
+AutoDisplayLastResult	自動的に試合結果を表示
 AutoDisplayKillLog	自動的にキルログを表示
 VoteMode	投票モード
 VoteModeInfoLong	各自の投票に応じて設定した投票先に変更する機能。
