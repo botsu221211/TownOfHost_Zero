@@ -210,6 +210,7 @@ public static class ZeroSettingUI
         CustomRoles.MadLaser, // ネタ役(非表示の時は入らない)
         CustomRoles.Blizzard,
         CustomRoles.Krampus,
+        CustomRoles.RiftKiller,
         CustomRoles.GingerMan,
         CustomRoles.FriedPotato,
         CustomRoles.MadFriedPotato,
