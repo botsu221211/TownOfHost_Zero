@@ -35,7 +35,8 @@ public static class RoleButtonImages
         [CustomRoles.Jackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JackalAbility.png") },
         [CustomRoles.Stefinder] = new[] { (Slot.Kill, "Button.StefinderKill.png") },
         [CustomRoles.Bestie] = new[] { (Slot.Kill, "Button.BestieKill.png") },
-        [CustomRoles.Samurai] = new[] { (Slot.Kill, "Button.SamuraiKill.png"), (Slot.Pet, "Button.SamuraiPet.png") },
+        // キルとペットは刀の絵、ファントムはトゲトゲの絵 (ファントムに絵を入れないと本編の赤いファントムの絵が出る)
+        [CustomRoles.Samurai] = new[] { (Slot.Kill, "Button.SamuraiKill.png"), (Slot.Pet, "Button.SamuraiKill.png"), (Slot.Ability, "Button.SamuraiAbility.png") },
     };
 
     // ボタンごとの元の絵(差し替える前の絵)

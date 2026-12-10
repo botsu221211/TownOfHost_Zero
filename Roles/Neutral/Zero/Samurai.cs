@@ -292,6 +292,8 @@ public sealed partial class Samurai : RoleBase, IKiller, IAdditionalWinner
         text = drawn ? "斬る" : "居合";
         return true;
     }
+    // ファントムのボタンの文字 (本編の役職の名前から引くと、ホストの画面で「INVALID」になる)
+    public override string GetAbilityButtonText() => drawn ? "踏み込み" : "抜刀";
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         info.DoKill = false;
