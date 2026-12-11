@@ -79,7 +79,8 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
   - エスカレーショナー/Escalation Gamemode・シンクロカラーモード/twin,50-50,clone Gamemode
 
 ## 移植クレジット (TOH_Zero)
- 
+- MoreRolesPlus
+  - サムライを移植
 - TownOfHost-Pko
   - ペットを撫でて能力を使う仕組み・ペットの自動付与
   - /h r の役職説明の見せ方
