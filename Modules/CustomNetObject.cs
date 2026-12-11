@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using HarmonyLib;
+using Il2CppInterop.Runtime;
 using Hazel;
 using InnerNet;
 using UnityEngine;
@@ -390,20 +392,38 @@ public sealed class CustomNetObject
     // ---- 3. 見た目 ----
 
     // ホストの外見を一瞬だけ絵の名前と体の色に書き換えて送り、ダミーをホストに変身させてから外見を戻す(1 つの包みで)
+    private static int nameOffset = -1;
+    /// <summary>外見の PlayerName の欄のアドレス</summary>
+    private static IntPtr NameSlot(NetworkedPlayerInfo.PlayerOutfit outfit)
+    {
+        if (nameOffset < 0)
+        {
+            var field = (IntPtr)AccessTools.Field(typeof(NetworkedPlayerInfo.PlayerOutfit), "NativeFieldInfoPtr_PlayerName").GetValue(null);
+            nameOffset = (int)IL2CPP.il2cpp_field_get_offset(field);
+        }
+        return outfit.Pointer + nameOffset;
+    }
+
     private void SendSprite(float now, bool first)
     {
         var client = AmongUsClient.Instance;
         var lp = PlayerControl.LocalPlayer;
         var outfit = lp.Data.Outfits[PlayerOutfitType.Default];
-        string name = outfit.PlayerName, hat = outfit.HatId, skin = outfit.SkinId, pet = outfit.PetId, visor = outfit.VisorId;
+        string hat = outfit.HatId, skin = outfit.SkinId, pet = outfit.PetId, visor = outfit.VisorId;
         int color = outfit.ColorId;
 
+        // 名前は文字列を作り直さずに、元の文字列そのものへ戻す (作り直した文字列が GC に消されて、名前が「Untagged」や壊れた文字になることがあった)
+        var slot = NameSlot(outfit);
+        var origName = Marshal.ReadIntPtr(slot);
+        var origPin = IL2CPP.il2cpp_gchandle_new(origName, false);
+        var spriteName = IL2CPP.ManagedStringToIl2Cpp(SpriteNamePrefix + Sprite);
+        var spritePin = IL2CPP.il2cpp_gchandle_new(spriteName, false);
         var w = MessageWriter.Get(SendOption.Reliable);
         try
         {
             w.StartMessage(5);
             w.Write(client.GameId);
-            outfit.PlayerName = SpriteNamePrefix + Sprite;
+            IL2CPP.il2cpp_gc_wbarrier_set_field(outfit.Pointer, slot, spriteName);
             outfit.ColorId = BodyColorId;
             outfit.HatId = outfit.SkinId = outfit.PetId = outfit.VisorId = "";
             w.StartMessage(1);
@@ -428,7 +448,9 @@ public sealed class CustomNetObject
         }
         finally
         {
-            outfit.PlayerName = name;
+            IL2CPP.il2cpp_gc_wbarrier_set_field(outfit.Pointer, slot, origName);
+            IL2CPP.il2cpp_gchandle_free(origPin);
+            IL2CPP.il2cpp_gchandle_free(spritePin);
             outfit.ColorId = color;
             outfit.HatId = hat;
             outfit.SkinId = skin;
