@@ -67,9 +67,6 @@
     .theme { display: flex; flex-shrink: 0; margin-left: auto; border: 1px solid #e3e7f0; border-radius: 999px; padding: 3px; gap: 2px; }
     .themebtn { border: none; background: transparent; color: #5a6276; font-size: 13px; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
     .themebtn.on { background: #1f2430; color: #fff; }
-    .foot { display: flex; justify-content: center; padding: 28px 16px; border-top: 1px solid #e8ebf2; background: #fff; }
-    .ghbtn { padding: 9px 20px; border-radius: 999px; background: #1f2430; color: #fff; text-decoration: none; font-size: 14px; transition: opacity .15s; }
-    .ghbtn:hover { opacity: .85; }
     .nav { display: flex; gap: 10px; margin-top: 32px; padding-top: 18px; border-top: 1px solid #eef0f5; }
     .navbtn { flex: 1; padding: 10px 14px; border: 1px solid #e3e7f0; border-radius: 10px; background: #fff; color: #1f2430; font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
     .navbtn { border-radius: 12px; }
@@ -96,8 +93,8 @@
       html:not(.pc-mode) main { padding: 20px 18px; }
     }
     body.dark { background: #13161c; color: #e4e7ee; }
-    body.dark .topbar, body.dark aside, body.dark .panel, body.dark .foot { background: #1a1e26; border-color: #2a2f3b; }
-    body.dark .topbar, body.dark .foot { border-top-color: #2a2f3b; }
+    body.dark .topbar, body.dark aside, body.dark .panel { background: #1a1e26; border-color: #2a2f3b; }
+    body.dark .topbar { border-top-color: #2a2f3b; }
     body.dark .theme { border-color: #2f3543; }
     body.dark .themebtn { color: #aab1c0; }
     body.dark .themebtn.on { background: #e4e7ee; color: #13161c; }
@@ -117,7 +114,6 @@
     body.dark .tagbtn.on { background: #e4e7ee; border-color: #e4e7ee; color: #13161c; }
     body.dark main h2 { color: #c3c9d6; border-left-color: #4a6d96; }
     body.dark .meta, body.dark .empty, body.dark .catch { color: #8a92a6; }
-    body.dark .ghbtn { background: #e4e7ee; color: #13161c; }
     body.dark .hero { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 18%, #1a1e26) 0%, #1a1e26 75%); border-color: #2a2f3b; border-left-color: var(--c); box-shadow: none; }
     body.dark .close { background: #1a1e26; border-color: #2a2f3b; color: #e4e7ee; }
     .sitetitle { display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1.25; margin-left: 4px; }
@@ -147,6 +143,26 @@
     .rolevideo iframe { aspect-ratio: 16 / 9; }
     .mediaerr { padding: 12px 14px; border-radius: 12px; background: #fff4f4; border: 1px solid #f0c9c9; color: #a33a3a; font-size: 13px; line-height: 1.7; word-break: break-all; }
     body.dark .mediaerr { background: #2a1d20; border-color: #5a3038; color: #f0a0a8; }
+    .linkcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .linkcard { display: block; text-decoration: none; color: inherit; border: 1px solid #e6e8ef; border-radius: 12px; padding: 10px 14px; background: #fff; transition: box-shadow .15s, transform .15s; }
+    .linkcard:hover { box-shadow: 0 4px 12px rgba(20,30,60,.1); transform: translateY(-1px); }
+    .linkmain { display: block; text-decoration: none; color: inherit; }
+    .linkmain b { font-size: 15px; }
+    .linkmain b::after { content: " ↗"; color: #8a92a6; font-weight: 400; }
+    .linkmain small { display: block; margin-top: 2px; font-size: 12px; color: #3b7dc4; text-decoration: underline; word-break: break-all; }
+    .linkcard .sharebar { margin: 10px 0 0; }
+    .linkcard .sharebtn { font-size: 12px; padding: 5px 11px; }
+    body.dark .linkcard { background: #1f242d; border-color: #2a2f3b; }
+    body.dark .linkmain small { color: #9cc4f0; }
+    .sharebar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+    .sharebar.center { justify-content: center; }
+    .sharebtn { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid #d7dce6; background: #fff; color: #3a4256; cursor: pointer; transition: background .15s, border-color .15s; }
+    .sharebtn:hover { background: #f5f7fb; border-color: #b9c1d2; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 16px); z-index: 50; max-width: 86vw; padding: 10px 18px; border-radius: 999px; background: #1f2430; color: #fff; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    body.dark .sharebtn { background: #1f242d; border-color: #2f3543; color: #c3c9d6; }
+    body.dark .sharebtn:hover { background: #262c37; border-color: #4a5366; }
+    body.dark .toast { background: #e4e7ee; color: #13161c; }
     main.is-home { margin: 0 auto; }
     .homelogo { display: flex; justify-content: center; padding: 10px 0 26px; }
     .homelogo img { display: block; width: min(440px, 88%); height: auto; }
@@ -190,9 +206,6 @@
       <main id="content"></main>
     </section>
   </div>
-  <footer class="foot">
-    <a id="github" class="ghbtn" href="#" target="_blank" rel="noopener">GitHub</a>
-  </footer>
 
   <!-- 役職データ（HJSON）。ここを編集する -->
   <script type="text/hjson" id="roles-data">
@@ -632,7 +645,13 @@
     }
     const LOGO_PATH = fileUrl("logo.png")
     const GITHUB_URL = "https://github.com/botsu221211/TownOfHost_Zero";
-    document.getElementById('github').href = GITHUB_URL;
+    // ホームに出すリンク一覧。増やす時は { label, url } の行を足す(小さい文字にはURLが自動で出る)
+    const LINKS = [
+      { label: "役職Wiki", url: "https://botsu221211.github.io/TownOfHost_Zero/" },
+      { label: "GitHub", url: GITHUB_URL },
+      { label: "Discord", url: "https://discord.gg/qGbPVE2XCa" },
+      // { label: "ダウンロード", url: "https://..." },
+    ];
     if (LOGO_PATH) {
       const img = document.createElement('img');
       img.src = LOGO_PATH;
@@ -835,6 +854,7 @@
           <button class="navbtn" type="button" data-go="${nextId ?? ''}" ${nextId === null ? 'disabled' : ''}>${nextId === null ? '次の役職' : roles[nextId].name} →</button>
         </div>
       `;
+      content.querySelector('.hero').after(makeShareBar(baseUrl() + '#' + encodeURIComponent(r.en || r.name), `${r.name} | ${BASE_TITLE}`, false));
       content.querySelectorAll('.rolevideo video, .rolevideo img').forEach(el => el.addEventListener('error', async () => {
         const url = el.getAttribute('src');
         const box = document.createElement('div');
@@ -859,6 +879,59 @@
     }
 
 
+
+    const toastEl = document.createElement('div');
+    toastEl.className = 'toast';
+    document.body.appendChild(toastEl);
+    let toastTimer;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+    }
+    // 共有するURL(?pc などの付け足しは外す)
+    function baseUrl() {
+      return location.origin && location.origin !== 'null'
+        ? location.origin + location.pathname
+        : location.href.split('#')[0].split('?')[0];
+    }
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (e) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e2) { return false; }
+      }
+    }
+    const SVG_OPEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    const ICON_LINK = SVG_OPEN + '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+    const ICON_SHARE = SVG_OPEN + '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+    function makeShareBar(url, title, center) {
+      const bar = document.createElement('div');
+      bar.className = 'sharebar' + (center ? ' center' : '');
+      const copy = document.createElement('button');
+      copy.type = 'button'; copy.className = 'sharebtn'; copy.innerHTML = ICON_LINK + '<span>リンクをコピー</span>';
+      copy.addEventListener('click', async () => {
+        toast(await copyText(url) ? 'リンクをコピーしました' : 'コピーできませんでした');
+      });
+      const share = document.createElement('button');
+      share.type = 'button'; share.className = 'sharebtn'; share.innerHTML = ICON_SHARE + '<span>共有</span>';
+      share.addEventListener('click', async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title, text: title, url }); } catch (e) { /* キャンセルや、ブロックされた時は何もしない */ }
+        } else {
+          toast(await copyText(url) ? 'このブラウザは共有に未対応なので、リンクをコピーしました' : 'コピーできませんでした');
+        }
+      });
+      bar.append(copy, share);
+      return bar;
+    }
     function updateTabs() {
       document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     }
@@ -886,6 +959,10 @@
       renderDetail();
     }
     function renderHome() {
+      const linksHtml = LINKS.length
+        ? `<h2>リンク</h2><div class="linkcards">${LINKS.map((l, n) =>
+            `<div class="linkcard"><a class="linkmain" href="${l.url}" target="_blank" rel="noopener"><b>${l.label}</b><small>${l.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</small></a><div class="linkshare" data-n="${n}"></div></div>`).join('')}</div>`
+        : '';
       const news = roles.map((r, i) => ({ r, i })).filter(({ r }) => r.new).sort(sortCompare);
       const newHtml = news.length
         ? `<h2>新規の役職 (${news.length})</h2><div class="newcards">${news.map(({ r, i }) =>
@@ -899,7 +976,12 @@
           <li>検索欄で役職名・英語名から探せます。</li>
           <li>タグを押すと、その種類だけに絞り込めます。</li>
           <li>PCでは ← → キーで前後の役職に移動できます。</li>
-        </ul>`;
+        </ul>
+        ${linksHtml}`;
+      content.querySelectorAll('.linkshare').forEach(el => {
+        const l = LINKS[Number(el.dataset.n)];
+        el.replaceWith(makeShareBar(l.url, `${l.label} | ${BASE_TITLE}`, false));
+      });
       const homeImg = content.querySelector('.homelogo img');
       if (homeImg) homeImg.addEventListener('error', () => {
         homeImg.parentNode.innerHTML = '<h1>TownOfHost-Zero 役職Wiki</h1>';
