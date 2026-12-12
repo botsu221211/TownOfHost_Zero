@@ -14,8 +14,8 @@
   <meta name="twitter:image" content="https://botsu221211.github.io/TownOfHost_Zero/PreviewImage.png">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding-top: 64px; font-family: "Hiragino Sans", "Yu Gothic", sans-serif; line-height: 1.7; color: #1f2430; background: #f5f6fa; }
-    .wrap { display: flex; height: calc(100vh - 64px); position: relative; }
+    body { margin: 0; padding-top: 110px; font-family: "Hiragino Sans", "Yu Gothic", sans-serif; line-height: 1.7; color: #1f2430; background: #f5f6fa; }
+    .wrap { display: flex; height: calc(100vh - 110px); position: relative; }
     aside { width: 232px; background: #fff; border-right: 1px solid #e8ebf2; padding: 18px 14px 20px; flex-shrink: 0; height: 100%; overflow-y: auto; }
     .listtitle { text-align: center; font-size: 22px; font-weight: 700; margin: 4px 0 16px; color: #1f2430; }
     .count { font-size: 12px; color: #8a92a6; margin: 10px 0 8px; padding: 0 8px; }
@@ -59,7 +59,9 @@
     .tagpill { display: inline-block; font-size: 12px; padding: 3px 12px; margin: 0 6px 6px 0; border: 1px solid; border-radius: 999px; background: transparent; }
     .intro { font-size: 16px; line-height: 1.9; margin: 18px 0 24px; color: #2a3142; }
     .description { white-space: pre-line; }
-    .logo { display: block; height: 72px; width: 72px; object-fit: contain; }
+    .logo { display: block; height: 50px; width: auto; max-width: 62vw; object-fit: contain; }
+    body.has-logo .sitetitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    body.dark .logo { background: #fff; border-radius: 10px; padding: 3px 10px; height: 52px; }
     .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 64px; background: #fff; border-bottom: 1px solid #e3e6ee; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 0; }
     .logo-area { display: flex; align-items: center; height: 64px; flex: 1; min-width: 0; padding-left: 12px; }
     .theme { display: flex; flex-shrink: 0; margin-left: auto; border: 1px solid #e3e7f0; border-radius: 999px; padding: 3px; gap: 2px; }
@@ -83,8 +85,9 @@
         transform: translateX(100%);
         transition: transform 0.35s ease;
       }
-      html:not(.pc-mode) .panel { top: 64px; }
-      html:not(.pc-mode) body.detail-open .panel { transform: translateX(0); }
+      html:not(.pc-mode) .panel { top: 110px; }
+      html:not(.pc-mode) body.detail-open .panel, html:not(.pc-mode) body.home-open .panel { transform: translateX(0); }
+      html:not(.pc-mode) body.home-open .close { display: none; }
       html:not(.pc-mode) .close {
         display: block; position: sticky; top: 0; z-index: 3;
         width: 100%; padding: 14px 16px; border: none; border-bottom: 1px solid #e3e6ee;
@@ -117,16 +120,61 @@
     body.dark .ghbtn { background: #e4e7ee; color: #13161c; }
     body.dark .hero { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 18%, #1a1e26) 0%, #1a1e26 75%); border-color: #2a2f3b; border-left-color: var(--c); box-shadow: none; }
     body.dark .close { background: #1a1e26; border-color: #2a2f3b; color: #e4e7ee; }
+    .sitetitle { display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1.25; margin-left: 4px; }
+    .sitetitle b { font-size: 19px; letter-spacing: .01em; white-space: nowrap; }
+    .sitetitle span { font-size: 12px; color: #8a92a6; letter-spacing: .08em; }
+    .tabbar { position: fixed; top: 64px; left: 0; right: 0; z-index: 19; height: 46px; display: flex; align-items: flex-end; gap: 4px; padding: 0 12px; background: #fff; border-bottom: 1px solid #e3e6ee; overflow-x: auto; scrollbar-width: none; }
+    .tabbar::-webkit-scrollbar { display: none; }
+    .tabbtn { border: none; background: transparent; padding: 11px 16px 9px; font-size: 14px; font-weight: 600; font-family: inherit; color: #7a8294; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: color .15s, border-color .15s; }
+    .tabbtn:hover { color: #1f2430; }
+    .tabbtn.on { color: #1f2430; border-bottom-color: #4a90d9; }
+    .tabcount { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 6px; font-size: 11px; line-height: 18px; border-radius: 999px; background: #4a90d9; color: #fff; text-align: center; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .stat { --c: #4a90d9; text-align: left; font-family: inherit; color: inherit; cursor: pointer; border: 1px solid #e6e8ef; border-top: 4px solid var(--c); border-radius: 14px; padding: 10px 14px 12px; background: #fafbfd; transition: box-shadow .15s, transform .15s; }
+    .stat:hover { box-shadow: 0 4px 12px rgba(20,30,60,.1); transform: translateY(-1px); }
+    .stat b { display: block; font-size: 28px; line-height: 1.2; color: var(--c); }
+    .stat span { font-size: 12px; color: #7a8294; }
+    .newcards { display: grid; gap: 10px; }
+    .newcard { --c: #4a90d9; text-align: left; font-family: inherit; color: inherit; cursor: pointer; border: 1px solid #e6e8ef; border-left: 5px solid var(--c); border-radius: 12px; padding: 10px 14px; background: #fff; transition: box-shadow .15s, transform .15s; }
+    .newcard:hover { box-shadow: 0 4px 12px rgba(20,30,60,.1); transform: translateY(-1px); }
+    .newcard b { font-size: 15px; color: var(--c); }
+    .newcard small { margin-left: 8px; font-size: 12px; color: #8a92a6; }
+    .newcard p { margin: 3px 0 0; font-size: 13px; color: #5a6276; }
+    .rolevideo { display: grid; gap: 12px; margin: 0 0 22px; }
+    .rolevideo video, .rolevideo iframe { display: block; width: 100%; border: 0; border-radius: 14px; background: #000; }
+    .rolevideo video { max-height: 70vh; }
+    .rolevideo iframe { aspect-ratio: 16 / 9; }
+    main.is-home { margin: 0 auto; }
+    .homelogo { display: flex; justify-content: center; padding: 10px 0 26px; }
+    .homelogo img { display: block; width: min(440px, 88%); height: auto; }
+    body.dark .homelogo img { box-sizing: border-box; width: min(440px, 100%); background: #fff; border-radius: 20px; padding: 18px 26px; }
+    .howto { margin: 0; padding-left: 20px; color: #5a6276; font-size: 14px; }
+    @media (max-width: 520px) { .sitetitle b { font-size: 16px; } .tabbtn { padding: 11px 12px 9px; } }
+    body.dark .sitetitle span { color: #7d8799; }
+    body.dark .tabbar { background: #1a1e26; border-color: #2a2f3b; }
+    body.dark .tabbtn { color: #8a92a6; }
+    body.dark .tabbtn:hover, body.dark .tabbtn.on { color: #e4e7ee; }
+    body.dark .tabbtn.on { border-bottom-color: #9cc4f0; }
+    body.dark .tabcount { background: #9cc4f0; color: #0f1a14; }
+    body.dark .stat, body.dark .newcard { background: #1f242d; border-color: #2a2f3b; }
+    body.dark .stat { border-top-color: var(--c); }
+    body.dark .newcard { border-left-color: var(--c); }
+    body.dark .stat span, body.dark .newcard small { color: #7d8799; }
+    body.dark .newcard p, body.dark .howto { color: #aab1c0; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div id="logo-area" class="logo-area"></div>
+    <div id="logo-area" class="logo-area"><div class="sitetitle"><b>TownOfHost-Zero</b><span>役職Wiki</span></div></div>
     <div class="theme">
       <button type="button" id="light" class="themebtn on">Light</button>
       <button type="button" id="dark" class="themebtn">Dark</button>
     </div>
   </header>
+  <nav class="tabbar" id="tabbar">
+    <button type="button" class="tabbtn on" data-tab="home">ホーム</button>
+    <button type="button" class="tabbtn" data-tab="list">役職一覧</button>
+  </nav>
   <div class="wrap">
     <aside>
       <p class="listtitle">役職一覧</p>
@@ -425,7 +473,6 @@
       intro: "タスクをしない悪い子にお仕置きしよう！"
       desc: "タスクをしていないプレイヤーをキルすることを狙うインポスターです。\nキルしたプレイヤーのタスク完了数が設定数以下だった場合、成功となり次回のキルクールダウンが短縮されます（設定の日数になるまでは成功にならない）。\n自身の周囲でプレイヤーがタスクを完了させると、一定確率でキルフラッシュが起こります。\nキルで属性を付与するが有効の場合、キルごとに設定された属性のうち1つがランダムに付与されます。"
       options: ["通常キルクールダウン","成功キルクールダウン","成功対象になるタスク完了数","キルで属性を付与する","検知できる確率","検知範囲(x)","キルに成功するようになる日数","ニュートラルを成功対象に含める"]
-      new: true
     },
     {
       name: "ジンジャーマン"
@@ -437,7 +484,6 @@
       desc: "キルボタンを押すとターゲットに自身がジンジャーマンであることを明かすことができる。一定人数に役職を明かすと単独勝利。\nこの役職は追放されても死亡しない。キルされると通常通り死亡し、キラーにランダムな属性を付与する。"
       win: "一定人数に役職を明かすと単独勝利"
       options: ["勝利する人数","追加勝利する人数(0 = 無効)","会議後に勝利する","キルクール","ベントを使える","死亡していても勝利できる","勝利優先度"]
-      new: true
     },
     {
       name: "ルドルフ"
@@ -448,7 +494,6 @@
       intro: "真っ赤な鼻でサンタを先導する導きとなろう"
       desc: "ペットを撫でるとタスクモード⇔任命モードを切り替える。\n任命モードでキルボタンを押すと、相手をサンタに任命できる(1回だけ)。任命されたサンタはタスクが無い。\nただし相手がインポスター陣営なら自殺する。\n任命した後はモードを切り替えられず、ペットを撫でると任命したサンタを自分の所にテレポートさせる。\n自分の名前は全員の画面で常に赤い。\n赤く光るお鼻で、停電の影響を受けない。"
       options: ["任命クールタイム","サンタを呼ぶクールタイム"]
-      new: true
     },
     {
       name: "マッドレーザー"
@@ -460,7 +505,6 @@
       desc: "インポスターが全滅するとレーザー(波動砲)が解禁されるマッドです。通常キルはできません。\n解禁されるとファントムのボタンでレーザーを撃てる(チャージ → ビーム。設定回数まで)。\nインポスターが全滅しても、レーザーが残っている間はクルーは勝てない。撃ち切るか死ぬとクルーの勝ち。レーザーでクルーを全滅させるとインポスター陣営の勝ち。"
       win: "①インポスター陣営の勝利\n②レーザーでクルーを全滅させる"
       options: ["レーザーのクール","使用回数","波動砲のチャージ時間"]
-      new: true
     },
     {
       name: "ブリザード"
@@ -471,7 +515,6 @@
       intro: "すべてを白銀の世界に沈めてあげよう"
       desc: "[ファントムボタン]：ためる時間(設定)の後に、自分のいる場所にどでかい氷の結晶を出す(設定回数まで)。結晶はそこからゆっくり下へ落ちていき、設定の秒数触れ続けた人は死ぬ(インポスターには当たらない・離れると数え直し)。\nためている間は動けない。結晶が出た後は自由に動ける(結晶はその場に残る)。また、結晶の近く(範囲は設定)にいる人は視界が狭くなる(倍率は設定・自分はならない)。\n結晶は設定の秒数で消える。会議で消える(ためている途中でも回数は減る)。"
       options: ["氷の結晶が消える秒数","能力の使用可能回数","能力のクール","結晶の近くの人の視界の倍率","死ぬまでに結晶に触れ続ける秒数","結晶が出るまでのためる秒数","視界が狭くなる範囲(マス)"]
-      new: true
     },
     {
       name: "波動砲"
@@ -482,7 +525,6 @@
       intro: "波動砲で敵を一掃しろ"
       desc: "[ファントムボタン]：波動砲を撃つ。チャージの間はその場から動けない。\nチャージが終わると、向いている方向にビームが出る。ビームの線の上にいる人は死ぬ(インポスターには当たらない)。\n会議・はしごなどでキャンセルされる。\n(SuperNewRolesから移植)"
       options: ["波動砲のクール","波動砲のチャージ時間","撃った後にキルクールもリセット"]
-      new: true
     },
     {
       name: "波動砲ジャッカル"
@@ -493,7 +535,6 @@
       intro: "波動砲で全てを撃ち抜け"
       desc: "誰でもキルできる。さらに[ファントムボタン]で波動砲を撃てる(チャージ中は動けない・ジャッカル陣営には当たらない)。\nサイドキックを作れる設定なら、ペットを撫でるとキルモード⇔サイドキックモードが切り替わる。\n死ぬとサイドキックがジャッカルに代わってキルできるようになる。\n(SuperNewRolesから移植)"
       options: ["キルクール","ベントを使える","サボタージュを使用できる","インポスター視界","キノコカオス中に名前が見える","サイドキックを作れる","波動砲のクール","波動砲のチャージ時間","撃った後にキルクールもリセット"]
-      new: true
     },
     {
       name: "ドロドロラバーズ"
@@ -505,6 +546,75 @@
       desc: "ラバーズができた時に、設定の確率でラバーズがこれに置き換わる(試合開始のラバーズ・純愛者で恋人になった人)。\nラバーズと同じく、恋人の片方が死ぬともう片方も死ぬ。\n設定されたターンの時にしか勝てない(勝てる時は勝利優先度で勝つ)。\n勝てるターンが過ぎると(○ターン以内・指定の時)、2人とも死亡する。\nターンは試合の始めが1で、会議が始まるたびに1増える。"
       win: "恋人の2人が生き残り、勝てるターンに勝利優先度で勝利"
       options: ["ラバーズの上書き確率","ドロラバの勝利優先度","勝てるターン","勝てるターン(以内)","勝てるターン(以上)","最低ターン","最高ターン"]
+    },
+    {
+      name: "リフトキラー"
+      en: "Rift Killer"
+      team: "インポスター"
+      color: "#ff1919"
+      tags: ["インポスター","通常役職"]
+      intro: "画面外からこんにちは"
+      desc: "通常のキルができないインポスターです。\n[消えるボタン]：自身に一番近いプレイヤーの位置にワープしてキルします。\nベント内・はしご・昇降床の上にいるプレイヤーは対象になりません。"
+      options: ["キルクール"]
+      new: true
+    },
+    {
+      name: "カリブー"
+      en: "Caribou"
+      team: "クルーメイト"
+      color: "#a0693c"
+      tags: ["クルーメイト","通常役職"]
+      intro: "ソリを引く助手"
+      desc: "ペットを撫でると、一番近くにいる人をソリに乗せて一緒に移動できます。\nソリの間は足が速くなり、視界が広くなります。\nソリの間は、自分と乗っている人の名前に黄色い☆がつきます。\n設定次第で轢き殺しもできます。キルクールが明けてから、ソリで初めてぶつかった人をキルします(各ターン1回まで)。\nベントのクールタイムが、能力のクールタイムを表します。"
+      options: ["ソリのクールタイム","能力使用可能秒数","視界の広さ","移動速度(+)","轢き殺しができる","轢き殺しのキルクール"]
+      new: true
+    },
+    {
+      name: "糾弾者"
+      en: "Accuser"
+      team: "クルーメイト"
+      color: "#9e8c5a"
+      tags: ["クルーメイト","通常役職"]
+      intro: "その罪を問いただせ"
+      desc: "会議で自投票してから誰かに投票すると能力が発動します。\n投票した相手が1度でもキルをしたことがある場合、その人の役職を全体に公開します。\nキルをしていない相手に使うと不発になり、使用回数だけ減ります。\n設定で、不発した時に会議後に自分が死亡するようにもできます。"
+      options: ["能力使用回数","能力を不発した時死亡する"]
+      new: true
+    },
+    {
+      name: "サムライ"
+      en: "Samurai"
+      team: "ニュートラル"
+      color: "#4a8cff"
+      tags: ["ニュートラル","通常役職","移植"]
+      intro: "刀をぬき、斬るべき者を斬れ"
+      desc: "斬った人と立ち合いになり、体力を削り合う第三陣営です。\n[ペット] 納刀中：居合(止まって溜めると強い) / 抜刀中：向いている方を斬る\n[キル] 近くの人へ斬る\n[ファントム] 納刀中：斬らずに抜く(必殺技が使える時は必殺技) / 抜刀中：踏み込み(向いている方へ駆ける)\n抜刀中に立ち止まると自動で納刀します。\n斬りは扉も斬れます(しばらく閉まらない)。\n相手はキルボタンで反撃(刀が届く直前に押すと口で受ける)・ペットで回避ができます。キルボタンを持たない人も反撃できます。\n[必殺技] 道を決めた後に1回だけ。居合を溜め切ってさらに溜める(納刀して約4秒止まる)と、次の居合が周りの人を全員まとめて斬ります。\n[守の道] インポスターを設定数斬る。\n[修羅の道] インポスター以外を設定数斬ると修羅に堕ちる。\n(MoreRolesPlus(MRP)から移植)"
+      win: "①守の道\nインポスターを設定数斬って生き残り、クルーが勝てば一緒に勝利する。\n②修羅の道\n修羅に堕ちた後、設定の割合の生存者を斬るか、最後の1人まで残ると単独勝利。\n修羅に堕ちている間は、クルーもインポスターも人数では勝てない(キル役として数える)。"
+      options: ["守の道に要るインポスターを斬る数","修羅に堕ちるインポスター以外を斬る数","修羅の勝利に要る斬る割合","斬りの届く距離","立ち合いの体力を全員に見せる","修羅に堕ちたことを全員に知らせる","サムライがいることを試合の始めに全員に知らせる","斬った扉の戻り方","斬った扉が戻るまでの秒数","抜刀中に立ち止まると納刀するまでの秒数"]
+      new: true
+      video: "VSamurai.gif"
+    },
+    {
+      name: "アーキビスト"
+      en: "Archivist"
+      team: "ニュートラル"
+      color: "#aab4c8"
+      tags: ["ニュートラル","通常役職"]
+      intro: "時を蝕み、勝利へと近づこう"
+      desc: "キルボタンを使おうとすると、ターゲットの票数を0票にすることができる第三陣営です(キルはしません)。\n票数を0票にした相手にもう一度キルボタンを使うと票数を元に戻し、会議時間が設定秒数短縮されます。\n設定で、最初の会議で存在を全員に通知したり、ターゲットに票が盗まれた/戻ったことを通知したりできます。\n設定で、死亡時に盗んだ票を返却するかを選べます。"
+      win: "会議時間が0秒になった状態で会議が開始すると単独勝利"
+      options: ["勝利優先度","キルクール","ベントを使える","減る会議時間","死亡時に盗んだ時間を返却する","最初の会議で存在を通知する","ターゲットに票が盗まれていることを通知する"]
+      new: true
+    },
+    {
+      name: "デプラバー"
+      en: "Deprive Lover"
+      team: "ニュートラル"
+      color: "#c2185b"
+      tags: ["ニュートラル","通常役職"]
+      intro: "君の愛を僕のものに..."
+      desc: "ラバーズを奪い取り、自分とラバーズになり直す第三陣営です(人数はクルーで数える)。\nタスクはありません。ラバーズが出る試合でだけ出現します。\n[愛の強奪] 会議で自投票してから誰かに投票すると発動します(1回だけ)。\nその人がラバーズなら成功。その人の相手をラバーズから外して自分がラバーズになり、元の相手は会議の後に死亡します(死因：自殺)。\nラバーズでなければ失敗し、会議の後に設定の役職(失敗時の変化役職)に変わります。"
+      win: "ラバーズとして勝つか、変わった役職の勝利条件を満たすと勝利"
+      options: ["失敗時の変化役職","奪われて死んだラバーズも勝利できる"]
       new: true
     }
   ]
@@ -512,7 +622,13 @@
   <script src="https://cdn.jsdelivr.net/npm/hjson@3.2.2/bundle/hjson.min.js"></script>
 
   <script>
-    const LOGO_PATH = "logo.png"
+    // 画像・動画の置き場所(リポジトリ内のフォルダ名)。ここを変えれば全部変わる
+    const FILES_DIR = "Files/";
+    // "logo.png" や "Samurai.mp4" と書けば Files/ が自動で付く。http(s):// や / や Files/ で始まる指定はそのまま使う
+    function fileUrl(p) {
+      return /^(https?:)?\/\/|^\/|^data:/.test(p) || p.startsWith(FILES_DIR) ? p : FILES_DIR + p;
+    }
+    const LOGO_PATH = fileUrl("logo.png")
     const GITHUB_URL = "https://github.com/botsu221211/TownOfHost_Zero";
     document.getElementById('github').href = GITHUB_URL;
     if (LOGO_PATH) {
@@ -521,7 +637,7 @@
       img.alt = 'ロゴ';
       img.className = 'logo';
       img.onerror = () => { img.remove(); document.body.classList.remove('has-logo'); };
-      document.getElementById('logo-area').appendChild(img);
+      document.getElementById('logo-area').prepend(img);
       document.body.classList.add('has-logo');
     }
 
@@ -565,6 +681,7 @@
     if (new URLSearchParams(location.search).has('pc')) document.documentElement.classList.add('pc-mode');
     const BASE_TITLE = document.title;
     let activeTag = null;
+    let tab = 'home';
     let currentId = -1;
     let pressedLink = null;
     document.addEventListener('pointerdown', e => {
@@ -590,6 +707,8 @@
         if (activeTag === t) b.style.background = c;
         b.addEventListener('click', () => {
           activeTag = activeTag === t ? null : t;
+          tab = 'list';
+          updateTabs();
           renderTagFilter();
           renderList(search.value);
         });
@@ -638,8 +757,7 @@
             if (pressedLink !== a) return;
             pressedLink = null;
             if (Date.now() < guardUntil) return;
-            currentId = i;
-            renderDetail();
+            openRole(i);
           });
           a.style.color = r.color || '#222';
           list.appendChild(a);
@@ -668,11 +786,13 @@
 
     function renderDetail() {
       const i = currentId;
+      content.classList.toggle('is-home', i < 0);
       document.querySelectorAll('aside a').forEach(a =>
         a.classList.toggle('active', Number(a.dataset.i) === i));
       if (i < 0) {
         document.body.classList.remove('detail-open');
-        content.innerHTML = '';
+        document.body.classList.toggle('home-open', tab === 'home');
+        renderHome();
         document.title = BASE_TITLE;
         try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
         return;
@@ -685,6 +805,12 @@
       const prevId = pos > 0 ? order[pos - 1] : null;
       const nextId = pos >= 0 && pos < order.length - 1 ? order[pos + 1] : null;
       const tags = (r.tags || []).map(t => `<span class="tagpill" style="border-color:${tagColor(t)};color:${tagColor(t)}">${t}</span>`).join('');
+      const asList = v => (v ? (Array.isArray(v) ? v : [v]) : []);
+      const videoItems = [
+        ...asList(r.video).map(v => `<video src="${fileUrl(v)}" controls muted loop playsinline preload="metadata"></video>`),
+        ...asList(r.youtube).map(v => `<iframe src="https://www.youtube.com/embed/${v}" title="${r.name}" loading="lazy" allowfullscreen></iframe>`)
+      ];
+      const videoHtml = videoItems.length ? `<h2>動画</h2><div class="rolevideo">${videoItems.join('')}</div>` : '';
       const win = r.win ? `<h2>勝利条件</h2><p class="description">${r.win}</p>` : '';
       const optList = r.options || [];
       const opts = optList.map(o => `<li>${o}</li>`).join('');
@@ -699,19 +825,73 @@
         <h2>役職説明</h2><p class="description">${r.desc}</p>
         ${win}
         ${optsSection}
+        ${videoHtml}
         <div class="nav">
           <button class="navbtn" type="button" data-go="${prevId ?? ''}" ${prevId === null ? 'disabled' : ''}>← ${prevId === null ? '前の役職' : roles[prevId].name}</button>
           <button class="navbtn" type="button" data-go="${nextId ?? ''}" ${nextId === null ? 'disabled' : ''}>${nextId === null ? '次の役職' : roles[nextId].name} →</button>
         </div>
       `;
+      content.querySelectorAll('.rolevideo video').forEach(v => v.addEventListener('error', () => v.remove()));
+      content.querySelectorAll('.rolevideo').forEach(box => { if (!box.children.length) box.remove(); });
       content.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => {
         currentId = Number(b.dataset.go);
         renderDetail();
       }));
       document.body.classList.add('detail-open');
+      document.body.classList.remove('home-open');
       document.querySelector('.panel').scrollTop = 0;
     }
 
+
+    function updateTabs() {
+      document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    }
+    function openRole(i) {
+      if (tab === 'home') { tab = 'list'; updateTabs(); }
+      currentId = i;
+      renderDetail();
+    }
+    function setTab(t) {
+      tab = t;
+      if (activeTag === '新規') activeTag = null;
+      currentId = -1;
+      updateTabs();
+      renderTagFilter();
+      renderList(search.value);
+      renderDetail();
+    }
+    function goTeam(team) {
+      tab = 'list';
+      activeTag = team;
+      currentId = -1;
+      updateTabs();
+      renderTagFilter();
+      renderList(search.value);
+      renderDetail();
+    }
+    function renderHome() {
+      const news = roles.map((r, i) => ({ r, i })).filter(({ r }) => r.new).sort(sortCompare);
+      const newHtml = news.length
+        ? `<h2>新規の役職 (${news.length})</h2><div class="newcards">${news.map(({ r, i }) =>
+            `<button type="button" class="newcard" style="--c:${r.color || '#4a90d9'}" data-go="${i}"><b>${r.name}</b><small>${r.en || ''} ・ ${r.team}</small>${r.intro ? `<p>${r.intro}</p>` : ''}</button>`).join('')}</div>`
+        : '';
+      content.innerHTML = `
+        <div class="homelogo"><img src="${fileUrl('logo.png')}" alt="TownOfHost-Zero 役職Wiki"></div>
+        ${newHtml}
+        <h2>使い方</h2>
+        <ul class="howto">
+          <li>検索欄で役職名・英語名から探せます。</li>
+          <li>タグを押すと、その種類だけに絞り込めます。</li>
+          <li>PCでは ← → キーで前後の役職に移動できます。</li>
+        </ul>`;
+      const homeImg = content.querySelector('.homelogo img');
+      if (homeImg) homeImg.addEventListener('error', () => {
+        homeImg.parentNode.innerHTML = '<h1>TownOfHost-Zero 役職Wiki</h1>';
+      });
+      content.querySelectorAll('.newcard').forEach(b => b.addEventListener('click', () => openRole(Number(b.dataset.go))));
+      document.querySelector('.panel').scrollTop = 0;
+    }
+    document.querySelectorAll('.tabbtn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
     closeBtn.addEventListener('click', () => {
       currentId = -1;
       renderDetail();
@@ -761,8 +941,9 @@
     try { hashName = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (hashName) {
       const found = roles.findIndex(r => r.en === hashName || r.name === hashName);
-      if (found >= 0) currentId = found;
+      if (found >= 0) { currentId = found; tab = 'list'; }
     }
+    updateTabs();
     renderTagFilter();
     renderList();
     renderDetail();
