@@ -61,7 +61,7 @@
     .description { white-space: pre-line; }
     .logo { display: block; height: 50px; width: auto; max-width: 62vw; object-fit: contain; }
     body.has-logo .sitetitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    body.dark .logo { background: #fff; border-radius: 10px; padding: 3px 10px; height: 52px; }
+    body.dark .logo, body.dark .homelogo img { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px rgba(255,255,255,.85)) drop-shadow(0 0 6px rgba(255,255,255,.45)); }
     .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 64px; background: #fff; border-bottom: 1px solid #e3e6ee; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 0; }
     .logo-area { display: flex; align-items: center; height: 64px; flex: 1; min-width: 0; padding-left: 12px; }
     .theme { display: flex; flex-shrink: 0; margin-left: auto; border: 1px solid #e3e7f0; border-radius: 999px; padding: 3px; gap: 2px; }
@@ -145,10 +145,11 @@
     .rolevideo video, .rolevideo iframe { display: block; width: 100%; border: 0; border-radius: 14px; background: #000; }
     .rolevideo video { max-height: 70vh; }
     .rolevideo iframe { aspect-ratio: 16 / 9; }
+    .mediaerr { padding: 12px 14px; border-radius: 12px; background: #fff4f4; border: 1px solid #f0c9c9; color: #a33a3a; font-size: 13px; line-height: 1.7; word-break: break-all; }
+    body.dark .mediaerr { background: #2a1d20; border-color: #5a3038; color: #f0a0a8; }
     main.is-home { margin: 0 auto; }
     .homelogo { display: flex; justify-content: center; padding: 10px 0 26px; }
     .homelogo img { display: block; width: min(440px, 88%); height: auto; }
-    body.dark .homelogo img { box-sizing: border-box; width: min(440px, 100%); background: #fff; border-radius: 20px; padding: 18px 26px; }
     .howto { margin: 0; padding-left: 20px; color: #5a6276; font-size: 14px; }
     @media (max-width: 520px) { .sitetitle b { font-size: 16px; } .tabbtn { padding: 11px 12px 9px; } }
     body.dark .sitetitle span { color: #7d8799; }
@@ -591,6 +592,7 @@
       desc: "斬った人と立ち合いになり、体力を削り合う第三陣営です。\n[ペット] 納刀中：居合(止まって溜めると強い) / 抜刀中：向いている方を斬る\n[キル] 近くの人へ斬る\n[ファントム] 納刀中：斬らずに抜く(必殺技が使える時は必殺技) / 抜刀中：踏み込み(向いている方へ駆ける)\n抜刀中に立ち止まると自動で納刀します。\n斬りは扉も斬れます(しばらく閉まらない)。\n相手はキルボタンで反撃(刀が届く直前に押すと口で受ける)・ペットで回避ができます。キルボタンを持たない人も反撃できます。\n[必殺技] 道を決めた後に1回だけ。居合を溜め切ってさらに溜める(納刀して約4秒止まる)と、次の居合が周りの人を全員まとめて斬ります。\n[守の道] インポスターを設定数斬る。\n[修羅の道] インポスター以外を設定数斬ると修羅に堕ちる。\n(MoreRolesPlus(MRP)から移植)"
       win: "①守の道\nインポスターを設定数斬って生き残り、クルーが勝てば一緒に勝利する。\n②修羅の道\n修羅に堕ちた後、設定の割合の生存者を斬るか、最後の1人まで残ると単独勝利。\n修羅に堕ちている間は、クルーもインポスターも人数では勝てない(キル役として数える)。"
       options: ["守の道に要るインポスターを斬る数","修羅に堕ちるインポスター以外を斬る数","修羅の勝利に要る斬る割合","斬りの届く距離","立ち合いの体力を全員に見せる","修羅に堕ちたことを全員に知らせる","サムライがいることを試合の始めに全員に知らせる","斬った扉の戻り方","斬った扉が戻るまでの秒数","抜刀中に立ち止まると納刀するまでの秒数"]
+      video: "VSamurai.gif"
       new: true
     },
     {
@@ -833,7 +835,19 @@
           <button class="navbtn" type="button" data-go="${nextId ?? ''}" ${nextId === null ? 'disabled' : ''}>${nextId === null ? '次の役職' : roles[nextId].name} →</button>
         </div>
       `;
-      content.querySelectorAll('.rolevideo video, .rolevideo img').forEach(v => v.addEventListener('error', () => { v.remove(); const box = content.querySelector('.rolevideo'); if (box && !box.children.length) { box.previousElementSibling?.remove(); box.remove(); } }));
+      content.querySelectorAll('.rolevideo video, .rolevideo img').forEach(el => el.addEventListener('error', async () => {
+        const url = el.getAttribute('src');
+        const box = document.createElement('div');
+        box.className = 'mediaerr';
+        box.textContent = `「${url}」を読み込めませんでした。`;
+        el.replaceWith(box);
+        try {
+          const res = await fetch(url, { method: 'HEAD' });
+          box.textContent = res.ok
+            ? `「${url}」は見つかりましたが、再生できませんでした。mp4はH.264(AVC)形式にしてください。`
+            : `「${url}」が見つかりません(${res.status})。Filesフォルダの中にあるか、ファイル名の大文字・小文字が合っているか確認してください。`;
+        } catch (e) { /* 確認できない時は最初のメッセージのまま */ }
+      }));
       content.querySelectorAll('.rolevideo').forEach(box => { if (!box.children.length) box.remove(); });
       content.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => {
         currentId = Number(b.dataset.go);
