@@ -141,6 +141,7 @@
     .newcard small { margin-left: 8px; font-size: 12px; color: #8a92a6; }
     .newcard p { margin: 3px 0 0; font-size: 13px; color: #5a6276; }
     .rolevideo { display: grid; gap: 12px; margin: 0 0 22px; }
+    .rolevideo img { display: block; width: 100%; height: auto; border-radius: 14px; }
     .rolevideo video, .rolevideo iframe { display: block; width: 100%; border: 0; border-radius: 14px; background: #000; }
     .rolevideo video { max-height: 70vh; }
     .rolevideo iframe { aspect-ratio: 16 / 9; }
@@ -591,7 +592,6 @@
       win: "①守の道\nインポスターを設定数斬って生き残り、クルーが勝てば一緒に勝利する。\n②修羅の道\n修羅に堕ちた後、設定の割合の生存者を斬るか、最後の1人まで残ると単独勝利。\n修羅に堕ちている間は、クルーもインポスターも人数では勝てない(キル役として数える)。"
       options: ["守の道に要るインポスターを斬る数","修羅に堕ちるインポスター以外を斬る数","修羅の勝利に要る斬る割合","斬りの届く距離","立ち合いの体力を全員に見せる","修羅に堕ちたことを全員に知らせる","サムライがいることを試合の始めに全員に知らせる","斬った扉の戻り方","斬った扉が戻るまでの秒数","抜刀中に立ち止まると納刀するまでの秒数"]
       new: true
-      video: "VSamurai.gif"
     },
     {
       name: "アーキビスト"
@@ -807,7 +807,9 @@
       const tags = (r.tags || []).map(t => `<span class="tagpill" style="border-color:${tagColor(t)};color:${tagColor(t)}">${t}</span>`).join('');
       const asList = v => (v ? (Array.isArray(v) ? v : [v]) : []);
       const videoItems = [
-        ...asList(r.video).map(v => `<video src="${fileUrl(v)}" controls muted loop playsinline preload="metadata"></video>`),
+        ...[...asList(r.video), ...asList(r.image)].map(v => /\.(gif|apng|png|jpe?g|webp|avif|svg)(\?.*)?$/i.test(v)
+          ? `<img src="${fileUrl(v)}" alt="${r.name}" loading="lazy">`
+          : `<video src="${fileUrl(v)}" controls muted loop playsinline preload="metadata"></video>`),
         ...asList(r.youtube).map(v => `<iframe src="https://www.youtube.com/embed/${v}" title="${r.name}" loading="lazy" allowfullscreen></iframe>`)
       ];
       const videoHtml = videoItems.length ? `<h2>動画</h2><div class="rolevideo">${videoItems.join('')}</div>` : '';
@@ -831,7 +833,7 @@
           <button class="navbtn" type="button" data-go="${nextId ?? ''}" ${nextId === null ? 'disabled' : ''}>${nextId === null ? '次の役職' : roles[nextId].name} →</button>
         </div>
       `;
-      content.querySelectorAll('.rolevideo video').forEach(v => v.addEventListener('error', () => v.remove()));
+      content.querySelectorAll('.rolevideo video, .rolevideo img').forEach(v => v.addEventListener('error', () => { v.remove(); const box = content.querySelector('.rolevideo'); if (box && !box.children.length) { box.previousElementSibling?.remove(); box.remove(); } }));
       content.querySelectorAll('.rolevideo').forEach(box => { if (!box.children.length) box.remove(); });
       content.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => {
         currentId = Number(b.dataset.go);
