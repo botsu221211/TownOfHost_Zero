@@ -136,6 +136,18 @@ public sealed class GrudgeSheriff : RoleBase
         && (MyTaskState.CompletedTasksCount >= TaskTrigger || IsTaskFinished)
         && ShotLimit > 0;
 
+    public override bool OnCompleteTask()
+    {
+        if (!Player.IsAlive()) return true;
+        if (MyTaskState.CompletedTasksCount == TaskTrigger || IsTaskFinished)
+        {
+            // 使えない間のベントクール (255 秒) が数え続けられているので、設定を送ってからクールを数え直す
+            Player.SyncSettings();
+            Player.RpcResetAbilityCooldown();
+        }
+        return true;
+    }
+
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
         if (!CanUseKillButton()) return false;

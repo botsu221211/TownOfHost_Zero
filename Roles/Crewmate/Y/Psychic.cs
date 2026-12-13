@@ -96,7 +96,9 @@ public sealed class Psychic : RoleBase
 
         if (MyTaskState.CompletedTasksCount == TaskTrigger || IsTaskFinished)
         {
-            Player.MarkDirtySettings();
+            // 使えない間のベントクール (255 秒) が数え続けられているので、設定を送ってからクールを数え直す
+            Player.SyncSettings();
+            Player.RpcResetAbilityCooldown();
         }
 
         return true;
