@@ -264,6 +264,7 @@ class SelectRolesPatch
         var assignRoleList = RoleAssignManager.GetAssignRoleList();
         SelectRoles.AddToAssignRoleList(assignRoleList);
         List<PlayerControl> UnassignedPlayers = new(Main.AllPlayerControls);
+        if (Options.EnableGM.GetBool()) UnassignedPlayers.Remove(PlayerControl.LocalPlayer); // GM のホストに役職を配ると、コンビ役の片方などが消える
         var rand = IRandom.Instance;
 
 
