@@ -41,6 +41,8 @@ public static class RoleButtonImages
 
     // ボタンごとの元の絵(差し替える前の絵)
     private static readonly Dictionary<Slot, Sprite> originals = new();
+    // ボタンごとの元のマテリアル (ファントムのボタンは色の変わるマテリアルなので、差し替えた絵が変色する)
+    private static readonly Dictionary<Slot, Material> originalMats = new();
     // 差し替えた絵(画像ファイルとボタンの大きさごと)
     private static readonly Dictionary<string, Sprite> cache = new();
 
@@ -53,9 +55,11 @@ public static class RoleButtonImages
             if (pc != null && AmongUsClient.Instance.IsGameStarted && !GameStates.IsLobby)
                 Images.TryGetValue(pc.GetCustomRole(), out wanted);
 
-            Apply(__instance.KillButton, Slot.Kill, wanted);
-            Apply(__instance.AbilityButton, Slot.Ability, wanted);
-            Apply(__instance.PetButton, Slot.Pet, wanted);
+            // ボタンのマテリアルは絵の明るさで色を塗り替える (キルボタンも同じ) ので、差し替えた絵は普通の絵のマテリアルで描く
+            var plain = PlainMaterial();
+            Apply(__instance.KillButton, Slot.Kill, wanted, plain);
+            Apply(__instance.AbilityButton, Slot.Ability, wanted, plain);
+            Apply(__instance.PetButton, Slot.Pet, wanted, plain);
         }
         catch (System.Exception ex)
         {
@@ -63,7 +67,7 @@ public static class RoleButtonImages
         }
     }
 
-    private static void Apply(ActionButton button, Slot slot, (Slot slot, string file)[] wanted)
+    private static void Apply(ActionButton button, Slot slot, (Slot slot, string file)[] wanted, Material plain)
     {
         if (button == null || button.graphic == null) return;
         string file = null;
@@ -78,6 +82,8 @@ public static class RoleButtonImages
             // 役職が合わなくなったら元の絵に戻す
             if (isOurs && originals.TryGetValue(slot, out var original) && original != null)
                 button.graphic.sprite = original;
+            if (isOurs && originalMats.TryGetValue(slot, out var mat) && mat != null)
+                button.graphic.material = mat;
             return;
         }
 
@@ -91,14 +97,34 @@ public static class RoleButtonImages
         }
         if (current != sprite)
         {
+            // キルボタンと同じ (色の変わらない) マテリアルにする。元のマテリアルは役職が変わった時に戻す
+            if (plain != null && !isOurs)
+            {
+                originalMats[slot] = button.graphic.material;
+                Logger.Info($"{slot} のボタンのマテリアル {button.graphic.sharedMaterial?.name} ({button.graphic.sharedMaterial?.shader?.name}) → 普通の絵の {plain.name}", nameof(RoleButtonImages));
+                button.graphic.material = plain;
+            }
             button.graphic.sprite = sprite;
             Logger.Info($"{slot} のボタンの絵を {file} にしました", nameof(RoleButtonImages));
         }
         // 使える時は色と灰色化を使える状態に揃え、使えない時は灰色に戻す
         var pc = PlayerControl.LocalPlayer;
         bool usable = pc != null && pc.IsAlive() && GameStates.IsInTask && IsUsable(pc, slot);
-        button.graphic.color = usable ? Palette.EnabledColor : Palette.DisabledGrey;
-        button.graphic.material.SetFloat(DesatId, usable ? 0f : 1f);
+        // 普通の絵のマテリアルには灰色化が無いので、使えない時は暗い灰色をかける
+        button.graphic.color = usable ? Palette.EnabledColor : new Color(0.35f, 0.35f, 0.35f, 0.75f);
+        if (button.graphic.material.HasProperty(DesatId)) button.graphic.material.SetFloat(DesatId, usable ? 0f : 1f);
+    }
+
+    private static Material plainMaterial;
+    /// <summary>普通の絵 (SpriteRenderer の初めのまま) のマテリアル</summary>
+    private static Material PlainMaterial()
+    {
+        if (plainMaterial != null) return plainMaterial;
+        var temp = new GameObject("ZeroTempSprite");
+        plainMaterial = new Material(temp.AddComponent<SpriteRenderer>().sharedMaterial);
+        plainMaterial.hideFlags |= HideFlags.HideAndDontSave | HideFlags.DontUnloadUnusedAsset;
+        Object.Destroy(temp);
+        return plainMaterial;
     }
 
     // そのボタンが今使えるかどうか (キルは役職の判定、能力とペットは生きていれば使える扱い)
