@@ -354,7 +354,6 @@ public enum CustomWinner
     NineTailedFox = CustomRoles.NineTailedFox,
     Zeus = CustomRoles.Zeus,
     GingerMan = CustomRoles.GingerMan,
-    Samurai = CustomRoles.Samurai,
     Archivist = CustomRoles.Archivist,
 
     //CC

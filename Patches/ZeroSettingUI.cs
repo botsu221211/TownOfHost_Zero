@@ -232,7 +232,6 @@ public static class ZeroSettingUI
         CustomRoles.Stefinder, // SuperNewRoles から移植
         CustomRoles.Scarlet, // Nebula on the Ship から移植
         CustomRoles.DepriveLover,
-        CustomRoles.Samurai, // MoreRolesPlus から移植
         CustomRoles.Archivist,
         CustomRoles.SignalAndCalling,
         CustomRoles.NoLimiter, // ネタ役(非表示の時は入らない)
