@@ -35,6 +35,11 @@ public static class RoleButtonImages
         [CustomRoles.Jackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JackalAbility.png") },
         [CustomRoles.Stefinder] = new[] { (Slot.Kill, "Button.StefinderKill.png") },
         [CustomRoles.Bestie] = new[] { (Slot.Kill, "Button.BestieKill.png") },
+        [CustomRoles.WaveCannon] = new[] { (Slot.Ability, "Button.WaveCannonAbility.png") },
+        [CustomRoles.JWaveCannon] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JWaveCannonAbility.png") },
+        [CustomRoles.MadLaser] = new[] { (Slot,Ability, "Button.MadLaserAbility.png") },
+        [CustomRoles.GingerMan] = new[] { (Slot.Kill, "Button.GingerManKill.png") },
+        [CustomRoles.Archivist] = new[] { (Slot.Kill, "Button.ArchivistKill.png") },
     };
 
     // ボタンごとの元の絵(差し替える前の絵)
