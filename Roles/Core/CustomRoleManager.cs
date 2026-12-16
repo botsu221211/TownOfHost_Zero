@@ -219,6 +219,8 @@ public static class CustomRoleManager
 
         targetState.SetDead();
         attemptTarget.SetRealKiller(attemptKiller, true);
+        // TOH_Zero: エクスプロードの爆発
+        AddOns.Common.Explode.OnPlayerDead(attemptTarget, info.IsMeeting);
 
         //ホストの死後タスク免除
         if (attemptTarget == PlayerControl.LocalPlayer && Options.HostGhostIgnoreTasks.GetBool()
@@ -356,6 +358,7 @@ public static class CustomRoleManager
             case CustomRoles.Clumsy: Clumsy.Add(playerId); break;
             case CustomRoles.InfoPoor: InfoPoor.Add(playerId); break;
             case CustomRoles.NonReport: NonReport.Add(playerId); break;
+            case CustomRoles.Explode: Explode.Add(playerId); break;
         }
     }
     /// <summary>
@@ -715,6 +718,7 @@ public enum CustomRoles
     Clumsy,
     InfoPoor,
     NonReport,
+    Explode, // TOH_Zero
 
     Archenemy,
     ChainShifterAddon,

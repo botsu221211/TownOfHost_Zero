@@ -503,6 +503,7 @@ public static class Options
         Clumsy.SetupCustomOption();
         InfoPoor.SetupCustomOption();
         NonReport.SetupCustomOption();
+        Explode.SetupCustomOption();
         #endregion
 
         TextOptionItem.Create((int)offsetId.Text + 20, "Head.RoleAssign", TabGroup.ModMainSettings).SetColor(Palette.LightBlue);

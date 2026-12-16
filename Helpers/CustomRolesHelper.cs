@@ -176,7 +176,8 @@ static class CustomRolesHelper
             CustomRoles.Sunglasses or
             CustomRoles.Clumsy or
             CustomRoles.InfoPoor or
-            CustomRoles.NonReport;
+            CustomRoles.NonReport or
+            CustomRoles.Explode;
     }
     public static bool IsOtherAddOn(this CustomRoles role)
     {

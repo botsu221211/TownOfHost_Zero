@@ -676,6 +676,7 @@ namespace TownOfHostY
                 roleCommands.Add(CustomRoles.Sending, "センディング");
                 roleCommands.Add(CustomRoles.TieBreaker, "タイブレーカー");
                 roleCommands.Add(CustomRoles.NonReport, "ノンレポート");
+                roleCommands.Add(CustomRoles.Explode, "エクスプロード");
                 roleCommands.Add(CustomRoles.Loyalty, "ロイヤルティ");
                 roleCommands.Add(CustomRoles.PlusVote, "プラスボート");
                 roleCommands.Add(CustomRoles.Guarding, "ガーディング");
