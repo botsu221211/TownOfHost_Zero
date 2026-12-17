@@ -555,6 +555,7 @@ Sending	センディング
 InfoPoor	インフォプアー
 TieBreaker	タイブレーカー
 NonReport	ノンレポート
+Explode	エクスプロード
 Loyalty	ロイヤルティ
 PlusVote	プラスボート
 Guarding	ガーディング
@@ -575,6 +576,7 @@ SendingInfo1	追放された人がインポスターかわかる
 InfoPoorInfo1	アドミン・カメラ等の機器が使用できない
 TieBreakerInfo1	同数投票になった片方に入れていると優先される
 NonReportInfo1	死体通報ができない
+ExplodeInfo1	死亡時に爆発する
 LoyaltyInfo1	同陣営の親が分かる
 PlusVoteInfo1	投票が一票増える
 GuardingInfo1	一回キルを防げる
@@ -596,6 +598,7 @@ SendingInfo	あなたの最期を見送ってあげる
 InfoPoorInfo	私機械に弱くて、、
 TieBreakerInfo	私の一票があなたの命運を分ける
 NonReportInfo	メガホン壊れたから、、ごめんね
+ExplodeInfo	最後くらい、いいでしょ？
 LoyaltyInfo	あの人のためなら、私は喜んで...
 PlusVoteInfo	一票増えるだけでこんなに強くなるんだ
 GuardingInfo	鉄壁のディフェンスとはこのこと
@@ -618,6 +621,7 @@ SendingInfoLong	[属性]:\n追放した人がインポスターかそうでな�
 InfoPoorInfoLong	[属性]:\nアドミン・カメラ・ドアログ・バイタルが使用できない
 TieBreakerInfoLong	[属性]:\nもし同数投票があった時、タイブレーカーがそのどれかに入れていた方が優先されて同数投票を壊す。
 NonReportInfoLong	[属性]:\n死体通報ができない。
+ExplodeInfoLong	[属性]:\n死亡時に周囲のプレイヤーを巻き込んで爆発します。\nキルによって死亡した場合、キラーは爆発によって死亡しません。\n死因が追放・後追い・道連れの場合、爆発は発生しません。\n皆を巻き込んでしまえ！
 LoyaltyInfoLong	[属性]:\n同陣営の親が分かる(マッドメイト→インポスター)
 PlusVoteInfoLong	[属性]:\n会議の投票時、同じ人の所に票数を1増やして投票できる。
 GuardingInfoLong	[属性]:\n1回無条件でキルを防ぐことが出来る。自身への守ったバリアは見えない。
@@ -948,6 +952,7 @@ LoyalDoggyMasterSeeMasterMark	ご主人は自身がご主人だと分かる
 LoyalDoggyIgnoreTaskAfterDeadMaster	ご主人死亡後はタスクが無くなる
 LoyalDoggyIsInfoPoor	ご主人死亡後、アドミン・カメラ等の機器が使用できない
 LoyalDoggyIsClumsy	ご主人死亡後、停電・通信妨害が直せない
+ExplodeRadius	爆発範囲
 RabbitRedistributionLongTasks	再配布されるロングタスク数
 RabbitRedistributionShortTasks	再配布されるショートタスク数
 ElderDiaInLife	寿命で死亡する

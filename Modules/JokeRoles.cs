@@ -26,6 +26,7 @@ public static class JokeRoles
         CustomRoles.Ember,
         CustomRoles.MadSelfBomber,
         CustomRoles.Dynamiter,
+        CustomRoles.Explode,
     };
 
     /// <summary>

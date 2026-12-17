@@ -231,6 +231,7 @@ public class Main : BasePlugin
                 {CustomRoles.Clumsy, "#696969"},
                 {CustomRoles.InfoPoor, "#556b2f"},
                 {CustomRoles.NonReport, "#883fd1"},
+                {CustomRoles.Explode, "#BA310F"},
 
                 {CustomRoles.Archenemy, "#ff6347"},
                 {CustomRoles.ChainShifterAddon, "#666666"},

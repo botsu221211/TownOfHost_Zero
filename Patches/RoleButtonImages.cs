@@ -35,9 +35,13 @@ public static class RoleButtonImages
         [CustomRoles.Jackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JackalAbility.png") },
         [CustomRoles.Stefinder] = new[] { (Slot.Kill, "Button.StefinderKill.png") },
         [CustomRoles.Bestie] = new[] { (Slot.Kill, "Button.BestieKill.png") },
-        // キルとペットは刀の絵、ファントムはトゲトゲの絵 (ファントムに絵を入れないと本編の赤いファントムの絵が出る)
         [CustomRoles.Ballooner] = new[] { (Slot.Ability, "Button.BalloonerAbility.png") }, // TownOfHost-K の絵
         [CustomRoles.Knockouter] = new[] { (Slot.Ability, "Button.KnockouterAbility.png") }, // ファントムに絵を入れないと赤い絵になる
+        [CustomRoles.WaveCannon] = new[] { (Slot.Ability, "Button.WaveCannon.png") },
+        [CustomRoles.WaveCannonJackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JWaveCannonAbility.png") },
+        [CustomRoles.MadLaser] = new[] { (Slot.Ability, "Button.MadLaserAbility.png") },
+        [CustomRoles.GingerMan] = new[] { (Slot.Kill, "Button.GingerManKill.png") },
+        [CustomRoles.Archivist] = new[] { (Slot.Kill, "Button.ArchivistKill.png") },
     };
 
     // ボタンごとの元の絵(差し替える前の絵)
