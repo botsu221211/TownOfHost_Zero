@@ -566,7 +566,6 @@ static class ExtendedPlayerControl
     public static void RpcMurderPlayer(this PlayerControl killer, PlayerControl target)
     {
         if (Modules.BrawlMode.InterceptDeath(killer, target)) return; // 大乱闘モード: ストックが残っていれば生き返らせる
-        if (Modules.TestMode.BlockDeath(killer, target)) return; // テストモード: 誰も死なない
         killer.RpcMurderPlayer(target, true);
     }
     public static void RpcMurderPlayerV2(this PlayerControl killer, PlayerControl target)

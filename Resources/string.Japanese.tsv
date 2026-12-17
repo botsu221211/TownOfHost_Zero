@@ -1092,7 +1092,6 @@ ManagementSeeNowtask	会議時以外でもタスク数が見える
 	
 NoGameEnd	ゲームを終了しない
 NoGameEndInfoLong	勝利判定が存在しないデバッグ用のモード。ホストのSHIFT+L+ENTER以外でのゲーム終了ができない。
-NoGameEndNoDeath	誰も死なない(テスト用)
 SyncButtonMode	ボタン回数同期モード
 SyncButtonModeInfoLong	プレイヤー全員のボタン回数が同期される機能。
 SyncedButtonCount	合計ボタン使用可能回数

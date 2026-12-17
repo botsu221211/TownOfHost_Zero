@@ -902,7 +902,6 @@ public static class Options
         TextOptionItem.Create((int)offsetId.System, "Head.System", TabGroup.ModMainSettings).SetColor(Color.blue).SetGameMode(CustomGameMode.All);
         NoGameEnd = StringOptionItem.Create((int)offsetId.System + 100, "NoGameEnd", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.All);
-        Modules.TestMode.SetupCustomOption(NoGameEnd); // テストモード: 誰も死なない
         AutoDisplayLastResult = StringOptionItem.Create((int)offsetId.System + 200, "AutoDisplayLastResult", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         AutoDisplayKillLog = StringOptionItem.Create((int)offsetId.System + 300, "AutoDisplayKillLog", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
