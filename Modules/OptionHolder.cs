@@ -403,6 +403,7 @@ public static class Options
             .SetColor(new Color32(204, 204, 0, 255))
             .SetHeader(true)
             .SetGameMode(CustomGameMode.All);
+        Modules.AutoPreset.SetupCustomOption((int)offsetId.System + 360); // TOH_Zero: 人数でプリセットを自動で切り替える (360〜365)
 
         // ゲームモード
         GameMode = StringOptionItem.Create(1, "GameMode", gameModes, 0, TabGroup.ModMainSettings, false)
@@ -822,6 +823,9 @@ public static class Options
         GhostCanSeeDeathReason = StringOptionItem.Create((int)offsetId.FeatGhost + 500, "GhostCanSeeDeathReason", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
             .SetGameMode(CustomGameMode.All);
+        Modules.DeathNotice.Option = BooleanOptionItem.Create((int)offsetId.FeatGhost + 700, "DeathNotice", true, TabGroup.ModMainSettings, true)
+            .SetColor(Palette.LightBlue)
+            .SetGameMode(CustomGameMode.All); // TOH_Zero: 何で死んだ？通知
 
         TextOptionItem.Create((int)offsetId.FeatOther, "Head.Other", TabGroup.ModMainSettings).SetColor(Palette.CrewmateBlue).SetGameMode(CustomGameMode.All);
         KillFlashDuration = FloatOptionItem.Create((int)offsetId.FeatOther + 100, "KillFlashDuration", new(0.1f, 0.45f, 0.05f), 0.3f, TabGroup.ModMainSettings, true)
@@ -890,15 +894,21 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard).SetHidden(true);//封印
         StandardHASWaitingTime = FloatOptionItem.Create((int)offsetId.GModeAdd + 201, "StandardHASWaitingTime", new(0f, 180f, 2.5f), 10f, TabGroup.ModMainSettings, false).SetParent(StandardHAS)
             .SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.Standard);
+        // 大乱闘モード (TOH_Zero)
+        Modules.BrawlMode.SetupCustomOption((int)offsetId.GModeAdd + 300);
 
         // その他
         TextOptionItem.Create((int)offsetId.System, "Head.System", TabGroup.ModMainSettings).SetColor(Color.blue).SetGameMode(CustomGameMode.All);
         NoGameEnd = StringOptionItem.Create((int)offsetId.System + 100, "NoGameEnd", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.All);
+        Modules.TestMode.SetupCustomOption(NoGameEnd); // テストモード: 誰も死なない
         AutoDisplayLastResult = StringOptionItem.Create((int)offsetId.System + 200, "AutoDisplayLastResult", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         AutoDisplayKillLog = StringOptionItem.Create((int)offsetId.System + 300, "AutoDisplayKillLog", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
+        Modules.FirstVisitGuide.Option = BooleanOptionItem.Create((int)offsetId.System + 350, "FirstVisitGuide", true, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All); // TOH_Zero: 初めて来た人に /g
+        Modules.ReadyCheck.SetupCustomOption((int)offsetId.System + 370); // TOH_Zero: 準備OK のまだの人のお知らせ (370〜372)
         SuffixMode = StringOptionItem.Create((int)offsetId.System + 400, "SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         NameChangeMode = StringOptionItem.Create((int)offsetId.System + 500, "NameChangeMode", nameChangeModes, 0, TabGroup.ModMainSettings, true)
@@ -911,7 +921,6 @@ public static class Options
             .SetGameMode(CustomGameMode.Standard);
 
         // 自動機能(自動スタート・自動で部屋に戻る)
-        Modules.AutoLobby.SetupCustomOption((int)offsetId.System + 900);
         PetAbility.SetupCustomOption((int)offsetId.System + 950);
 
         TextOptionItem.Create((int)offsetId.Participation, "Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);
@@ -959,9 +968,7 @@ public static class Options
                         or "CheaterAutoBan"
                         or "CheatLobbyKill"
                         or "ChangeIntro"
-                        or "AddonShowMode"
-                        or "AutoStart"
-                        or "AutoReturnLobby";
+                        or "AddonShowMode";
     }
     public static void SetupRoleOptions(SimpleRoleInfo info) =>
     SetupRoleOptions(info.ConfigId, info.Tab, info.RoleName, info.AssignInfo.AssignCountRule);

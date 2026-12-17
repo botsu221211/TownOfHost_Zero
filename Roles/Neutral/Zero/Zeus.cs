@@ -150,7 +150,15 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
             killCooldownLeft = CalculateKillCooldown();
             return;
         }
-        if (target.GetCustomRole() == designated.Value) return; // 当たり。キルする
+        if (target.GetCustomRole() == designated.Value)
+        {
+            // 当たり: 稲妻を落としてから倒す (倒すのは少し後。ZeusBolt)
+            info.DoKill = false;
+            Player.SetKillCooldown();
+            killCooldownLeft = CalculateKillCooldown();
+            Modules.ZeusBolt.Strike(Player, target);
+            return;
+        }
         // 外れ: キルは起きず、自分が死ぬ
         info.DoKill = false;
         Logger.Info($"{Player.GetNameWithRole()} : {target.GetNameWithRole()} は {designated} ではなかったので自滅", nameof(Zeus));

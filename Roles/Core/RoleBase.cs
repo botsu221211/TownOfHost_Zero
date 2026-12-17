@@ -189,6 +189,11 @@ public abstract class RoleBase : IDisposable
     /// ほかの人の画面でクルーに見えている役職が、本当に透明になる時に使う (TOH_Zero)
     /// </summary>
     public virtual bool HandlesVanishItself => false;
+    /// <summary>
+    /// OnCheckVanish で false を返した時、一瞬透明にする方法ではなく、本人にだけ役職を送り直してボタンを戻す (TOH_Zero)。
+    /// 一瞬透明にする方法だと本人の体が透けたままになったり動けなくなったりする役職で使う
+    /// </summary>
+    public virtual bool ResetsPhantomButtonByRole => false;
 
     /// <summary>
     /// タスクターンに常時呼ばれる関数

@@ -26,6 +26,7 @@ class ChangeRoleSettings
         {
             Logger.Info("CoStartGame invoked: starting game initialization", "ChangeRoleSettings");
             Modules.ReadyCheck.OnGameStart();
+            Modules.LobbyTag.OnGameStart();
             Modules.LobbyVote.Reset();
 
             if (GameOptionsManager.Instance == null)
@@ -263,7 +264,9 @@ class SelectRolesPatch
 
         var assignRoleList = RoleAssignManager.GetAssignRoleList();
         SelectRoles.AddToAssignRoleList(assignRoleList);
+        Modules.BrawlMode.OverrideAssignRoles(assignRoleList); // 大乱闘モード: 全員を乱闘者にする
         List<PlayerControl> UnassignedPlayers = new(Main.AllPlayerControls);
+        if (Options.EnableGM.GetBool()) UnassignedPlayers.Remove(PlayerControl.LocalPlayer); // GM のホストに役職を配ると、コンビ役の片方などが消える
         var rand = IRandom.Instance;
 
 
@@ -505,6 +508,7 @@ class SelectRolesPatch
             AssignCustomSubRolesDuplicatable(role, allPlayersbySub);
         }
 
+        Modules.BrawlMode.StripAddons(); // 大乱闘モード: 属性は付けない
         foreach (var pair in PlayerState.AllPlayerStates)
         {
             ExtendedPlayerControl.RpcSetCustomRole(pair.Key, pair.Value.GetNowMainRole());
@@ -1232,6 +1236,7 @@ public static class StandardIntroHelper
                 // ほかの人にクルーに見せる役職(ファントムが元のキルできるニュートラルなど)はここで送らない(本人にだけ後で送る)
                 if (pc.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true) continue;
                 pc.RpcSetRoleNormal(RoleTypes.Phantom, true);
+                Modules.DesyncIntroFix.HideFromDesyncImpostors(pc); // Zero: 執行官などにイントロでインポスターが見えないように
             }
 
             HudManagerCoShowIntroPatch.Cancel = false;
@@ -1295,7 +1300,7 @@ public static class StandardIntroHelper
     public static void SyncDesyncViewers()
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        // 本物のインポスターが 1 人も生きていない時は、身代わり (サムライ・ジャッカルなど) をインポスターのまま残す。
+        // 本物のインポスターが 1 人も生きていない時は、身代わり (ジャッカルなど) をインポスターのまま残す。
         // クルーに戻すと、客の画面でインポスターが 0 人になり、追放の後に暗転する (本家 Y も身代わりを戻さない)
         var realImpostorAlive = Main.AllAlivePlayerControls.Any(p => p.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor != true
             && p.GetCustomRole().GetRoleTypes() is RoleTypes.Impostor or RoleTypes.Shapeshifter or RoleTypes.Phantom or RoleTypes.Viper);

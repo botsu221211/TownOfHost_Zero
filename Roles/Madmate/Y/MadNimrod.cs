@@ -49,7 +49,9 @@ public sealed class MadNimrod : RoleBase
         playerIdList.Add(Player.PlayerId);
     }
     public static bool IsExecutionMeeting()
-        => ExecutionMeetingPlayerId != byte.MaxValue;
+        => ExecutionMeetingPlayerId != byte.MaxValue
+        // TOH_Zero: ニムロッド会議の途中で試合が終わると解除されずに残るので、試合中で本人がまだこの役職の時だけ
+        && GameStates.IsInGame && Utils.GetPlayerById(ExecutionMeetingPlayerId)?.Is(CustomRoles.MadNimrod) == true;
 
     public static NetworkedPlayerInfo VoteChange(NetworkedPlayerInfo Exiled)
     {

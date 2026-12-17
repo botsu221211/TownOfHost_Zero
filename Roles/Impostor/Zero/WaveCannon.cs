@@ -34,7 +34,7 @@ public sealed class WaveCannon : RoleBase, IImpostor
         beam = new WaveCannonBeam(player,
             () => OptionChargeTime.GetFloat(),
             () => WaveCannonBeamTime,
-            target => target.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor,
+            target => BrawlMode.InGame || target.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor, // 大乱闘では誰にでも当たる
             OnBeamFinished);
     }
 

@@ -10,11 +10,11 @@ namespace TownOfHostY.Modules;
 /// <summary>
 /// 波動砲のビーム (TOH_Zero)。波動砲・波動砲ジャッカル・マッドレーザーで共通
 /// 波動砲は SuperNewRoles から移植。ホストだけの MOD で見せる方法は TownOfHost-Pko の実装を参考にした
-/// ・発射するとチャージ(その場で動けない。頭の上に大きな★)→ ビーム(向いている方向に、名前の文字で大きなビームを描く)
+/// ・発射するとチャージ(その場で動けない。頭の上に砲台)→ ビーム(向いている方向に、名前の文字で大きなビームを描く)
 /// ・ビームの間、ビームの線の上にいる人は死ぬ(死因: 蒸発)
 /// ・会議・死亡・はしごでキャンセル
 /// ・チャージを始めると全員にキルフラッシュ。ほかの人の名前の下に「チャージ中... ○s」を出す(TownOfHost-Pko と同じ)
-/// 画像は送れないので、名前を巨大な文字(★と━)に置き換えて見せている
+/// 画像は送れないので、名前を巨大な文字(砲台と━)に置き換えて見せている
 /// </summary>
 public sealed class WaveCannonBeam
 {
@@ -53,8 +53,41 @@ public sealed class WaveCannonBeam
     private const float BeamWidth = 1.3f;
 
     private static readonly List<WaveCannonBeam> All = new();
+
+    /******** 砲台のダミー (右向き・左向き。絵は描き直さない) ********/
+    private CustomNetObject cannonRight, cannonLeft;
+    private static readonly Vector2 CannonFar = new(60f, 60f);
+    /// <summary>砲台のダミーの位置 = 体の位置から少し下 (砲身がビームの高さに来るように。豆の体は砲台の絵の後ろに隠れる)</summary>
+    private const float CannonOffsetY = 0.36f - 0.2f;
+    private bool CannonLive => (facingLeft ? cannonLeft : cannonRight)?.IsLive == true;
+    private void EnsureCannon()
+    {
+        if (owner == null || !owner.IsAlive() || !GameStates.IsInTask) return;
+        if (cannonRight != null && !cannonRight.IsGone && cannonLeft != null && !cannonLeft.IsGone) return;
+        var color = Palette.PlayerColors[owner.Data.DefaultOutfit.ColorId];
+        var colorId = (byte)owner.Data.DefaultOutfit.ColorId;
+        if (cannonRight == null || cannonRight.IsGone) cannonRight = CustomNetObject.Create(WaveCannonArt.Cannon(color, false), CannonFar, colorId);
+        if (cannonLeft == null || cannonLeft.IsGone) cannonLeft = CustomNetObject.Create(WaveCannonArt.Cannon(color, true), CannonFar, colorId);
+    }
+    private void ShowCannon()
+    {
+        var pos = owner.GetTruePosition() + new Vector2(0f, CannonOffsetY);
+        (facingLeft ? cannonRight : cannonLeft)?.MoveTo(CannonFar);
+        (facingLeft ? cannonLeft : cannonRight)?.MoveTo(pos);
+    }
+    private void HideCannon()
+    {
+        cannonRight?.MoveTo(CannonFar);
+        cannonLeft?.MoveTo(CannonFar);
+    }
+    private void ReleaseCannon()
+    {
+        cannonRight?.Despawn();
+        cannonLeft?.Despawn();
+        cannonRight = cannonLeft = null;
+    }
     /// <summary>チャージ中かビーム中の波動砲があるか(名前を全員分送り直す必要があるか)</summary>
-    public static bool AnyActive => All.Any(b => b.IsActive) || Roles.Neutral.Samurai.NamesActive;
+    public static bool AnyActive => All.Any(b => b.IsActive) || Roles.Neutral.Knockouter.NamesActive;
 
     public WaveCannonBeam(PlayerControl owner, Func<float> chargeTime, Func<float> beamTime, Func<PlayerControl, bool> canHit, Action<bool> onFinished, string beamColor = "#00CFFF", string warnName = "波動砲")
     {
@@ -72,6 +105,7 @@ public sealed class WaveCannonBeam
     public void Dispose()
     {
         Cancel();
+        ReleaseCannon();
         All.Remove(this);
     }
     [Attributes.GameModuleInitializer]
@@ -92,6 +126,7 @@ public sealed class WaveCannonBeam
         owner.MarkDirtySettings();
         Logger.Info($"{owner.GetNameWithRole()} : 波動砲のチャージを始めた", nameof(WaveCannonBeam));
         lastShownSeconds = RemainingSeconds;
+        ShowCannon();
         // 全員にキルフラッシュ(音)で知らせる
         foreach (var pc in Main.AllPlayerControls) pc.KillFlash();
         Utils.NotifyRoles(ForceLoop: true);
@@ -104,6 +139,7 @@ public sealed class WaveCannonBeam
         if (!IsActive) return;
         Now = State.Idle;
         RestoreSpeed();
+        HideCannon();
         Logger.Info($"{owner?.GetNameWithRole()} : 波動砲をキャンセル", nameof(WaveCannonBeam));
         if (AmongUsClient.Instance.AmHost && !GameStates.IsMeeting) Utils.NotifyRoles(ForceLoop: true);
     }
@@ -120,6 +156,8 @@ public sealed class WaveCannonBeam
     {
         if (!AmongUsClient.Instance.AmHost) return;
         TrackFacing();
+        if (owner != null && !owner.IsAlive()) { if (cannonRight != null || cannonLeft != null) ReleaseCannon(); }
+        else if (!IsActive) EnsureCannon();
         if (!IsActive) return;
         if (owner == null || !owner.IsAlive() || GameStates.IsMeeting || MeetingHud.Instance != null || !GameStates.IsInTask)
         {
@@ -180,6 +218,7 @@ public sealed class WaveCannonBeam
     {
         Now = State.Idle;
         RestoreSpeed();
+        HideCannon();
         Utils.NotifyRoles(ForceLoop: true);
         Logger.Info($"{owner.GetNameWithRole()} : 波動砲が終わった(当たり: {hit})", nameof(WaveCannonBeam));
         onFinished?.Invoke(hit);
@@ -201,8 +240,6 @@ public sealed class WaveCannonBeam
             if (!canHit(target)) continue;
             // 期間限定(クリスマス): ラバーズは爆破でしか死なない
             if (Christmas.LoversBombOnly && Christmas.IsProtectedLover(target)) continue;
-            // 抜刀中のサムライは刀で受ける
-            if (Roles.Neutral.Samurai.TryBlockBeam(target, myPos)) continue;
 
             var state = PlayerState.GetByPlayerId(target.PlayerId);
             state.DeathReason = CustomDeathReason.Evaporation;
@@ -223,8 +260,10 @@ public sealed class WaveCannonBeam
     {
         name = null;
         if (isForMeeting || target == null) return false;
-        // サムライの必殺技の演出も同じ仕組みで名前を置き換える
-        if (Roles.Neutral.Samurai.TryGetUltName(seer, target, out name)) return true;
+        if (Roles.Neutral.Knockouter.TryGetName(seer, target, out name)) return true;
+        if (ZeusBolt.TryGetName(target, out name)) return true;
+        if (RiftFx.TryGetName(target, out name)) return true;
+        if (Roles.Neutral.NineTailedFox.TryGetBurnName(target, out name)) return true;
         var beam = All.FirstOrDefault(b => b.IsActive && b.owner != null && b.owner.PlayerId == target.PlayerId);
         if (beam == null) return false;
         name = beam.BuildName(seer);
@@ -259,7 +298,7 @@ public sealed class WaveCannonBeam
     /// <summary>
     /// 撃っている本人の画面の、名前の下の文字。ビームの絵の高さは下の文字が 1 行だけの時に合わせてあるので、
     /// ほかの下の文字 (ペットのクールダウンなど) は出さず、TownOfHost-Pko と同じ大きさの 1 行にする (行が増えると本人の画面だけビームがずれる)。
-    /// 撃っていない時 (サムライの必殺技など) は今までの文字のまま
+    /// 撃っていない時は今までの文字のまま
     /// </summary>
     public static string SelfLower(PlayerControl seer, string normal)
     {
@@ -270,24 +309,45 @@ public sealed class WaveCannonBeam
             : "<size=60%><color=#00CFFF>発射中！</color></size>";
     }
 
+    /// <summary>砲台の幅 (全角 1 文字 = 100 として、文字の大きさの合計)</summary>
+    private const int CannonWidth = 1400;
+    /// <summary>
+    /// 砲台の絵 (SuperNewRoles の波動砲に寄せる)。体の色の車体 (後ろが斜め) に、黒い砲身。向いている方 (ビームの出る方) に砲身が来る
+    /// </summary>
+    private static string Cannon(string bodyColor, bool left)
+    {
+        var back = $"<size=500%><color={bodyColor}>{(left ? "◣" : "◢")}</color></size>";
+        var hull = $"<size=500%><color={bodyColor}>■</color></size>";
+        var barrel = $"<size=400%><color={(bodyColor == "#00000000" ? bodyColor : "#1a1a1a")}>━</color></size>";
+        return left ? barrel + hull + back : back + hull + barrel;
+    }
+
     private string BuildName(PlayerControl seer)
     {
         var myColor = "#" + ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[owner.Data.DefaultOutfit.ColorId]);
+        var cannonShown = CannonLive;
+        // 砲台のダミーが出ていれば、チャージ中は名前はそのまま (砲台はダミーで見せる)
+        if (Now == State.Charging && cannonShown) return null;
         if (Now == State.Charging)
         {
-            // チャージ中: 頭の上に大きな★(向いている方向に寄せる)
+            // チャージ中: 頭の上に砲台(向いている方向に寄せる)
             bool fl = facingLeft;
-            string bigStar = $"<size=800%><color={myColor}>★</color></size>";
+            string bigStar = Cannon(myColor, fl);
             string blank = "　　　";
             return "<line-height=1200%>\n" + (fl ? bigStar + blank : blank + bigStar) + "</line-height>";
         }
-        // ビーム中: ★から向いている方向に、巨大な━を伸ばす
+        // ビーム中: 砲台から向いている方向に、巨大な━を伸ばす
         bool wider = seer.PlayerId != owner.PlayerId;
-        string star = $"<voffset=0.35em><size=800%><color={myColor}>★</color></size></voffset>";
+        // 砲台のダミーが出ていれば、名前の砲台は透明にして場所だけ取り、出口に爆発を描く
+        string star = cannonShown
+            ? $"<voffset=0.35em>{Cannon("#00000000", facingLeft)}</voffset>"
+            : $"<voffset=0.35em>{Cannon(myColor, facingLeft)}</voffset>";
+        string burst = cannonShown ? WaveCannonArt.Burst() : "";
         string beamText = $"<color={beamColor}>━━━━━━━</color>";
-        string space = "<size=1200%>　</size>";
+        // 砲台は★ (800%) より CannonWidth - 800 だけ広いので、そのぶん間をつめて、ビームの出る位置を変えない
+        string space = $"<size={1200 - (CannonWidth - 800)}%>　</size>";
         string sB = facingLeft ? star + space : space + star;
-        string lB = facingLeft ? beamText + beamText + sB : sB + beamText + beamText;
+        string lB = facingLeft ? beamText + beamText + burst + sB : sB + burst + beamText + beamText;
         string hugeBlank = "<alpha=#00>　　　　　　　　　　</alpha>";
         string ls = wider ? "<line-height=5300%>\n" : "<line-height=4300%>\n";
         string ss = "<size=5000%>", se = "</size></line-height>";

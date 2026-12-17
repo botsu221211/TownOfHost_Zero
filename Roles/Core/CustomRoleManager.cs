@@ -170,6 +170,7 @@ public static class CustomRoleManager
         (var attemptKiller, var attemptTarget) = info.AttemptTuple;
 
         Logger.Info($"Real Killer={attemptKiller.GetNameWithRole()}", "MurderPlayer");
+        Modules.DeathNotice.OnMurdered(attemptTarget); // Zero: 何で死んだ？通知
 
         // 1 つの役職でエラーが起きても、ほかの役職とキルの後の処理は続ける
         //キラーの処理
@@ -195,6 +196,7 @@ public static class CustomRoleManager
             Janitor.VoteSuicide(attemptTarget.PlayerId);
             SignalAndCalling.OnPlayerDead(attemptTarget.PlayerId, true);
             Reindeer.OnPlayerDead(attemptTarget.PlayerId, true);
+            Demiage.OnPlayerDead(attemptTarget.PlayerId, true);
         }
         else
         {
@@ -202,6 +204,7 @@ public static class CustomRoleManager
             Janitor.KillSuicide(attemptTarget.PlayerId);
             SignalAndCalling.OnPlayerDead(attemptTarget.PlayerId, false);
             Reindeer.OnPlayerDead(attemptTarget.PlayerId, false);
+            Demiage.OnPlayerDead(attemptTarget.PlayerId, false);
         }
 
         //TargetDeadArrow
@@ -538,6 +541,13 @@ public enum CustomRoles
     Frenzy,
     NoLimiter,
     WaveCannon,
+    Tank,
+    Smasher,
+    Bomber,
+    Ballooner,
+    Ember,
+    Boomerang,
+    RocketLauncher,
     Blizzard,
     Krampus,
 
@@ -557,6 +567,7 @@ public enum CustomRoles
     MadConnecter,
     MadUnknown,
     MadLaser,
+    MadSelfBomber,
     MadFriedPotato,
     Calling,
 
@@ -606,6 +617,9 @@ public enum CustomRoles
     Caribou,
     Bestie,
     Accuser,
+    Enforcer,
+    ShieldMaster,
+    Dynamiter,
     Thief,
     Sympathizer,
     Medic,
@@ -640,7 +654,9 @@ public enum CustomRoles
     Stefinder,
     Scarlet,
     DepriveLover,
-    Samurai,
+    Knockouter,
+    Demiage,
+    Creature,
     Reindeer,
     Unconscious,
     Zeus,
@@ -657,6 +673,7 @@ public enum CustomRoles
     Gang,
     ChainShifter,
     Archivist,
+    Brawler, // 大乱闘モード専用
     GM,
     GodfatherAndJanitor,
     SignalAndCalling,

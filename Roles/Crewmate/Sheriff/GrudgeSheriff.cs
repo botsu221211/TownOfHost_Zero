@@ -127,7 +127,9 @@ public sealed class GrudgeSheriff : RoleBase
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        AURoleOptions.EngineerCooldown = CanUseKillButton() ? (IsCoolTimeOn ? KillCooldown : 0f) : 255f;
+        // タスクが足りないだけの間は 255 秒ではなく設定のクールを出す (TOH_Zero)。もう使えない時だけ 255 秒
+        var forever = !Player.IsAlive() || ShotLimit <= 0 || !(CanKillAllAlive.GetBool() || GameStates.AlreadyDied);
+        AURoleOptions.EngineerCooldown = forever ? 255f : (IsCoolTimeOn ? KillCooldown : 0f);
         AURoleOptions.EngineerInVentMaxTime = 1f;
     }
     public bool CanUseKillButton()
@@ -135,6 +137,18 @@ public sealed class GrudgeSheriff : RoleBase
         && (CanKillAllAlive.GetBool() || GameStates.AlreadyDied)
         && (MyTaskState.CompletedTasksCount >= TaskTrigger || IsTaskFinished)
         && ShotLimit > 0;
+
+    public override bool OnCompleteTask()
+    {
+        if (!Player.IsAlive()) return true;
+        if (MyTaskState.CompletedTasksCount == TaskTrigger || IsTaskFinished)
+        {
+            // 使えない間のベントクール (255 秒) が数え続けられているので、設定を送ってからクールを数え直す
+            Player.SyncSettings();
+            Player.RpcResetAbilityCooldown();
+        }
+        return true;
+    }
 
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {

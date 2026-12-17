@@ -38,6 +38,7 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (Options.IsCCMode) return false;
         // 人狼モードではサボタージュ不可(重大なサボタージュ中は強制会議を開けず、試合が止まるため)
         if (WerewolfMode.InGame) return false;
+        if (BrawlMode.InGame) return false; // 大乱闘モード: 波動砲・タンクがいてもサボタージュはできない
         if (!CustomRoleManager.OnSabotage(player, nextSabotage))
         {
             return false;

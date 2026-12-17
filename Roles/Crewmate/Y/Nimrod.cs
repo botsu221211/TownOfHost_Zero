@@ -41,7 +41,9 @@ public sealed class Nimrod : RoleBase
         playerIdList.Add(Player.PlayerId);
     }
     public static bool IsExecutionMeeting()
-        => ExecutionMeetingPlayerId != byte.MaxValue;
+        => ExecutionMeetingPlayerId != byte.MaxValue
+        // TOH_Zero: ニムロッド会議の途中で試合が終わると解除されずに残るので、試合中で本人がまだこの役職の時だけ
+        && GameStates.IsInGame && Utils.GetPlayerById(ExecutionMeetingPlayerId)?.Is(CustomRoles.Nimrod) == true;
 
     /// <summary>
     /// 追放画面(とその後の役職の戻し)が終わってから action を 1 回だけ実行する。

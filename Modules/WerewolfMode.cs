@@ -12,7 +12,7 @@ namespace TownOfHostY.Modules;
 /// ・試合が始まるとすぐ強制会議。会議が終わると、夜に選ばれていた人が死に、すぐにまた強制会議になる
 /// ・インポスター(とジャッカル・一回だけキルできる役職)は、会議中に「自投票 → 投票」でキルする人を選ぶ(会議の後に死ぬ)
 ///   役職の能力も自投票で使う役職(イビルゲッサーなど)は、キルする人を選んだ後の自投票で能力が使える
-/// ・シェリフ・ナイスゲッサー・ニムロッドは「自投票 → 投票」でその場で撃つ(クルーを撃つと自分が死ぬ)
+/// ・シェリフ・ナイスゲッサーは「自投票 → 投票」でその場で撃つ(クルーを撃つと自分が死ぬ)。ニムロッドは追放された時の道連れだけ
 /// ・純愛者・トトカルチョ・ジャッカルのサイドキック・クライアント・背徳者も「自投票 → 投票」で選ぶ
 /// ・キルボタン・通報・緊急ボタン・タスク勝利は使えない
 /// ・使える役職だけが設定に出て、配役される(Allowed)
@@ -86,7 +86,7 @@ public static class WerewolfMode
     /// <summary>その場で撃つ役職(クルーを撃つと自分が死ぬ)</summary>
     private static readonly HashSet<CustomRoles> Shooters = new()
     {
-        CustomRoles.Sheriff, CustomRoles.NiceGuesser, CustomRoles.Nimrod,
+        CustomRoles.Sheriff, CustomRoles.NiceGuesser,
     };
 
     /******** 試合ごとの状態 ********/

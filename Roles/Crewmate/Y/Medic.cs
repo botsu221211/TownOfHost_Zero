@@ -61,7 +61,8 @@ public sealed class Medic : RoleBase
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        AURoleOptions.EngineerCooldown = CanUseVent() ? 0f : 255f;
+        // タスクが足りないだけの間は 255 秒ではなく設定のクール (0) を出す (TOH_Zero)。もう使えない時だけ 255 秒
+        AURoleOptions.EngineerCooldown = Player.IsAlive() && UseVent ? 0f : 255f;
         AURoleOptions.EngineerInVentMaxTime = 1f;
     }
     public bool CanUseVent()
@@ -121,7 +122,9 @@ public sealed class Medic : RoleBase
 
         if (MyTaskState.CompletedTasksCount == TaskTrigger || IsTaskFinished)
         {
-            Player.MarkDirtySettings();
+            // 使えない間のベントクール (255 秒) が数え続けられているので、設定を送ってからクールを数え直す
+            Player.SyncSettings();
+            Player.RpcResetAbilityCooldown();
         }
 
         return true;

@@ -66,6 +66,13 @@ namespace TownOfHostY
                     Modules.ReadyCheck.Toggle(PlayerControl.LocalPlayer);
                     break;
 
+                // ロビー鬼ごっこ
+                case "/oni":
+                case "/鬼ごっこ":
+                    canceled = true;
+                    Modules.LobbyTag.Command(PlayerControl.LocalPlayer, args);
+                    break;
+
                 // ロビーの残り時間(/timer)
                 case "/timer":
                 case "/tm":
@@ -130,6 +137,14 @@ namespace TownOfHostY
                 case "/g":
                     canceled = true;
                     Modules.BeginnerGuide.Show(PlayerControl.LocalPlayer);
+                    break;
+
+                // やることカード (自分の役職の勝ち方・ボタン・気をつけること)
+                case "/card":
+                case "/mc":
+                case "/やること":
+                    canceled = true;
+                    Modules.RoleCard.Show(PlayerControl.LocalPlayer);
                     break;
 
                 // 陣営の希望(/hp)
@@ -209,6 +224,9 @@ namespace TownOfHostY
             return true;
         }
 
+        /// <summary>今受け取ったコマンドが /cmd 付き(ホストにしか届いていない)か</summary>
+        private static bool zeroViaCmd;
+
         /// <summary>ゲストのコマンドのうち TOH_Zero で足したもの。Zero のコマンドなら true</summary>
         private static bool HandleZeroGuestCommand(PlayerControl player, string[] args)
         {
@@ -224,6 +242,10 @@ namespace TownOfHostY
                 case "/rdc": case "/reindeerchat":
                     if (Modules.TeamChat.TryGetTeam(args[0], out var team))
                         Modules.TeamChat.Command(player, args, team);
+                    // /cmd を付けずに打つと、文が全員のチャットに出てしまう (ホストでは止められない) ので本人に知らせる
+                    if (!zeroViaCmd && !player.AmOwner && args.Length > 1)
+                        Utils.SendMessageAutoSplit($"今の文は、ほかの人のチャットにも見えています。\n見せずに送るには「/cmd {args[0].TrimStart('/')} 内容」と打ってください。",
+                            true, Utils.ColorString(Palette.CrewmateBlue, "【陣営チャット】"), player.PlayerId);
                     break;
 
                 case "/timer":
@@ -234,6 +256,11 @@ namespace TownOfHostY
                 case "/ready":
                 case "/rd":
                     Modules.ReadyCheck.Toggle(player);
+                    break;
+
+                case "/oni":
+                case "/鬼ごっこ":
+                    Modules.LobbyTag.Command(player, args);
                     break;
 
                 // ゼウスの天罰の役職の指定(会議中)
@@ -285,6 +312,13 @@ namespace TownOfHostY
                 case "/はじめて":
                 case "/g":
                     Modules.BeginnerGuide.Show(player);
+                    break;
+
+                // やることカード
+                case "/card":
+                case "/mc":
+                case "/やること":
+                    Modules.RoleCard.Show(player);
                     break;
 
                 // 陣営の希望(/hp)

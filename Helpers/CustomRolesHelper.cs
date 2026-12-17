@@ -128,6 +128,7 @@ static class CustomRolesHelper
     public static bool IsDontShowOptionRole(this CustomRoles role)
     {
         return role is CustomRoles.Godfather or CustomRoles.Janitor
+            or CustomRoles.Brawler // 大乱闘モード専用 (設定は大乱闘モードの所)
             or CustomRoles.Signal or CustomRoles.Calling
             // 期間限定で
             or CustomRoles.Gang
@@ -344,4 +345,6 @@ public enum CountTypes
     Reindeer,
     /// <summary>ゼウス(設定数のキルをして、キルできる人が全員死んだら単独勝利)</summary>
     Zeus,
+    /// <summary>ディミアージュとクリーチャー (TOH_Zero)。勝利条件はジャッカルと同じ。クリーチャーがいない時はキルできないので、ほかの陣営の勝ちを止めない</summary>
+    Demiage,
 }

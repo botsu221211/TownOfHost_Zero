@@ -62,7 +62,8 @@ class CheckMurderPatch
         if (!AmongUsClient.Instance.AmHost || AmongUsClient.Instance.IsGameOver) return false;
         RevealVisualRoleBeforeMurder(__instance, target);
 
-        if (!CustomRoleManager.OnCheckMurder(__instance, target))
+        // 自滅した (シェリフの誤射・ノックアウターの不意打ち失敗など) 後に、死んだ人のキルの取り消しを送ると Hacking 切断される (TOH_Zero)
+        if (!CustomRoleManager.OnCheckMurder(__instance, target) && __instance.IsAlive())
         {
             __instance.RpcMurderPlayer(target, false);
         }
@@ -156,14 +157,13 @@ class CheckMurderPatch
             float minTime = Mathf.Max(0.02f, AmongUsClient.Instance.Ping / 1000f * 6f); //※AmongUsClient.Instance.Pingの値はミリ秒(ms)なので÷1000
             //TimeSinceLastKillに値が保存されていない || 保存されている時間がminTime以上 => キルを許可
             //↓許可されない場合
-            if (TimeSinceLastKill.TryGetValue(killer.PlayerId, out var time) && time < minTime && !Roles.Neutral.Samurai.IgnoreRapidKillGuard(killer))
+            if (TimeSinceLastKill.TryGetValue(killer.PlayerId, out var time) && time < minTime && !Roles.Neutral.Knockouter.IgnoreRapidKillGuard(killer))
             {
                 Logger.Info("前回のキルからの時間が早すぎるため、キルをブロックしました。", "CheckMurder");
                 return false;
             }
         }
         TimeSinceLastKill[killer.PlayerId] = 0f;
-        if (!killerMyselfInvoke && Roles.Neutral.Samurai.BlockKillInDuel(killer, target)) return false; // Zero: サムライと立ち合い中は舌の一撃・口で受ける
 
         // HideAndSeek_キルボタンが使用可能か
         if ((Options.CurrentGameMode == CustomGameMode.HideAndSeek || Options.IsStandardHAS) && Options.HideAndSeekKillDelayTimer > 0)
@@ -456,7 +456,7 @@ public static class PlayerControlCheckVanishPatch
             if (phantom.IsAlive())
             {
                 if (phantom.PlayerId != PlayerControl.LocalPlayer.PlayerId
-                    && role.Player.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true)
+                    && (role.Player.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true || role.ResetsPhantomButtonByRole))
                 {
                     // ほかの人にクルーに見せている役職は、一瞬透明にする方法だと
                     // 本人の体が透けたり、ほかの人がベントから追い出されたりする。
@@ -627,6 +627,7 @@ class ReportDeadBodyPatch
         if (!forced && Modules.Revive.BlockReport(__instance, target)) return false;
         // 人狼モード: 通報・緊急ボタンは使えない(強制会議だけ)
         if (Modules.WerewolfMode.BlockReport(forced)) return false;
+        if (Modules.BrawlMode.BlockReport(forced)) return false; // 大乱闘モード: 会議は開けない
         Logger.Info($"{__instance.GetNameWithRole()} => {target?.Object?.GetNameWithRole() ?? "null"}{(forced ? " (強制会議)" : "")}", "ReportDeadBody");
         if (forced && AmongUsClient.Instance.AmHost && !__instance.Data.IsDead) goto MeetingConfirmed;
         if (SpecialMeeting) return true;

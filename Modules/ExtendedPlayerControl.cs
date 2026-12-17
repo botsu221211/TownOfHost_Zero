@@ -455,15 +455,16 @@ static class ExtendedPlayerControl
         var systemtypes = Utils.GetCriticalSabotageSystemType();
         float FlashDuration = Options.KillFlashDuration.GetFloat();
 
-        pc.RpcDesyncUpdateSystem(systemtypes, 128);
+        // TOH_Zero: 光っている間にもう一度光らせない (重ねて鳴らす・止まっているのを直す通信で、ゲストが落とされる)
+        Modules.KillFlashGuard.Reactor(pc, FlashDuration + delay,
+            () => pc.RpcDesyncUpdateSystem(systemtypes, 128),
+            () =>
+            {
+                pc.RpcDesyncUpdateSystem(systemtypes, 16);
 
-        _ = new LateTask(() =>
-        {
-            pc.RpcDesyncUpdateSystem(systemtypes, 16);
-
-            if ((MapNames)Main.NormalOptions.MapId == MapNames.Airship)
-                pc.RpcDesyncUpdateSystem(systemtypes, 17);
-        }, FlashDuration + delay, "Fix Desync Reactor");
+                if ((MapNames)Main.NormalOptions.MapId == MapNames.Airship)
+                    pc.RpcDesyncUpdateSystem(systemtypes, 17);
+            });
     }
 
     public static string GetRealName(this PlayerControl player, bool isMeeting = false)
@@ -564,6 +565,8 @@ static class ExtendedPlayerControl
     public const MurderResultFlags SucceededFlags = MurderResultFlags.Succeeded | MurderResultFlags.DecisionByHost;
     public static void RpcMurderPlayer(this PlayerControl killer, PlayerControl target)
     {
+        if (Modules.BrawlMode.InterceptDeath(killer, target)) return; // 大乱闘モード: ストックが残っていれば生き返らせる
+        if (Modules.TestMode.BlockDeath(killer, target)) return; // テストモード: 誰も死なない
         killer.RpcMurderPlayer(target, true);
     }
     public static void RpcMurderPlayerV2(this PlayerControl killer, PlayerControl target)

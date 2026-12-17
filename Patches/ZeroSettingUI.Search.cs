@@ -1,0 +1,98 @@
+using System.Text;
+using TownOfHostY.Roles.Core;
+using TownOfHostY.Templates;
+using UnityEngine;
+
+namespace TownOfHostY;
+
+/// <summary>
+/// 役職の一覧の検索 (TOH_Zero)。「検索」の箱を押してから文字を打つと、名前・読みに合う役職だけを出す
+/// Enter で打ち終わり (絞り込みはそのまま)、Esc で検索を消す。タブを変えると消える
+/// </summary>
+public static partial class ZeroSettingUI
+{
+    private static string searchQuery = "";
+    private static bool searchFocused;
+    private static SimpleButton searchButton;
+    private const int SearchMaxLength = 12;
+
+    private static bool Searching => searchQuery.Length > 0;
+
+    private static void OnSearchClicked()
+    {
+        SetSearchFocus(!searchFocused);
+        DrawSearchLabel();
+    }
+
+    private static void ClearSearch()
+    {
+        searchQuery = "";
+        SetSearchFocus(false);
+    }
+
+    /// <summary>検索の箱を押している間だけ、日本語入力 (IME) を使えるようにする</summary>
+    private static void SetSearchFocus(bool on)
+    {
+        searchFocused = on;
+        try { Input.imeCompositionMode = on ? IMECompositionMode.On : IMECompositionMode.Auto; }
+        catch (System.Exception ex) { Logger.Swallowed(ex); }
+        composing = false;
+    }
+    /// <summary>前のフレームで日本語の変換中だったか (変換を決める Enter で検索を閉じないように)</summary>
+    private static bool composing;
+
+    /// <summary>カタカナをひらがなに・英字を小文字にそろえる (「ジャッカル」でも「じゃっかる」でも合うように)</summary>
+    private static string NormalizeForSearch(string s)
+    {
+        var sb = new StringBuilder(s.Length);
+        foreach (var c in Modules.ChatInput.ToHalfWidth(s).ToLowerInvariant())
+            sb.Append(c is >= 'ァ' and <= 'ヶ' ? (char)(c - 0x60) : c);
+        return sb.ToString();
+    }
+
+    private static bool MatchesSearch(CustomRoles role)
+    {
+        string q = NormalizeForSearch(searchQuery);
+        return NormalizeForSearch(Utils.GetRoleName(role)).Contains(q)
+            || NormalizeForSearch(RoleTableUI.ReadingOf(role)).Contains(q)
+            || role.ToString().ToLowerInvariant().Contains(q);
+    }
+
+    private static void DrawSearchLabel()
+    {
+        if (searchButton == null) return;
+        bool caret = searchFocused && Time.time % 1f < 0.55f;
+        string compo = searchFocused ? Input.compositionString : "";
+        searchButton.Label.text = searchFocused
+            ? $"<color=#5ff2ff>{(Searching ? searchQuery : "")}<u>{compo}</u>{(caret ? "|" : " ")}</color>"
+            : Searching ? $"<color=#ffd84d>検索：{searchQuery}</color>" : "<color=#8ccfff>検索…</color>";
+        searchButton.NormalSprite.color = searchFocused || Searching ? SelectedColor : ButtonColor;
+    }
+
+    /// <summary>毎フレーム: 検索の箱を押している間、打った文字を読む</summary>
+    private static void UpdateSearch()
+    {
+        if (searchButton == null || !searchFocused) return;
+        if (!searchButton.Button.gameObject.activeInHierarchy)
+        {
+            SetSearchFocus(false);
+            return;
+        }
+        string before = searchQuery;
+        // 日本語の変換中 (と、変換を決めたフレーム) の Enter・Esc・BackSpace は日本語入力のものなので、検索では使わない
+        bool imeBusy = composing || !string.IsNullOrEmpty(Input.compositionString);
+        composing = !string.IsNullOrEmpty(Input.compositionString);
+        if (!imeBusy && Input.GetKeyDown(KeyCode.Escape)) ClearSearch();
+        else if (!imeBusy && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))) SetSearchFocus(false);
+        else
+        {
+            foreach (var c in Input.inputString)
+            {
+                if (c == '\b') { if (!imeBusy && searchQuery.Length > 0) searchQuery = searchQuery[..^1]; }
+                else if (!char.IsControl(c) && searchQuery.Length < SearchMaxLength) searchQuery += c;
+            }
+        }
+        if (searchQuery != before) Rebuild(true);
+        else DrawSearchLabel();
+    }
+}

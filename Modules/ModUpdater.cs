@@ -32,16 +32,19 @@ namespace TownOfHostY
             InfoPopup = UnityEngine.Object.Instantiate(Twitch.TwitchManager.Instance.TwitchPopup);
             InfoPopup.name = "InfoPopup";
             InfoPopup.TextAreaTMP.GetComponent<RectTransform>().sizeDelta = new(2.5f, 2f);
-            // アップデートの確認は裏で行う(GitHub の返事を待つ間にメインメニューが止まらないように)。終わったらボタンに反映する
+            // GitHub への問い合わせだけ裏で行う(返事を待つ間にメインメニューが止まらないように)。中身を読むのはメインのスレッドで
+            // 裏のスレッドでゲーム本体の関数やログを呼ぶと「Fatal error in GC: Collecting from unknown thread」で落ちるため
             if (!isChecked && EnableUpdateCheck && checkTask == null)
             {
-                bool beta = Main.BetaBuildURL.Value != "";
-                checkTask = Task.Run(() => CheckRelease(beta));
+                checkBeta = Main.BetaBuildURL.Value != "";
+                var url = checkBeta ? Main.BetaBuildURL.Value : URL + "/releases/latest";
+                checkTask = Task.Run(() => FetchRelease(url));
             }
             ApplyUpdateButtonWhenChecked();
         }
-        private static Task<bool> checkTask;
-        /// <summary>確認が終わるのを待って(メインのスレッドで)アップデートのボタンを出す</summary>
+        private static Task<(string body, string error)> checkTask;
+        private static bool checkBeta, checkParsed;
+        /// <summary>確認が終わるのを待って(メインのスレッドで)中身を読み、アップデートのボタンを出す</summary>
         private static void ApplyUpdateButtonWhenChecked()
         {
             if (checkTask != null && !checkTask.IsCompleted)
@@ -49,28 +52,40 @@ namespace TownOfHostY
                 _ = new LateTask(ApplyUpdateButtonWhenChecked, 0.5f, "ModUpdater.Wait");
                 return;
             }
+            if (checkTask != null && !checkParsed)
+            {
+                checkParsed = true;
+                var (body, error) = checkTask.Result;
+                if (error != null)
+                {
+                    isBroken = true;
+                    Logger.Error($"リリースのチェックに失敗しました。\n{error}", "CheckRelease", false);
+                }
+                else ParseRelease(body, checkBeta);
+            }
             if (Templates.SimpleButton.IsNullOrDestroyed(MainMenuManagerPatch.UpdateButton)) return;
             var button = MainMenuManagerPatch.UpdateButton.Button;
             button.gameObject.SetActive(hasUpdate);
             button.transform.Find("FontPlacer/Text_TMP")?.GetComponent<TMPro.TMP_Text>()?.SetText($"<size=7><color=#00bfff>TownOfHost</color>_<color=#3b82f6>Zero</color><color=#ffff00>\n★ UPDATE ★</color>\n[ <color=#73e673>{latestTitle}</color> ]</size>");
         }
-        public static async Task<bool> CheckRelease(bool beta = false)
+        /// <summary>GitHub にリリースを問い合わせる (裏のスレッドで動く。ゲーム本体の関数・ログは呼ばない)</summary>
+        private static async Task<(string body, string error)> FetchRelease(string url)
         {
-            string url = beta ? Main.BetaBuildURL.Value : URL + "/releases/latest";
             try
             {
-                string result;
-                using (HttpClient client = new())
-                {
-                    client.DefaultRequestHeaders.Add("User-Agent", "TownOfHost Updater");
-                    using var response = await client.GetAsync(new Uri(url), HttpCompletionOption.ResponseContentRead);
-                    if (!response.IsSuccessStatusCode || response.Content == null)
-                    {
-                        Logger.Error($"ステータスコード: {response.StatusCode}", "CheckRelease");
-                        return false;
-                    }
-                    result = await response.Content.ReadAsStringAsync();
-                }
+                using HttpClient client = new();
+                client.DefaultRequestHeaders.Add("User-Agent", "TownOfHost Updater");
+                using var response = await client.GetAsync(new Uri(url), HttpCompletionOption.ResponseContentRead);
+                if (!response.IsSuccessStatusCode || response.Content == null) return (null, $"ステータスコード: {response.StatusCode}");
+                return (await response.Content.ReadAsStringAsync(), null);
+            }
+            catch (Exception ex) { return (null, ex.ToString()); }
+        }
+        /// <summary>リリースの中身を読む (メインのスレッドで)</summary>
+        private static bool ParseRelease(string result, bool beta)
+        {
+            try
+            {
                 JObject data = JObject.Parse(result);
                 if (beta)
                 {

@@ -189,7 +189,7 @@ namespace TownOfHostY
         public virtual bool IsHiddenOn(CustomGameMode mode)
         {
             return IsEnabled() is false || IsHidden || (IsJoke && !Modules.JokeRoles.Visible) || (IsVanillaRole && !Modules.VanillaRoles.Visible)
-                || (IsWerewolfExcluded && Modules.WerewolfMode.Active) || (GameMode != CustomGameMode.All && GameMode != mode);
+                || (IsWerewolfExcluded && Modules.WerewolfMode.Active) || Modules.BrawlMode.HidesOption(this) || (GameMode != CustomGameMode.All && GameMode != mode);
         }
 
         public string ApplyFormat(string value)

@@ -178,8 +178,34 @@ public static class ZeroHomeUI
     [HarmonyPatch(nameof(MainMenuManager.OpenOnlineMenu))]
     [HarmonyPatch(nameof(MainMenuManager.OpenAccountMenu))]
     [HarmonyPatch(nameof(MainMenuManager.OpenCredits))]
+    [HarmonyPatch(nameof(MainMenuManager.OpenEnterCodeMenu))] // 部屋コードの入力
     [HarmonyPostfix]
     public static void OpenSubMenuPostfix() => SetHomeMode(false);
+
+    /// <summary>部屋コードの入力の画面は、横に滑らせずにすぐ出す</summary>
+    [HarmonyPatch(nameof(MainMenuManager.OpenEnterCodeMenu)), HarmonyPrefix]
+    public static void OpenEnterCodeMenuPrefix(ref bool animate) => animate = false;
+
+    /// <summary>部屋コードの入力から戻る時も、滑らせずにすぐオンラインの画面に戻す</summary>
+    [HarmonyPatch(nameof(MainMenuManager.ClickBackEnterCode)), HarmonyPrefix]
+    public static bool ClickBackEnterCodePrefix(MainMenuManager __instance)
+    {
+        if (__instance.animating) return false;
+        try
+        {
+            SetX(__instance.enterCodeContainer, 10f); // 画面の外 (右) へ
+            SetX(__instance.onlineButtonsContainer, 0f);
+            __instance.enterCodeHeader.SetActive(false);
+            __instance.OpenOnlineMenu();
+            return false;
+        }
+        catch (System.Exception ex) { Logger.Swallowed(ex); return true; } // 失敗したら本体の滑る戻り方にまかせる
+    }
+    private static void SetX(Transform t, float x)
+    {
+        var p = t.localPosition;
+        t.localPosition = new Vector3(x, p.y, p.z);
+    }
 
     [HarmonyPatch(nameof(MainMenuManager.ResetScreen)), HarmonyPostfix]
     public static void ResetScreenPostfix() => SetHomeMode(true);
@@ -197,12 +223,21 @@ public static class ZeroHomeUI
         {
             open = (__instance.announcementPopUp != null && __instance.announcementPopUp.gameObject.activeInHierarchy)
                 || IsOpen(Object.FindObjectOfType<OptionsMenuBehaviour>())
-                || Object.FindObjectOfType<StatsPopup>() != null;
+                || Object.FindObjectOfType<StatsPopup>() != null
+                || IsShown(Object.FindObjectOfType<DisconnectPopup>()) // 切断・部屋が閉じたなどのお知らせ
+                || IsShown(Object.FindObjectOfType<GenericPopup>())
+                || FriendsOpen(); // フレンドリスト (スマホの枠がボタンの後ろに隠れる)
         }
         catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
         if (open == popupOpen) return;
         popupOpen = open;
         homeRoot.SetActive(!inSubMenu && !popupOpen);
+    }
+    private static bool IsShown(Component c) => c != null && c.gameObject.activeInHierarchy;
+    private static bool FriendsOpen()
+    {
+        var ui = Object.FindObjectOfType<FriendsListUI>();
+        return ui != null && ui.IsOpen;
     }
     private static bool IsOpen(OptionsMenuBehaviour options) => options != null && options.gameObject.activeInHierarchy && options.IsOpen;
 
@@ -216,6 +251,8 @@ public static class ZeroHomeUI
     }
 
     /******** ボタンの見た目 ********/
+    /// <summary>最後にボタンに乗せた音を鳴らした時刻 (2 つのボタンで同時に鳴らさない)</summary>
+    private static float lastHoverSoundAt = -10f;
     private static void Restyle(Transform button, Kind kind, string id, Vector2 pos)
     {
         var passive = button?.GetComponent<PassiveButton>();
@@ -252,12 +289,36 @@ public static class ZeroHomeUI
         hover.gameObject.SetActive(false);
         normal.sortingOrder = hover.sortingOrder = 1;
 
-        var collider = button.GetComponent<BoxCollider2D>();
-        if (collider != null)
+        // 当たり判定: 本体のボタンは子にも当たり判定を持っていて、元の大きさのまま残ると隣のボタンと重なる。
+        // 全部を新しい大きさにそろえる (重なると、乗せている間ずっと 2 つのボタンが交互に反応して音が鳴り続ける)
+        foreach (var c in button.GetComponentsInChildren<Collider2D>(true))
         {
-            collider.size = Sizes[kind];
-            collider.offset = Vector2.zero;
+            if (c is BoxCollider2D box)
+            {
+                box.size = Sizes[kind];
+                box.offset = Vector2.zero;
+                box.transform.localPosition = box.transform == t ? box.transform.localPosition : Vector3.zero;
+                box.transform.localScale = box.transform == t ? box.transform.localScale : Vector3.one;
+            }
+            else if (c is PolygonCollider2D poly)
+            {
+                // 本体のボタンは斜めの形の当たり判定 (ボタンが押せるのはこれ)。消さずに新しい四角の形にする
+                var h = Sizes[kind] / 2f;
+                poly.offset = Vector2.zero;
+                poly.pathCount = 1;
+                poly.points = new Vector2[] { new(-h.x, -h.y), new(h.x, -h.y), new(h.x, h.y), new(-h.x, h.y) };
+                if (poly.transform != t)
+                {
+                    poly.transform.localPosition = Vector3.zero;
+                    poly.transform.localScale = Vector3.one;
+                }
+            }
         }
+
+        // 乗せた時の音は自分で鳴らす。外れてすぐ (0.3 秒以内) に乗り直した時は鳴らさない (境目で音が連打されないように)
+        var hoverSound = button.HoverSound;
+        button.HoverSound = null;
+        var lastOutAt = -10f;
 
         // マウスを乗せた時は水色の枠と白い文字の画像に切り替え
         button.OnMouseOver = new();
@@ -266,9 +327,15 @@ public static class ZeroHomeUI
         {
             if (hover != null) hover.gameObject.SetActive(true);
             if (normal != null) normal.gameObject.SetActive(false);
+            if (hoverSound != null && Time.time - lastOutAt > 0.3f && Time.time - lastHoverSoundAt > 0.08f)
+            {
+                lastHoverSoundAt = Time.time;
+                SoundManager.Instance.PlaySound(hoverSound, false);
+            }
         }));
         button.OnMouseOut.AddListener((Action)(() =>
         {
+            lastOutAt = Time.time;
             if (hover != null) hover.gameObject.SetActive(false);
             if (normal != null) normal.gameObject.SetActive(true);
         }));

@@ -54,7 +54,7 @@ public class Main : BasePlugin
     // ==========
     //Sorry for many Japanese comments.
     public const string PluginGuid = "com.botsu221211.townofhostzero";
-    public const string PluginVersion = "1.0.4";
+    public const string PluginVersion = "1.0.4.5";
     // サポートされている最低のAmongUsバージョン
     public static readonly string LowestSupportedVersion = "2026.9.29";
     // このバージョンのみで公開ルームを無効にする場合
@@ -283,7 +283,7 @@ public class Main : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<LabelHoverBehaviour>();
 
         var patchStart = bootWatch.ElapsedMilliseconds;
-        Harmony.PatchAll();
+        Modules.BootPatchTimer.PatchAll(Harmony); // Harmony.PatchAll と同じ。差し込みごとの時間を測ってログに出す
         TownOfHostY.Logger.Info($"翻訳など(InitializeAll): {initMs}ms / Harmony.PatchAll: {bootWatch.ElapsedMilliseconds - patchStart}ms / Load 全体: {bootWatch.ElapsedMilliseconds}ms", "BootTime");
         Application.quitting += new Action(Utils.SaveNowLog);
     }
@@ -317,6 +317,7 @@ public enum CustomDeathReason
     Despair,
     Evaporation,
     Frozen,
+    Burned, // 焼死 (エンバー)
 
     Win,
     etc = -1
@@ -353,9 +354,11 @@ public enum CustomWinner
     Pirate = CustomRoles.Pirate,
     NineTailedFox = CustomRoles.NineTailedFox,
     Zeus = CustomRoles.Zeus,
+    Demiage = CustomRoles.Demiage,
     GingerMan = CustomRoles.GingerMan,
-    Samurai = CustomRoles.Samurai,
+    Knockouter = CustomRoles.Knockouter,
     Archivist = CustomRoles.Archivist,
+    Brawler = CustomRoles.Brawler,
 
     //CC
     RedL = CustomRoles.CCRedLeader,

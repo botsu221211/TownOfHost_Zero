@@ -237,7 +237,7 @@ public static class GameOptionsMenuPatch
 
         var labelBackground = optionBehaviour.transform.FindChild("LabelBackground");
         var labelBackgroundSpriteRenderer = labelBackground.GetComponent<SpriteRenderer>();
-        labelBackgroundSpriteRenderer.sprite = Utils.LoadSprite($"TownOfHost_Zero.Resources.SettingMenu_LabelBackground.png", 100f);
+        labelBackgroundSpriteRenderer.sprite = ZeroSettingUI.LoadSprite("SettingMenu_LabelBackground.png", 100f); // TOH_Zero: 行ごとに読み直さず使い回す
         labelBackgroundSpriteRenderer.color = color;
 
         labelBackground.localScale = new Vector3(1.57f, 0.8f, 1f) + scaleOffset;

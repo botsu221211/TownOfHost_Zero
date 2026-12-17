@@ -225,25 +225,23 @@ public static class Utils
     }
     public static void KillFlash(this PlayerControl player)
     {
-        bool ReactorCheck = IsActive(GetCriticalSabotageSystemType());
+        // サボタージュ中 (停電なども) にリアクターを光らせると、サボを重ねた扱いで Hacking 切断される (TOH_Zero)
+        bool ReactorCheck = IsActiveDontOpenMeetingSabotage(out _);
 
         var Duration = Options.KillFlashDuration.GetFloat();
         if (ReactorCheck) Duration += 0.2f;
         //キルフラッシュ(ブラックアウト+リアクターフラッシュ)の処理
         var state = PlayerState.GetByPlayerId(player.PlayerId);
-        state.IsBlackOut = true;//ブラックアウト
         if (player.PlayerId == 0)
         {
             FlashColor(new(1f, 0f, 0f, 0.5f));
             if (Constants.ShouldPlaySfx()) RPC.PlaySound(player.PlayerId, Sounds.KillSound);
         }
         else if (!ReactorCheck) player.ReactorFlash(0f);//リアクターフラッシュ
-        player.MarkDirtySettings();
-        _ = new LateTask(() =>
-        {
-            state.IsBlackOut = false;//ブラックアウト解除
-            player.MarkDirtySettings();
-        }, Options.KillFlashDuration.GetFloat(), "RemoveKillFlash");
+        // TOH_Zero: 続けて起きても、暗くするのと戻すのは 1 回ずつ (KillFlashGuard)
+        Modules.KillFlashGuard.Blackout(player, Options.KillFlashDuration.GetFloat(),
+            () => { state.IsBlackOut = true; player.MarkDirtySettings(); },//ブラックアウト
+            () => { state.IsBlackOut = false; player.MarkDirtySettings(); });//ブラックアウト解除
     }
     public static void BlackOut(this IGameOptions opt, bool IsBlackOut)
     {
@@ -618,6 +616,7 @@ public static class Utils
         CountTypes.NineTailedFox => GetRoleName(CustomRoles.NineTailedFox).Color(GetRoleColor(CustomRoles.NineTailedFox)),
         CountTypes.Reindeer => GetRoleName(CustomRoles.Reindeer).Color(GetRoleColor(CustomRoles.Reindeer)),
         CountTypes.Zeus => GetRoleName(CustomRoles.Zeus).Color(GetRoleColor(CustomRoles.Zeus)),
+        CountTypes.Demiage => GetRoleName(CustomRoles.Demiage).Color(GetRoleColor(CustomRoles.Demiage)),
         _ => type.ToString(),
     };
     private static string BaseRoleText(RoleTypes type) => type switch
@@ -1255,6 +1254,7 @@ public static class Utils
         sb.Append(GetString("CommandList"));
         sb.Append("\n<color=#b4e6a0>■ みんなが使えるコマンド</color>");
         sb.Append("\n/guide ・ /g - はじめての人向けの「まずはこれだけ」");
+        sb.Append("\n/card ・ /mc - やることカード(自分の役職の勝ち方・ボタン・気をつけること)");
         sb.Append($"\n/lastresult - {GetString("Command.lastresult")}");
         sb.Append($"\n/kl - {GetString("Command.killlog")}");
         sb.Append($"\n/now - {GetString("Command.now")}");
@@ -1323,6 +1323,7 @@ public static class Utils
         sb.Append(formatTag);
         sb.Append(GetString("CommandList"));
         sb.Append("\n/guide ・ /g - はじめての人向けの「まずはこれだけ」");
+        sb.Append("\n/card ・ /mc - やることカード(自分の役職の勝ち方・ボタン・気をつけること)");
         sb.Append($"\n/l - {GetString("Command.lastresult")}");
         sb.Append($"\n/kl - {GetString("Command.killlog")}");
         sb.Append($"\n/n - {GetString("Command.now")}");
@@ -1647,21 +1648,21 @@ public static class Utils
     private static StringBuilder SelfLower = new(20);
     private static StringBuilder TargetMark = new(20);
     private static StringBuilder TargetSuffix = new(20);
-    public static void NotifyRoles(bool isForMeeting = false, PlayerControl SpecifySeer = null, bool NoCache = false, bool ForceLoop = false)
+    public static void NotifyRoles(bool isForMeeting = false, PlayerControl SpecifySeer = null, bool NoCache = false, bool ForceLoop = false, PlayerControl SpecifyTarget = null)
     {
         // この中で送る名前はためておき、最後にまとめて送る(Modules.NameSender)
         Modules.NameSendStats.OnNotifyRoles();
         Modules.NameSender.BeginBatch();
         try
         {
-            NotifyRolesInner(isForMeeting, SpecifySeer, NoCache, ForceLoop);
+            NotifyRolesInner(isForMeeting, SpecifySeer, NoCache, ForceLoop, SpecifyTarget);
         }
         finally
         {
             Modules.NameSender.EndBatch();
         }
     }
-    private static void NotifyRolesInner(bool isForMeeting, PlayerControl SpecifySeer, bool NoCache, bool ForceLoop)
+    private static void NotifyRolesInner(bool isForMeeting, PlayerControl SpecifySeer, bool NoCache, bool ForceLoop, PlayerControl SpecifyTarget)
     {
         if (!AmongUsClient.Instance.AmHost) return;
         if (Main.AllPlayerControls == null) return;
@@ -1809,8 +1810,12 @@ public static class Utils
             if (Modules.WaveCannonBeam.TryGetName(seer, seer, isForMeeting, out var waveName))
                 name = Modules.WaveCannonBeam.WrapSelfName(waveName, SelfRoleName,
                     Modules.WaveCannonBeam.SelfLower(seer, SelfLower.Length != 0 ? $"<size={fontSize}>{SelfLower}</size>" : ""));
+            // 銃・盾を出している間は、名前 1 行だけにする (役職名や下の文字の行があると、絵が上にずれるため・TOH_Zero)
+            if (!isForMeeting && Modules.NameArt.HasArt(seer) && selfNameOriginal)
+                name = $"{ColorString(SelfNameColor, SeerRealName)}{SelfDeathReason}{SelfMark}";
+            name = Modules.NameArt.Decorate(seer, seer, name, isForMeeting); // 名前の上の絵 (執行官の銃など・TOH_Zero)
             //適用
-            seer.RpcSetNamePrivate(name, true, force: NoCache);
+            if (SpecifyTarget == null || SpecifyTarget == seer) seer.RpcSetNamePrivate(name, true, force: NoCache); // SpecifyTarget: その人の名前だけ作り直す (TOH_Zero・軽くするため)
 
             //seerが死んでいる場合など、必要なときのみ第二ループを実行する
             if (seer.Data.IsDead //seerが死んでいる
@@ -1858,6 +1863,7 @@ public static class Utils
                 {
                     //targetがseer自身の場合は何もしない
                     if (target == seer) continue;
+                    if (SpecifyTarget != null && target != SpecifyTarget) continue; // TOH_Zero
                     if (logNotify) logger.Info("NotifyRoles-Loop2-" + target.GetNameWithRole() + ":START");
 
                     //名前の後ろに付けるマーカー
@@ -1912,6 +1918,7 @@ public static class Utils
 
                     // 波動砲のチャージ・ビーム中は、名前を波動砲の絵にする
                     if (Modules.WaveCannonBeam.TryGetName(seer, target, isForMeeting, out var targetWaveName)) TargetName = targetWaveName;
+                    TargetName = Modules.NameArt.Decorate(seer, target, TargetName, isForMeeting); // 名前の上の絵 (執行官の銃など・TOH_Zero)
                     //適用
                     target.RpcSetNamePrivate(TargetName, true, seer, force: NoCache);
 
@@ -2121,7 +2128,10 @@ public static class Utils
         var pos = Math.Min(((float)longestNameByteCount / 2) + 1.5f /* ★+末尾の半角空白 */ , 11.5f);
 
         var builder = new StringBuilder();
-        builder.Append(ColorString(Main.PlayerColors[id], Main.AllPlayerNames[id]));
+        // 切断などで名前や色が消えた人がいても止まらないようにする (TOH_Zero)
+        var name = Main.AllPlayerNames.TryGetValue(id, out var n) ? n : "???";
+        var color = Main.PlayerColors.TryGetValue(id, out var c) ? c : (Color32)Color.white;
+        builder.Append(ColorString(color, name));
         builder.AppendFormat("<pos={0}em>", pos).Append(isForChat ? GetProgressText(id).RemoveColorTags() : GetProgressText(id)).Append("</pos>");
         // "(00/00) " = 4em
         pos += 4f;

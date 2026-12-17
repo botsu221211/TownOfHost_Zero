@@ -56,7 +56,8 @@ namespace TownOfHostY.Roles.Impostor
                 ResetCooldown = false;
                 return false;
             }
-            Player.RpcMurderPlayerV2(target);
+            // 裂け目を開いて (自分の名前は裂け目・相手の名前は割れたガラスの絵)、少し後に相手の所へ飛んでキル
+            Modules.RiftFx.Strike(Player, target);
             return false;
         }
         public override string GetAbilityButtonText() => GetString(StringNames.KillLabel);

@@ -373,7 +373,7 @@ namespace TownOfHostY
         private static HttpClient client = null;
         private static HttpClient GetHttpInstance()
         {
-            if (client == null) client = new();
+            if (client == null) client = new() { Timeout = System.TimeSpan.FromSeconds(10) }; // 読み上げソフトが止まっていても待ち続けない
             return client;
         }
         public static void ReadChat(string url, string chat, int voiceType, int volume = -1, int speed = -1)
@@ -382,7 +382,8 @@ namespace TownOfHostY
         }
         private static async void HTTPRequest(string url, string text, int voiceType, int volume = -1, int speed = -1)
         {
-            var send = $"{url}/talk?text={text}&voice={voiceType}&volume={volume}&speed={speed}";
+            // TOH_Zero: チャットの「&」「#」「?」や空白で、文が途中で切れたり別の値になったりしないよう URL 用に変換する
+            var send = $"{url}/talk?text={Uri.EscapeDataString(text ?? "")}&voice={voiceType}&volume={volume}&speed={speed}";
             try
             {
                 var result = await GetHttpInstance().GetAsync(send);
@@ -407,7 +408,7 @@ namespace TownOfHostY
         private static HttpClient client = null;
         private static HttpClient GetHttpInstance()
         {
-            if (client == null) client = new();
+            if (client == null) client = new() { Timeout = System.TimeSpan.FromSeconds(10) }; // 読み上げソフトが止まっていても待ち続けない
             return client;
         }
         public static void ReadChat(string url, string chat, int voiceType, int volume = -1, int speed = -1)
@@ -422,7 +423,7 @@ namespace TownOfHostY
             //音声クエリ
             try
             {
-                request = new HttpRequestMessage(new HttpMethod("POST"), $"{url}/audio_query?text={text}&speaker={voiceType}");
+                request = new HttpRequestMessage(new HttpMethod("POST"), $"{url}/audio_query?text={Uri.EscapeDataString(text ?? "")}&speaker={voiceType}");
 
                 request.Headers.TryAddWithoutValidation("accept", "application/json");
 
@@ -432,7 +433,7 @@ namespace TownOfHostY
                 response = await GetHttpInstance().SendAsync(request);
                 //Logger.Info($"send: {request?.RequestUri}, result: {response}", $"VoiceVoxHTTPRequest");
 
-                query = response.Content.ReadAsStringAsync().Result;
+                query = await response.Content.ReadAsStringAsync();
             }
             catch (Exception e)
             {
@@ -459,11 +460,8 @@ namespace TownOfHostY
             // 再生
             try
             {
-                var httpStream = await response.Content.ReadAsStreamAsync();
-
-                byte[] buffer = new byte[httpStream.Length];
-                httpStream.Read(buffer, 0, buffer.Length);
-                httpStream.Close();
+                // TOH_Zero: 長さがわからない形で届くことがあり、Length や Read 1 回では最後まで読めないので、まとめて読む
+                byte[] buffer = await response.Content.ReadAsByteArrayAsync();
 
                 _ = PlaySound(buffer, IntPtr.Zero, PlaySoundFlags.SND_MEMORY);
 

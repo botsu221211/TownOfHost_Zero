@@ -100,9 +100,11 @@ namespace TownOfHostY
                 case RpcCalls.CheckVanish:
                     // ほかの人にはクルーに見せている役職は、ホストから見るとファントムではないので
                     // バニラの処理に任せると透明化のチェックまで届かないことがある。ここで直接役職の処理を呼ぶ
+                    // TOH_Zero: ホストの画面でその人がファントムでない時 (大乱闘でホストも乱闘者の時など) も、本体が捨ててしまい本人が固まるので同じようにする
                     if (AmongUsClient.Instance.AmHost && GameStates.IsInGame
-                        && __instance.GetCustomRole().GetRoleInfo() is { IsDesyncImpostor: true } vanishInfo
-                        && vanishInfo.BaseRoleType.Invoke() == RoleTypes.Phantom)
+                        && __instance.GetCustomRole().GetRoleInfo() is { } vanishInfo
+                        && vanishInfo.BaseRoleType.Invoke() == RoleTypes.Phantom
+                        && (vanishInfo.IsDesyncImpostor || __instance.Data?.Role?.Role != RoleTypes.Phantom))
                     {
                         __instance.CheckVanish();
                         return false;

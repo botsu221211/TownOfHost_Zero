@@ -47,13 +47,10 @@ namespace TownOfHostY
             var bgObject = new GameObject("Background") { layer = LayerMask.NameToLayer("UI") };
             var bgRenderer = instance.background = bgObject.AddComponent<SpriteRenderer>();
             var bgTexture = new Texture2D(Screen.width, 150, TextureFormat.ARGB32, false);
-            for (var x = 0; x < bgTexture.width; x++)
-            {
-                for (var y = 0; y < bgTexture.height; y++)
-                {
-                    bgTexture.SetPixel(x, y, new(0f, 0f, 0f, 0.6f));
-                }
-            }
+            // 1 点ずつ SetPixel すると (幅 × 150 回) ゲーム本体を通って起動が遅くなるので、バイトの列でまとめて渡す (TOH_Zero)
+            var bgData = new byte[bgTexture.width * bgTexture.height * 4]; // ARGB32: A R G B
+            for (var i = 0; i < bgData.Length; i += 4) bgData[i] = 153; // 黒の 60%
+            bgTexture.LoadRawTextureData((Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>)bgData);
             bgTexture.Apply();
             var bgSprite = Sprite.Create(bgTexture, new(0, 0, bgTexture.width, bgTexture.height), new(0.5f, 1f /* 上端の真ん中を中心とする */ ));
             bgRenderer.sprite = bgSprite;

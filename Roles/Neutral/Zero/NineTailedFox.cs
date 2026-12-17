@@ -139,6 +139,35 @@ public sealed class NineTailedFox : RoleBase, IKiller
             return false;
         }
 
+        // 先に相手を炎で包む (全員の画面)。少し後に焼き殺す
+        cursedId = byte.MaxValue;
+        canResetAbilityCooldown = true;
+        Burning.Add(target.PlayerId);
+        Utils.NotifyRoles(ForceLoop: true, SpecifyTarget: target);
+        _ = new LateTask(() =>
+        {
+            Burning.Remove(target.PlayerId);
+            try { BurnNow(target); }
+            catch (System.Exception ex) { Logger.Exception(ex, nameof(NineTailedFox)); }
+            if (GameStates.IsInTask) Utils.NotifyRoles(ForceLoop: true, SpecifyTarget: target);
+        }, BurnDelay, "NineTailedFox.Burn");
+        return false;
+    }
+
+    /// <summary>炎に包まれている人 (名前を炎の絵にする)</summary>
+    private static readonly HashSet<byte> Burning = new();
+    private const float BurnDelay = 0.5f;
+    [Attributes.GameModuleInitializer]
+    public static void InitBurning() => Burning.Clear();
+
+    private void BurnNow(PlayerControl target)
+    {
+        if (!GameStates.IsInTask || !Player.IsAlive() || target == null || !target.IsAlive() || target.Data == null || target.Data.Disconnected
+            || VentBooter.IsInVent(target) || target.inMovingPlat || target.onLadder || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
+        {
+            Logger.Info($"{Player.GetNameWithRole()} : 炎が届く前に {target?.GetNameWithRole()} を焼けなくなった", nameof(NineTailedFox));
+            return;
+        }
         var position = target.GetTruePosition();
         var state = PlayerState.GetByPlayerId(target.PlayerId);
         var oldReason = state.DeathReason;
@@ -158,18 +187,55 @@ public sealed class NineTailedFox : RoleBase, IKiller
             Logger.Info($"{Player.GetNameWithRole()} が {target.GetNameWithRole()} を妖術で焼き殺した", nameof(NineTailedFox));
             BurnMarks.Add(position, OptionBurnTurns.GetInt());
         }
-        cursedId = byte.MaxValue;
-        canResetAbilityCooldown = true;
         Utils.NotifyRoles(SpecifySeer: Player);
-        return false;
+    }
+
+    /// <summary>焼かれている人の名前を、体を包む炎の絵にする (全員の画面・WaveCannonBeam.TryGetName から)</summary>
+    public static bool TryGetBurnName(PlayerControl target, out string name)
+    {
+        name = null;
+        if (target == null || !Burning.Contains(target.PlayerId)) return false;
+        name = flameArt ??= FlameArt();
+        return true;
+    }
+    private static string flameArt, foxfireArt;
+
+    private static string FlameArt()
+    {
+        // 赤い大きな炎の舌 → 橙の舌 2 本 → 黄色の芯 → 白い芯。足もとに橙の光
+        var y = Modules.NameArt.Body;
+        return new Modules.NameArt.Builder()
+            .Put("●", "#f508", 4.2f, 0f, y + 0.2f)
+            .Put("▲", "#e31", 3f, 0f, y + 0.9f)
+            .Put("▲", "#f71", 2.2f, -0.6f, y + 0.4f, 14f)
+            .Put("▲", "#f71", 2.2f, 0.6f, y + 0.4f, -14f)
+            .Put("▲", "#fb3", 1.6f, 0f, y + 0.2f)
+            .Put("▲", "#ffd", 0.8f, 0f, y - 0.2f)
+            .Put("●", "#fc6", 0.35f, -0.8f, y + 3f)
+            .Put("●", "#fc6", 0.25f, 0.7f, y + 3.6f)
+            .Build();
+    }
+
+    /// <summary>妖術をかけた相手の頭の上の青い狐火 (九尾の狐の画面だけ・NameArt.Decorate から)</summary>
+    public static string FoxfireArt(PlayerControl seer, PlayerControl target)
+    {
+        if (seer == null || target == null || seer.GetRoleClass() is not NineTailedFox fox || fox.cursedId != target.PlayerId || !target.IsAlive()) return null;
+        return foxfireArt ??= new Modules.NameArt.Builder()
+            .Put("●", "#39f5", 2.4f, 0f, 1.75f)
+            .Put("▲", "#39f9", 0.7f, -0.3f, 2.05f, 22f)
+            .Put("▲", "#39f9", 0.7f, 0.3f, 2.05f, -22f)
+            .Put("●", "#4af", 1.05f, 0f, 1.55f)
+            .Put("▲", "#6cf", 0.95f, 0f, 2.15f)
+            .Put("●", "#eff", 0.45f, 0f, 1.5f)
+            .Build();
     }
 
     // ===== 表示 =====
-    /// <summary>妖術をかけた相手には、自分にだけ見える印を付ける</summary>
+    /// <summary>妖術をかけた相手には、自分にだけ見える印を付ける (会議の時だけ。タスク中は頭の上の狐火)</summary>
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
-        if (seer != Player || seen.PlayerId != cursedId || !seen.IsAlive()) return "";
+        if (!isForMeeting || seer != Player || seen.PlayerId != cursedId || !seen.IsAlive()) return "";
         return Utils.ColorString(RoleInfo.RoleColor, "◎");
     }
 

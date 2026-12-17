@@ -89,7 +89,7 @@ namespace TownOfHostY
                                         hasBody = SafeWriteEmptyLogicOptionsBody(writer);
                                         if (!hasBody)
                                         {
-                                            try { writer.CancelMessage(); } catch { }
+                                            try { writer.CancelMessage(); } catch (Exception cancelEx) { Logger.Swallowed(cancelEx); }
                                         }
                                     }
                                 }
@@ -98,7 +98,7 @@ namespace TownOfHostY
                             {
                                 Logger.Error($"LogicComponent[{index}] (LogicOptions) の安全シリアライズに失敗: {ex.Message}", "GameManagerSerializeFix");
                                 Logger.Exception(ex, "GameManagerSerializeFix");
-                                try { writer.CancelMessage(); } catch { }
+                                try { writer.CancelMessage(); } catch (Exception cancelEx) { Logger.Swallowed(cancelEx); }
                                 continue;
                             }
                         }
@@ -113,7 +113,7 @@ namespace TownOfHostY
                                 Logger.Error($"LogicComponent[{index}].Serialize で NullReferenceException が発生しました: {ex.Message}",
                                             "GameManagerSerializeFix");
                                 Logger.Exception(ex, "GameManagerSerializeFix");
-                                try { writer.CancelMessage(); } catch { }
+                                try { writer.CancelMessage(); } catch (Exception cancelEx) { Logger.Swallowed(cancelEx); }
                                 continue;
                             }
                         }
@@ -127,7 +127,7 @@ namespace TownOfHostY
                         Logger.Error($"LogicComponent[{index}].Serialize で予期しない例外が発生しました: {ex.Message}",
                                     "GameManagerSerializeFix");
                         Logger.Exception(ex, "GameManagerSerializeFix");
-                        try { writer.CancelMessage(); } catch { }
+                        try { writer.CancelMessage(); } catch (Exception cancelEx) { Logger.Swallowed(cancelEx); }
                         continue;
                     }
                 }
@@ -250,6 +250,7 @@ namespace TownOfHostY
                             mi.Invoke(writer, new object[] { emptyBytes });
                             return true;
                         }
+                        // 引数の型が合わない時は、次の型で試す (失敗するのが普通なので、ログには出さない)
                         catch (TargetInvocationException) { }
                         catch (ArgumentException) { }
 
@@ -271,14 +272,14 @@ namespace TownOfHostY
                 {
                     Logger.Error($"SafeWriteEmptyLogicOptionsBody invoke で TargetInvocationException: {tie.InnerException?.Message ?? tie.Message}", "GameManagerSerializeFix");
                     Logger.Exception(tie, "GameManagerSerializeFix");
-                    try { writer.CancelMessage(); } catch { }
+                    try { writer.CancelMessage(); } catch (Exception cancelEx) { Logger.Swallowed(cancelEx); }
                     return false;
                 }
                 catch (ArgumentException aex)
                 {
                     Logger.Error($"SafeWriteEmptyLogicOptionsBody invoke で ArgumentException: {aex.Message}", "GameManagerSerializeFix");
                     Logger.Exception(aex, "GameManagerSerializeFix");
-                    try { writer.CancelMessage(); } catch { }
+                    try { writer.CancelMessage(); } catch (Exception cancelEx) { Logger.Swallowed(cancelEx); }
                     return false;
                 }
             }
@@ -286,7 +287,7 @@ namespace TownOfHostY
             {
                 Logger.Error($"SafeWriteEmptyLogicOptionsBody で例外: {ex.Message}", "GameManagerSerializeFix");
                 Logger.Exception(ex, "GameManagerSerializeFix");
-                try { writer.CancelMessage(); } catch { }
+                try { writer.CancelMessage(); } catch (Exception cancelEx) { Logger.Swallowed(cancelEx); }
                 return false;
             }
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using HarmonyLib;
+using TMPro;
 using UnityEngine;
 
 namespace TownOfHostY;
@@ -16,6 +17,59 @@ public static class NumberOptionInput
 {
     private static NumberOption editing;
     private static string buffer = "";
+    /// <summary>Zero の設定画面の数字の箱 (NumberOption ではない) を打ち込んでいる時の文字と、決めた時・やめた時にすること</summary>
+    private static TextMeshPro freeText;
+    private static Action<float> freeDone;
+    private static Action freeCancel;
+
+    /// <summary>Zero の設定画面などから: text の数字を打ち込めるようにする。Enter で onDone(打った数)、Esc でやめると onCancel</summary>
+    public static void BeginFree(TextMeshPro text, Action<float> onDone, Action onCancel)
+    {
+        if (text == null) return;
+        if (editing != null) Cancel();
+        CancelFree();
+        freeText = text;
+        freeDone = onDone;
+        freeCancel = onCancel;
+        buffer = "";
+        Draw();
+    }
+
+    private static void CancelFree()
+    {
+        var cancel = freeCancel;
+        var wasEditing = freeText != null;
+        freeText = null;
+        freeDone = null;
+        freeCancel = null;
+        if (wasEditing) cancel?.Invoke();
+    }
+
+    /// <summary>MOD の設定に打った数を入れる (範囲の外なら入れずに false)。刻みに合わせて一番近い値にする</summary>
+    public static bool ApplyToItem(OptionItem item, float value)
+    {
+        switch (item)
+        {
+            case IntegerOptionItem intItem:
+                {
+                    var rule = intItem.Rule;
+                    if (value < rule.MinValue || value > rule.MaxValue) { Logger.Info($"{item.Name}: {value} は範囲外", nameof(NumberOptionInput)); return false; }
+                    intItem.SetValue(rule.GetNearestIndex((int)Math.Round(value)));
+                    break;
+                }
+            case FloatOptionItem floatItem:
+                {
+                    var rule = floatItem.Rule;
+                    if (value < rule.MinValue - 0.0001f || value > rule.MaxValue + 0.0001f) { Logger.Info($"{item.Name}: {value} は範囲外", nameof(NumberOptionInput)); return false; }
+                    floatItem.SetValue(rule.GetNearestIndex(value));
+                    break;
+                }
+            default:
+                return false;
+        }
+        Logger.Info($"{item.Name} を {item.GetString()} にしました(数字の入力)", nameof(NumberOptionInput));
+        return true;
+    }
 
     /// <summary>入力中の数字と印(_)の色(青っぽい色)</summary>
     private static readonly Color CursorColor = new(0.35f, 0.7f, 1f, 1f);
@@ -64,6 +118,7 @@ public static class NumberOptionInput
 
     private static void Draw()
     {
+        if (freeText != null) { freeText.text = Utils.ColorString(CursorColor, buffer + "_"); return; }
         if (editing == null || editing.ValueText == null) return;
         editing.ValueText.text = Utils.ColorString(CursorColor, buffer + "_");
     }
@@ -85,6 +140,17 @@ public static class NumberOptionInput
 
     private static void Commit()
     {
+        if (freeText != null)
+        {
+            var done = freeDone;
+            var text = buffer;
+            freeText = null; freeDone = null;
+            var cancel = freeCancel; freeCancel = null;
+            if (text.Length > 0 && float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) done?.Invoke(v);
+            else cancel?.Invoke();
+            buffer = "";
+            return;
+        }
         var option = editing;
         var typed = buffer;
         Cancel();
@@ -136,15 +202,21 @@ public static class NumberOptionInput
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update)), HarmonyPostfix]
     public static void HudUpdatePostfix()
     {
-        if (editing == null) return;
+        if (editing == null && freeText == null) return;
+        if (freeText != null)
+        {
+            // 設定画面が閉じた・箱が消えた
+            if (!freeText || !freeText.gameObject.activeInHierarchy) { freeText = null; freeDone = null; freeCancel = null; buffer = ""; return; }
+            if (Input.GetKeyDown(KeyCode.Escape)) { CancelFree(); buffer = ""; return; }
+        }
         // 設定画面が閉じた・部品が消えた
-        if (!editing || editing.ValueText == null || !editing.gameObject.activeInHierarchy)
+        else if (!editing || editing.ValueText == null || !editing.gameObject.activeInHierarchy)
         {
             editing = null;
             buffer = "";
             return;
         }
-        if (Input.GetKeyDown(KeyCode.Escape)) { Cancel(); return; }
+        if (editing != null && Input.GetKeyDown(KeyCode.Escape)) { Cancel(); return; }
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Commit(); return; }
 
         var input = Input.inputString;

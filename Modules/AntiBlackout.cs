@@ -66,6 +66,7 @@ public static class AntiBlackout
         Pirate,
         NineTailedFox,
         Reindeer,
+        Demiage,
         /// <summary>ゼウス(タスクモードの間はキルボタンが無いので、下の NeutralKiller に入らない)</summary>
         Zeus,
         /// <summary>
@@ -89,6 +90,7 @@ public static class AntiBlackout
             RecognizeType.Pirate => countType == CountTypes.Pirate,
             RecognizeType.NineTailedFox => countType == CountTypes.NineTailedFox,
             RecognizeType.Reindeer => countType == CountTypes.Reindeer,
+            RecognizeType.Demiage => countType == CountTypes.Demiage,
             RecognizeType.Zeus => countType == CountTypes.Zeus,
             RecognizeType.NeutralKiller => customRole.IsNeutral() && customRole != CustomRoles.KitsuneSpirit && pc.CanUseKillButton(),
             _ => false,

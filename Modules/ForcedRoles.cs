@@ -84,6 +84,9 @@ public static class ForcedRoles
             int otherSlots = players - impSlots;
             var rand = IRandom.Instance;
             int added = 0, failed = 0;
+            // 組で出る役職の片方 (シグナルとコーリングのシグナルなど)。入れ替えると相方だけ残ってしまうので、入れ替えない
+            var unitMembers = new HashSet<CustomRoles>(System.Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>()
+                .Select(Unit).Where(u => u.Length > 1).SelectMany(u => u));
 
             foreach (var role in forced)
             {
@@ -102,7 +105,7 @@ public static class ForcedRoles
                         continue;
                     }
                     // 入れ替える相手: 同じ陣営の、確定でない・組で出ない役職。いなければ同じ枠(インポスター / それ以外)の役職
-                    bool Swappable(CustomRoles x) => !forced.Contains(x) && Unit(x).Length == 1;
+                    bool Swappable(CustomRoles x) => !forced.Contains(x) && Unit(x).Length == 1 && !unitMembers.Contains(x);
                     var pool = list.Where(x => Swappable(x) && AssignType(x) == type).ToList();
                     if (pool.Count == 0) pool = list.Where(x => Swappable(x) && (AssignType(x) == CustomRoleTypes.Impostor) == isImp).ToList();
                     if (pool.Count == 0) { ok = false; break; }

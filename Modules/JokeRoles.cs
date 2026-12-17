@@ -22,6 +22,10 @@ public static class JokeRoles
         CustomRoles.Thief,
         CustomRoles.MadGuesser,
         CustomRoles.MadLaser,
+        CustomRoles.RocketLauncher,
+        CustomRoles.Ember,
+        CustomRoles.MadSelfBomber,
+        CustomRoles.Dynamiter,
     };
 
     /// <summary>

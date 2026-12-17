@@ -32,7 +32,8 @@ public static class RoleCollection
     private static Dictionary<string, Entry> entries;
 
     /// <summary>まだ本人に知らせていない「初めて引いた役職」(プレイヤーID → 役職)</summary>
-    private static readonly Dictionary<byte, CustomRoles> pendingNew = new();
+    /// <summary>初めて引いた役職のお知らせ待ち (プレイヤーID → 役職と図鑑のキー)。ロビーでは ID が別の人に使い回されるので、キーで本人か確かめる</summary>
+    private static readonly Dictionary<byte, (CustomRoles role, string key)> pendingNew = new();
     /// <summary>試合の後に全員に知らせる「図鑑を〇個埋めた」(名前, 数)</summary>
     private static readonly List<(string name, int count)> pendingMilestones = new();
     private static bool lobbyNoticeScheduled;
@@ -214,7 +215,7 @@ public static class RoleCollection
                     continue;
                 }
                 changed = true;
-                if (NotifyNew) pendingNew[pc.PlayerId] = role;
+                if (NotifyNew) pendingNew[pc.PlayerId] = (role, key);
                 var count = e.Roles.Count(r => AllRoles.Contains(r));
                 Logger.Info($"{e.Name} の図鑑に {role} を登録 ({count}個)", nameof(RoleCollection));
                 if (MilestoneEvery > 0 && count % MilestoneEvery == 0) pendingMilestones.Add((e.Name, count));
@@ -247,11 +248,17 @@ public static class RoleCollection
     {
         if (!AmongUsClient.Instance.AmHost || pendingNew.Count == 0) return;
         EnsureLoaded();
-        foreach (var (id, role) in pendingNew.ToArray())
+        foreach (var (id, (role, savedKey)) in pendingNew.ToArray())
         {
             var pc = Utils.GetPlayerById(id);
             if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
             var key = KeyOf(pc);
+            if (key != savedKey)
+            {
+                // 引いた人が抜けて、同じ ID に別の人が入っている (その人に別人の図鑑を見せない)
+                Logger.Info($"{PlainName(pc)} は {role} を引いた人と別人なので、初めての役職のお知らせを出さない", nameof(RoleCollection));
+                continue;
+            }
             int count = key != null && entries.TryGetValue(key, out var e) ? e.Roles.Count(r => AllRoles.Contains(r)) : 0;
             Utils.SendMessageAutoSplit(
                 $"<color={NewRoleColor}>NEW!</color> 初めての役職を図鑑に登録しました！\n「{ColoredRole(role)}」\n\n図鑑: {count}/{AllRoles.Count}　(ロビーで /rc で見られます)",

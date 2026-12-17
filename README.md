@@ -79,8 +79,6 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
   - エスカレーショナー/Escalation Gamemode・シンクロカラーモード/twin,50-50,clone Gamemode
 
 ## 移植クレジット (TOH_Zero)
-- MoreRolesPlus
-  - サムライを移植
 - TownOfHost-Pko
   - ペットを撫でて能力を使う仕組み・ペットの自動付与
   - /h r の役職説明の見せ方
@@ -88,12 +86,14 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
   - GM の詳細設定・自動スタート・試合後に自動で部屋に戻る
 - TownOfHost-K
   - 勝利優先度の仕組み
+  - バルーナー
 - [TownOfHost_L](https://github.com/haru03741-glitch/TownOfHost_L)
   - ダミー(CustomNetObject)の仕組み
+  - ダミーの体を画面の外に置いて、名前の絵だけを見せるやり方(ブーメラン使いのブーメラン)
   - 死んだ人を生き返らせる仕組み(L では開発者用の /dev revive。Zero ではホストの /revive)
 - [Nebula on the Ship](https://github.com/Dolly1016/Nebula-Public)
   - 白狐(妖狐を参考)・スカーレット
 - [ExtremeRoles](https://github.com/yukieiji/ExtremeRoles)
-  - ニート
+  - ニート・スマッシャー・ボマー
 - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles)
-  - ステファインダー・サンタ
+  - ステファインダー・サンタ・ロケットランチャー

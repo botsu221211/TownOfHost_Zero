@@ -741,6 +741,7 @@ namespace TownOfHostY
 
             // /cmd は有っても無くてもよい(付けると本編のサーバーがホストにしか届けないので他の人に見えない)
             bool viaCmd = args.Length > 1 && args[0].Equals("/cmd", StringComparison.OrdinalIgnoreCase);
+            zeroViaCmd = viaCmd;
             if (viaCmd)
             {
                 args = args.Skip(1).ToArray();

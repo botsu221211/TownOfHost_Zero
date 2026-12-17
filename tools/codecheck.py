@@ -56,7 +56,7 @@ def main():
                 if key in role_ids and role_ids[key] != role:
                     warnings.append(f"役職の設定 ID が重複しています: {role} と {role_ids[key]} (offsetId.{offset} + {num})")
                 role_ids[key] = role
-            if f"{os.sep}Zero{os.sep}" in rel and role not in zero_list:
+            if f"{os.sep}Zero{os.sep}" in rel and role not in zero_list and role not in ("Brawler", "Creature"):  # 乱闘者は大乱闘モード専用・クリーチャーはディミアージュが作る役職なので闇鍋には入れない
                 warnings.append(f"Zero の役職 {role} が Zero闇鍋のリスト(ZeroSettingUI.ZeroOriginalRoles)にありません")
             for k in (role, role + "Info", role + "InfoLong"):
                 if k not in tsv_keys:

@@ -96,7 +96,7 @@ namespace TownOfHostY.Roles
             var result = true;
             var opt = Main.NormalOptions.Cast<IGameOptions>();
 
-            var playerCount = GameData.Instance.PlayerCount;
+            var playerCount = PlayingCount;
             var numImpostors = Math.Min(playerCount, opt.GetInt(Int32OptionNames.NumImpostors));
 
             var impOptions = RandomAssignOptionsCollection[CustomRoleTypes.Impostor];
@@ -238,10 +238,12 @@ namespace TownOfHostY.Roles
         ///役職の固定アサイン抽選
         ///chance が 100% の役職は必ず追加、1〜99% の役職は設定確率で抽選
         ///</summary>
+        /// <summary>役職を配る人数 (GM のホストは配らないので数えない)</summary>
+        private static int PlayingCount => GameData.Instance.PlayerCount - (Options.EnableGM.GetBool() ? 1 : 0);
         private static void SetFixedAssignRole()
         {
-            int numImpostorsLeft = Math.Min(GameData.Instance.PlayerCount, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
-            int numOthersLeft = GameData.Instance.PlayerCount - numImpostorsLeft;
+            int numImpostorsLeft = Math.Min(PlayingCount, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
+            int numOthersLeft = PlayingCount - numImpostorsLeft;
             var rand = IRandom.Instance;
 
             foreach (var role in GetCandidateRoleList(0).OrderBy(x => Guid.NewGuid()))
@@ -280,10 +282,10 @@ namespace TownOfHostY.Roles
         {
 
             var rand = IRandom.Instance;
-            int numImpostors = Math.Min(GameData.Instance.PlayerCount, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
+            int numImpostors = Math.Min(PlayingCount, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
             //インポスター以外の人数
             //マッド、クルー、ニュートラル合計の限界値
-            int numOthers = GameData.Instance.PlayerCount - numImpostors;
+            int numOthers = PlayingCount - numImpostors;
 
             List<CustomRoleTypes> otherRoleTypesList = new();
             if (numOthers > 0) //マッド、クルー、ニュートラルの人数決定

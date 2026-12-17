@@ -93,6 +93,14 @@ public static class Revive
             : $"{Moderator.PlainName(target)} を、会議が終わって少ししたら生き返らせます。");
     }
 
+    /// <summary>復活を予約する (テストモードから呼ぶ)。会議の間などは、安全になってから 1 人ずつ行う</summary>
+    public static void Reserve(byte playerId)
+    {
+        if (!AmongUsClient.Instance.AmHost || pending.Contains(playerId)) return;
+        pending.Add(playerId);
+        Logger.Info($"復活を予約: {Utils.GetPlayerById(playerId)?.GetNameWithRole()}", nameof(Revive));
+    }
+
     private static void Reply(PlayerControl to, string text) => Utils.SendMessageAutoSplit(text, true, Title, to.PlayerId);
 
     /// <summary>
@@ -196,11 +204,38 @@ public static class Revive
                 pc.MarkDirtySettings();
             }
             catch (System.Exception ex) { Logger.Exception(ex, nameof(Revive)); }
+            RestorePet(pc);
+            // 本人の画面は SetRole の時まだ幽霊だったので、ファントムなどのボタンが出ないことがある。生きた状態が届いてから役職を送り直す
+            // (クルー系の客は ReviveCrewClient が後で送り直す)
+            _ = new LateTask(() =>
+            {
+                if (gen != generation || pc == null || pc.Data == null || pc.Data.Disconnected || !pc.IsAlive() || !GameStates.IsInTask) return;
+                if (MeetingHud.Instance || ExileController.Instance) return;
+                var living = LivingRole(pc, pc);
+                if (!pc.AmOwner && !IsImpostorType(living)) return;
+                pc.RpcSetRoleDesync(living, pc.GetClientId());
+                pc.RpcResetAbilityCooldown();
+                pc.SetKillCooldown();
+                Logger.Info($"{pc.GetNameWithRole()}: 本人の画面のボタンを戻すため、役職 {living} を送り直した", nameof(Revive));
+            }, 0.4f, "Revive_SelfRole");
             // 自分の画面でだけインポスターの人(ジャッカルなど)が生き返った時は、その人の画面で本物のインポスターをクルーに見せる
             StandardIntroHelper.HideImpostorsFromDesyncPlayers();
             Utils.NotifyRoles(ForceLoop: true);
             Utils.SendMessageAutoSplit($"{Moderator.PlainName(pc)} が生き返りました。", true, Title);
         }, 0.2f, "Revive_Data");
+    }
+
+    /// <summary>死んだ時に外したペット (PlayerControlDiePatch) を、元のペットに戻す</summary>
+    private static void RestorePet(PlayerControl pc)
+    {
+        try
+        {
+            if (Camouflage.IsCamouflage || !string.IsNullOrEmpty(pc.Data.DefaultOutfit?.PetId)) return;
+            if (!Camouflage.PlayerSkins.TryGetValue(pc.PlayerId, out var original) || string.IsNullOrEmpty(original.PetId)) return;
+            pc.RpcSetPet(original.PetId);
+            Logger.Info($"{pc.GetNameWithRole()}: ペットを戻した ({original.PetId})", nameof(Revive));
+        }
+        catch (System.Exception ex) { Logger.Exception(ex, nameof(Revive)); }
     }
 
     private static bool IsImpostorType(RoleTypes role)

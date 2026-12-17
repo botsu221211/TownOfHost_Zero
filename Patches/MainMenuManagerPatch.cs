@@ -133,41 +133,23 @@ namespace TownOfHostY
             }
         }
 
-        private static GameObject ModWarningText;
-
         // オンラインメニューの一部ボタンを消す
         [HarmonyPatch(nameof(MainMenuManager.OpenOnlineMenu)), HarmonyPostfix]
         public static void OpenOnlineMenuPrefix(MainMenuManager __instance)
         {
             if (VersionChecker.IsSupported && Main.AllowPublicRoom && Main.IsPublicAvailableOnThisVersion) return;
 
-            // 部屋作成ボタン
-            __instance.createGameButton.gameObject.transform.localPosition = new Vector3(-2.1f, 0.35f, 0f);
+            // TOH_Zero: 同じバージョンの MOD どうしなら部屋に入れるので、部屋コードのボタンは残す (公開の部屋を探すボタンだけ消す)
             // 部屋探しボタン
             __instance.findGameButton.gameObject.SetActive(false);
-            // 部屋コードボタン
-            var objECB = GameObject.Find("Enter Code Button");
-            if (objECB)
+            // ゲーム作成を左・部屋コードを右に並べる (左右対称の位置)
+            var create = __instance.createGameButton.transform;
+            create.localPosition = new Vector3(-1.4f, 0.35f, 0f);
+            var code = GameObject.Find("Enter Code Button");
+            if (code != null && create.parent != null)
             {
-                objECB?.SetActive(false);
-            }
-            // 仕切りライン
-            var line = GameObject.Find("OnlineButtons/AspectSize/Scaler/Line");
-            if (line)
-            {
-                line?.SetActive(false);
-            }
-
-            // 公開制限説明
-            var objmenu = GameObject.Find("OnlineButtons/AspectSize/Scaler");
-            if (objmenu && ModWarningText == null)
-            {
-                ModWarningText = new GameObject("ModWarning");
-                ModWarningText.transform.SetParent(objmenu.transform);
-                ModWarningText.transform.localPosition = new Vector3(1.4f, 0.25f, 0f);
-                ModWarningText.transform.localScale = new Vector3(1.9f, 1.9f, 2f);
-                var renderer = ModWarningText.AddComponent<SpriteRenderer>();
-                renderer.sprite = Utils.LoadSprite($"TownOfHost_Zero.Resources.warning_online.png", 400f);
+                var right = create.parent.TransformPoint(new Vector3(1.4f, 0.35f, 0f));
+                code.transform.position = new Vector3(right.x, right.y, code.transform.position.z);
             }
         }
     }

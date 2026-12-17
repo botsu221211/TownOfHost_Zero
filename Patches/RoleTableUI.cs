@@ -269,7 +269,7 @@ public static class RoleTableUI
     };
 
     /// <summary>並べるための読み(ひらがな)。カタカナはひらがなにし、記号は除く</summary>
-    private static string ReadingOf(CustomRoles role)
+    internal static string ReadingOf(CustomRoles role)
     {
         var name = Utils.GetRoleName(role) ?? role.ToString();
         if (KanjiReadings.TryGetValue(name, out var reading)) return reading;

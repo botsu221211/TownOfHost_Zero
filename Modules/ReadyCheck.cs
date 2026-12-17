@@ -19,6 +19,36 @@ public static class ReadyCheck
 
     public static bool IsReady(byte playerId) => ready.Contains(playerId);
 
+    // まだの人のお知らせ (TOH_Zero・MOD の設定「システム設定」)
+    private static OptionItem RemindEnabled, RemindPercent, RemindInterval;
+    private static float lastRemind;
+
+    public static void SetupCustomOption(int id)
+    {
+        RemindEnabled = BooleanOptionItem.Create(id, "ReadyRemind", true, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
+        RemindPercent = IntegerOptionItem.Create(id + 1, "ReadyRemindPercent", new(10, 100, 10), 50, TabGroup.ModMainSettings, true)
+            .SetParent(RemindEnabled).SetValueFormat(OptionFormat.Percent).SetGameMode(CustomGameMode.All);
+        RemindInterval = IntegerOptionItem.Create(id + 2, "ReadyRemindInterval", new(10, 120, 5), 30, TabGroup.ModMainSettings, true)
+            .SetParent(RemindEnabled).SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.All);
+    }
+
+    /// <summary>ロビーで毎フレーム呼ぶ。決めた割合の人が準備OKなら、決めた秒ごとに「あと誰か」を全員に出す</summary>
+    public static void Tick()
+    {
+        if (!AmongUsClient.Instance.AmHost || RemindEnabled == null || !RemindEnabled.GetBool()) return;
+        if (!GameStates.IsLobby || GameStates.IsCountDown || ready.Count == 0) return;
+        var now = UnityEngine.Time.realtimeSinceStartup;
+        if (now - lastRemind < RemindInterval.GetInt()) return;
+        lastRemind = now;
+        var players = Players.ToArray();
+        var notReady = players.Where(pc => !ready.Contains(pc.PlayerId)).ToArray();
+        if (notReady.Length == 0 || players.Length - notReady.Length < players.Length * RemindPercent.GetInt() / 100f) return;
+        var names = string.Join("・", notReady.Select(pc => pc.Data.PlayerName));
+        Utils.SendMessageAutoSplit($"準備OK {players.Length - notReady.Length}/{players.Length}人。あと {notReady.Length}人: {names}\n準備ができたら <color=yellow>/ready</color>", true, Title);
+        Logger.Info($"まだの人のお知らせ: {names}", nameof(ReadyCheck));
+    }
+
     /// <summary>名前に準備OKのマークを付ける(ロビーのホストの画面用)</summary>
     public static string Decorate(byte playerId, string name)
         => GameStates.IsLobby && ready.Contains(playerId) ? Mark + name : name;
@@ -36,6 +66,7 @@ public static class ReadyCheck
             return;
         }
         var on = ready.Add(player.PlayerId);
+        if (on && ready.Count == 1) lastRemind = UnityEngine.Time.realtimeSinceStartup; // 最初の 1 人からすぐには出さない
         if (!on) ready.Remove(player.PlayerId);
         Logger.Info($"{player.Data?.PlayerName} : 準備OK {(on ? "オン" : "オフ")}", nameof(ReadyCheck));
         SendName(player);
@@ -60,7 +91,8 @@ public static class ReadyCheck
     {
         var name = player.Data?.PlayerName;
         if (string.IsNullOrEmpty(name)) return;
-        var shown = ready.Contains(player.PlayerId) ? Mark + name : name;
+        var shown = LobbyTag.Decorate(player.PlayerId, name); // 鬼ごっこの鬼のマークも残す
+        if (ready.Contains(player.PlayerId)) shown = Mark + shown;
         foreach (var seer in Players)
         {
             if (seer.AmOwner) continue; // ホストの画面は毎フレームの名前の表示で付ける

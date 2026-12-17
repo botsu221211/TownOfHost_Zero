@@ -26,7 +26,21 @@ class SetUpRoleTextPatch
     public static void Apply(IntroCutscene __instance)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        Modules.SamuraiIntro.TryPlay(__instance);
+        Modules.KnockouterIntro.TryPlay(__instance);
+        Modules.TankIntro.TryPlay(__instance);
+        Modules.EnforcerIntro.TryPlay(__instance);
+        Modules.ZeusIntro.TryPlay(__instance);
+        Modules.RiftKillerIntro.TryPlay(__instance);
+        Modules.SmasherIntro.TryPlay(__instance);
+        Modules.BoomerangIntro.TryPlay(__instance);
+        Modules.RocketLauncherIntro.TryPlay(__instance);
+        Modules.NineTailedFoxIntro.TryPlay(__instance);
+        Modules.KitsuneSpiritIntro.TryPlay(__instance);
+        Modules.FriedPotatoIntro.TryPlay(__instance);
+        Modules.BlizzardIntro.TryPlay(__instance);
+        Modules.ShieldMasterIntro.TryPlay(__instance);
+        Modules.DemiageIntro.TryPlay(__instance);
+        Modules.BomberIntro.TryPlay(__instance);
         _ = new LateTask(() =>
         {
             // 覚醒前の覚醒役職は、イントロもクルーメイト(?)
@@ -432,6 +446,7 @@ class IntroCutsceneDestroyPatch
             Utils.MarkEveryoneDirtySettings();
             // 人狼モード: すぐに最初の会議
             Modules.WerewolfMode.OnIntroDestroyed();
+            Modules.BrawlMode.OnIntroDestroyed();
 
             _ = new LateTask(() =>
             {

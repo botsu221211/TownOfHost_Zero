@@ -90,7 +90,7 @@ public class GameSettingMenuPatch
 
         var gameSettingTextTMP = gameSettingTextObject.GetComponentInChildren<TextMeshPro>();
         gameSettingTextTMP.DestroyTranslator();
-        gameSettingTextTMP.text = "・オプション名クリック：詳細説明を表示\n・左Shift＋±クリック：5倍幅で変更";
+        gameSettingTextTMP.text = "・名前を押す：右に説明を表示　・ホイール：スクロール\n・左Shift＋◀▶：5つずつ変える";
         gameSettingTextTMP.alignment = TextAlignmentOptions.BottomLeft;
 
         /******** パネル ********/
@@ -126,6 +126,7 @@ public class GameSettingMenuPatch
         // TOH_Zero の見た目(色・ロゴ)とプリセット画面
         ZeroSettingUI.ApplyPanelStyle(__instance);
         ZeroSettingUI.CreatePresetPanel(__instance);
+        ZeroSettingUI.CreateOptionPanel(__instance);
 
         /******** ボタン作成 ********/
 
@@ -234,11 +235,16 @@ public class GameSettingMenuPatch
     public static bool ChangeTabPrefix(GameSettingMenu __instance, ref int tabNum, [HarmonyArgument(1)] bool previewOnly)
     {
         if (tabNum == 0 && previewOnly) return false;
+        // Zero の画面 (プリセット・MOD のタブ) を出している間は、ほかのタブの「のぞき見」をしない。
+        // キーボードで文字を打つと (検索など) 本編がコントローラーの操作と思ってタブをのぞき見し、本編のゲーム設定が上に重なって出る
+        if (previewOnly && tabNum != ModGameOptionsMenu.TabIndex && (ModGameOptionsMenu.TabIndex == 0 || ModGameOptionsMenu.TabIndex >= 3)) return false;
         ModGameOptionsMenu.TabIndex = tabNum;
 
         GameOptionsMenu settingsTab;
         PassiveButton button;
         if (!previewOnly) ZeroSettingUI.SetPresetPanelActive(tabNum == 0);
+        // MOD のタブは本編の設定の行ではなく TOH_Zero の設定画面を出す
+        if (!previewOnly) ZeroSettingUI.ShowOptionPanel(tabNum >= 3 ? (TabGroup)(tabNum - 3) : null);
 
         if ((previewOnly && Controller.currentTouchType == Controller.TouchType.Joystick) || !previewOnly)
         {
@@ -271,20 +277,13 @@ public class GameSettingMenuPatch
                 whatIsThis.gameObject.SetActive(false);
                 mainArea.localPosition = new Vector3(0.6f, -0.817f, -1f);
             }
-            else if (RoleTableUI.IsTableTab((TabGroup)(tabNum - 3)))
+            else
             {
-                // 役職タブ(表形式): 表の右の空きに説明欄(？を押すと役職の詳細が出る)
+                // MOD のタブ: 設定画面の右の空きに説明欄(名前を押すと説明が出る)
                 whatIsThis.gameObject.SetActive(true);
                 whatIsThis.localPosition = new Vector3(6.46f, -2.42f, -1f);
                 if (infoText != null) infoText.sizeDelta = new(1.93f, 5f);
                 mainArea.localPosition = new Vector3(0.6f, -0.817f, -1f);
-            }
-            else
-            {
-                whatIsThis.gameObject.SetActive(true);
-                whatIsThis.localPosition = new Vector3(6.14f, -2.42f, -1f);
-                if (infoText != null) infoText.sizeDelta = new(3.1f, 5f);
-                mainArea.localPosition = new Vector3(0.32f, -0.817f, -1f);
             }
         }
         if (tabNum == 0)
@@ -319,8 +318,6 @@ public class GameSettingMenuPatch
             if (ModSettingsTabs.TryGetValue((TabGroup)(tabNum - 3), out settingsTab) &&
                 settingsTab != null)
             {
-                settingsTab.gameObject.SetActive(true);
-                GameOptionsMenuPatch.RefreshSettings(settingsTab, (TabGroup)(tabNum - 3));
                 __instance.MenuDescriptionText.DestroyTranslator();
                 __instance.MenuDescriptionText.text = Translator.GetString($"MenuDescriptionText.{(TabGroup)(tabNum - 3)}");
                 if (PresetChanged) __instance.MenuDescriptionText.text += PresetChangedWarning;

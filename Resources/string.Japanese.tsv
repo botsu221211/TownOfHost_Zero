@@ -67,6 +67,13 @@ EvilAnt	イビルアント
 HalfKiller	ハーフキラー
 Frenzy	フレンジー
 WaveCannon	波動砲
+Tank	タンク
+Smasher	スマッシャー
+Bomber	ボマー
+Ballooner	バルーナー
+Ember	エンバー
+Boomerang	ブーメラン使い
+RocketLauncher	ロケットランチャー
 Blizzard	ブリザード
 Krampus	クランプス
 RiftKiller	リフトキラー
@@ -106,6 +113,13 @@ EvilAntInfo	忍び込み、死体を盗め
 HalfKillerInfo	このキルはいつか喉元に届く
 FrenzyInfo	周りなど気にしない
 WaveCannonInfo	波動砲で敵を一掃しろ
+TankInfo	全てを蹴散らしてやろう
+SmasherInfo	2つのキルボタンを持つインポスター
+BomberInfo	爆発は芸術だ！！
+BalloonerInfo	膨らませて...ドッカーン！
+EmberInfo	火を点けろ、燃え残った全てに
+BoomerangInfo	投げたものは、必ず手元に戻ってくる。
+RocketLauncherInfo	飛べ！命よ！！
 BlizzardInfo	すべてを白銀の世界に沈めてあげよう
 KrampusInfo	タスクをしない悪い子にお仕置きしよう！
 RiftKillerInfo	画面外からこんにちは
@@ -142,6 +156,13 @@ EvilAntInfoLong	[インポスター陣営]\n死体の近くでシェイプし、
 HalfKillerInfoLong	(インポスター陣営):\nキルクールが短い代わりに、同じ相手を2回キルしないと倒せない。\n1回目のキルでは相手は死なず、自分にだけ見える印(◆)が付く。\n印が付いているプレイヤーをキルすると、その相手は死亡する。
 FrenzyInfoLong	(インポスター陣営):\n視界が狭い代わりに、短いキルクールを持つインポスター。\nまた、味方のインポスターをキルすることもできる。
 WaveCannonInfoLong	(インポスター陣営):\n[ファントムボタン]：波動砲を撃つ。チャージの間はその場から動けない。\nチャージが終わると、向いている方向にビームが出る。ビームの線の上にいる人は死ぬ(インポスターには当たらない)。\n会議・はしごなどでキャンセルされる。\n(SuperNewRolesから移植)
+TankInfoLong	(インポスター陣営):\n[ファントムボタン]：戦車に乗る・降りる。乗っている間は遅くなり、ぶつかった人を轢き殺す(設定)。\n乗っている間にペットを撫でると、向いている方へ弾を撃つ。弾は人か壁に当たると爆発し、範囲内の人を倒す(壁の向こうには届かない)。\nもう一度ファントムボタン・弾切れ・時間切れ・会議で戦車から降りる。\nインポスターには轢きも爆発も当たらない。\n設定で、乗り込みとキルのクールを同期できる(キルすると乗り込みのクールも、乗り込むとキルクールもリセット)。(ネタ役)
+SmasherInfoLong	(インポスター陣営):\n[ファントムボタン]：スマッシュ。キル範囲の中で一番近い人をキルする(普通のキルと同じ扱い)。\nキルボタンとは別のクールで、使える回数に限りがある。スマッシュしてもキルボタンの待ちは変わらない。\nスマッシュでキルすると、次にキルボタンでキルした後のキルクールがペナルティの分だけ長くなる(ガード役職に止められた時は付かない)。\n(ExtremeRolesから移植)
+BomberInfoLong	(インポスター陣営):\n[ファントムボタン]：爆弾設置。キル範囲の中で一番近いクルーに爆弾を仕掛ける(透明にはならない)。使える回数に限りがある。\n設置には設定の時間がかかり、終わると爆弾のカウントダウンが始まる。爆発までの時間は最小〜最大の間でランダム(会議中は止まる)。\n爆発すると、爆弾を付けられた人は死に、範囲の中のクルーは設定の確率で死ぬ。インポスターは必ず生き残るが、ボマー本人は巻き込まれる。\n爆弾を付けられた人かボマーが死ぬと、爆弾は爆発しない。\n爆弾を付けた人には、設置中は○・設置済みは●の印が見える。\n(ExtremeRolesから移植)
+BalloonerInfoLong	(インポスター陣営):\nタスクの間に歩くと風船がふくらみ、爆破範囲が広がる(最大まで)。会議の後は空気が抜けて、爆破範囲が少し狭まる。\n[ファントムボタン]：破裂。爆破範囲が0より大きい時に、範囲の中の人を爆破する(透明にはならない)。使うと風船は最小に戻る。\n設定で、自分も巻き込まれる・インポスターを巻き込むようにできる。\n設定で、キルボタンと破裂のクールを同期できる(どちらかを使うと、もう片方のクールも最初からになる)。\n(TownOfHost-Kから移植)
+EmberInfoLong	(インポスター陣営):\n普通のキルで死体が残らない(焼き尽くす)。死因は焼死。\n設定で、会議の時に焼かれて消えた人に▲の印が付く(全員に見える)。
+BoomerangInfoLong	(インポスター陣営):\n[ファントムボタン]：向いている方へブーメランを投げる。ブーメランは飛距離まで飛ぶ(壁に当たったらそこで折り返す)と、投げた地点まで戻って地面に落ちる。戻ってくる途中で自分が触れても受け止められる。\n落ちている間にもう一度ボタンを押すと、ブーメランが自分の所まで飛んで戻ってくる。歩いて拾ってもいい(拾えるのは自分だけ)。\n飛んでいる間(行き・帰り・呼び戻し)は、通り道にいる人を倒す(インポスターには当たらない)。設定で、1回投げて(手元に戻るまでに)倒せる人数を制限できる。\nブーメランが手元にない間は投げられず、キルボタンも効かない。手元に戻った時にボタンのクールとキルクールが始まる。設定で、普通のキルをした時にもボタンのクールが始まるようにできる。会議で手元に戻る。
+RocketLauncherInfoLong	(インポスター陣営):\n[ファントムボタン]：1回目で、近くのいちばん近い人をロケットに詰めて担ぐ(装填)。詰められた人は自分では歩けず、ロケットランチャーの横についてくる。\n2回目で、向いている方へ詰めた人ごとロケットを撃ち出す(発射)。ロケットは壁(設定で人)に当たるか、飛べる長さまで飛ぶと爆発し、撃ち出された人と、爆発範囲にいる人が死ぬ(壁の向こうには届かない。インポスターは設定で巻き込む)。\n設定で、詰めたまま持っていられる時間に上限を付けられる(過ぎると勝手に発射する)。また、普通のキルを使えなくできる。詰めている・飛ばしている間は普通のキルは使えない。\n装填するとボタンのクールが0になり、いつでも発射できる。発射した時に設定のクールが始まる。会議が始まった時に詰めている・飛んでいる人は、会議の後に死ぬ。\n(SuperNewRolesから移植)
 BlizzardInfoLong	(インポスター陣営):\n[ファントムボタン]：ためる時間(設定)の後に、自分のいる場所にどでかい氷の結晶を出す(設定回数まで)。結晶はそこからゆっくり下へ落ちていき、設定の秒数触れ続けた人は死ぬ(インポスターには当たらない・離れると数え直し)。\nためている間は動けない。結晶が出た後は自由に動ける(結晶はその場に残る)。また、結晶の近く(範囲は設定)にいる人は視界が狭くなる(倍率は設定・自分はならない)。\n結晶は設定の秒数で消える。会議で消える(ためている途中でも回数は減る)。
 KrampusInfoLong	(インポスター陣営):\nタスクをしていないプレイヤーをキルすることを狙うインポスターです。\nキルしたプレイヤーのタスク完了数が設定数以下だった場合、成功となり次回のキルクールダウンが短縮されます(設定の日数になるまでは成功にならない)。\n自身の周囲でプレイヤーがタスクを完了させると、一定確率でキルフラッシュが起こります。\nキルで属性を付与するが有効の場合、キルごとに設定された属性のうち1つがランダムに付与されます。\n(検知範囲x1.0でAirshipの金庫室の横幅ほど。)
 RiftKillerInfoLong	[インポスター陣営]:\n[消えるボタン]：自身に一番近いプレイヤーの位置にワープしキルする。\n通常キル不可。
@@ -159,6 +180,7 @@ MadGuesser	マッドゲッサー
 MadConnecter	マッドコネクター
 MadUnknown	マッドアンノウン
 MadLaser	マッドレーザー
+MadSelfBomber	マッド自爆魔
 MadFriedPotato	マッドフライドチキン
 SKMadmate	サイドキックマッドメイト
 	
@@ -174,6 +196,7 @@ MadGuesserInfo	推測して撃ち抜こう
 MadConnecterInfo	インポスターと内通し合え
 MadUnknownInfo	さあ、正体不明の怪奇に怯えるがいい
 MadLaserInfo	レーザーで最後の悪あがきをせよ
+MadSelfBomberInfo	いっけーーっ！！
 MadFriedPotatoInfo	悪い悪いフライドチキン
 SKMadmateInfo	あなたはマッドに任命された
 	
@@ -188,6 +211,7 @@ MadGuesserInfoLong	(インポスター陣営):\n会議中に他のプレイヤ�
 MadConnecterInfoLong	[インポスター陣営]\nクルーだがインポスターの味方。\n専用タスク(表示されたベントに入る)を終えるとインポスターが分かる。その後インポスターにキルボタンを押すと、互いに認識でき、位置が矢印で表示される。\n設定で、タスク数に応じてインポスターの役職や死体への矢印が分かる。
 MadUnknownInfoLong	[インポスター陣営(マッドメイト)]\n[キルボタン]：インポスター陣営にだけ見える印(?)を付ける(キルはしない)。ベントに入ると自分にも付けられる。\n[ファントムボタン]：印の付いた人の色を変え、名前を「？？？」にする(自分が死ぬまで続く)。\n使う前に会議になると印は消える。
 MadLaserInfoLong	[インポスター陣営(マッドメイト)]\nインポスターが全滅するとレーザー(波動砲)が解禁されるマッドです。通常キルはできません。\n解禁されるとファントムのボタンでレーザーを撃てる(チャージ → ビーム。設定回数まで)。\nインポスターが全滅しても、レーザーが残っている間はクルーは勝てない。撃ち切るか死ぬとクルーの勝ち。レーザーでクルーを全滅させるとインポスター陣営の勝ち。
+MadSelfBomberInfoLong	(マッドメイト陣営):\n自爆できるマッドメイト。\n[ペット]：撫でると自爆し、周囲のプレイヤー全員を巻き込んで死亡する。\n設定で、インポスター・マッドメイトを巻き込むかを決められる。\nあわよくば全員吹き飛ばしてしまおう。
 MadFriedPotatoInfoLong	[インポスター陣営(マッドメイト)]\n判定はクルー。個人秘匿(/c)で送ると、名前が「フライドチキン」として届く(クルーのフライドチキンと見分けられない)。\nキルされると、次の会議で全員に通知される。\n設定でベントが使える。
 SKMadmateInfoLong	(インポスター陣営):\n変身した際に一番近かった人がなれる役職。タスクはない。
 	
@@ -248,6 +272,9 @@ Rabbit	ラビット
 VentManager	ベントマネージャー
 NiceGuesser	ナイスゲッサー
 Accuser	糾弾者
+Enforcer	執行官
+ShieldMaster	シールドマスター
+Dynamiter	ダイナマイト
 	
 CustomCrewmateInfo	あんな能力も使えるようになりました
 NiceWatcherInfo	みんなの投票に目を光らせよう
@@ -304,6 +331,9 @@ NiceGuesserInfo	推測して撃ち抜こう
 NormalDetectiveInfo	情報収集。殺人事件解決。
 NormalJudgeInfo	会議で裁きを下そう。
 AccuserInfo	その罪を問いただせ
+EnforcerInfo	さぁ手を上げて降参するんだ
+ShieldMasterInfo	私にその手は通じないぞ
+DynamiterInfo	派手に散るのが私の美学よ！
 	
 CustomCrewmateInfoLong	ホストが設定した属性を持つクルーメイト。
 NiceWatcherInfoLong	(クルー陣営):\n全員の投票先を見ることができる。
@@ -358,6 +388,9 @@ RabbitInfoLong	[クルー陣営]\n設定タスク完了すると、タスクを1
 VentManagerInfoLong	[クルー陣営]\nベントを掃除しよう。ただそれだけ。
 NiceGuesserInfoLong	(クルー陣営):\n会議中に他のプレイヤーの役職を当てる事でそのプレイヤーを死亡(死因:射殺)させることができる。\nなお役職の推測をミスした場合、自身が死亡(死因:誤爆)する。
 AccuserInfoLong	[クルー陣営]\n会議で自投票で能力発動。\n1度でもキルをしている人に投票すると投票先の人の役職を全体に公開する。
+EnforcerInfoLong	[クルー陣営]\nペット・ファントムで銃を構え、構えた状態でファントムを押すと、向いている方へ撃つ(弾は見えない)。\n弾は最初に当たった1人だけに当たる(壁で止まる)。クルー以外なら倒し、クルーに当たると自分が死ぬ。\n撃つと全員の画面が赤く光る。\n倒すまでは続けて撃てる。倒すとクールダウンをため直す。\n弾は時間で1発ずつ戻る。\nキル・ベント・サボタージュは使えず、タスクも無い。
+ShieldMasterInfoLong	[クルー陣営]\nペットを撫でると、向いている方(最後に歩いた方)にシールドを構える。構えている間は、シールドが全員に見える。\n構えている間は、真後ろからのキル以外をガードして、キラーを押し返す。ガードしたことは自分では分からない。\nシールドは決まった回数キルを防ぐと、もう構えられなくなる(あと何回防げるかは自分でも分からない)。
+DynamiterInfoLong	(クルーメイト陣営):\n[ベント]：ベントに入ろうとすると(入らずに)、自らをダイナマイトとして大爆発させる。\n爆発すると周囲のプレイヤーを巻き込んでキルするが、自分も確実に死亡する(設定で生き残れる)。\nクルー陣営の勝利に貢献するためか、インポスターを道連れにするためかはあなた次第。\nクールダウンごとに何度でも爆発を狙える。
 	
 # ニュートラル役職	
 	
@@ -922,6 +955,19 @@ ElderLifetime	寿命までの秒数
 ElderTimeMoveMeeting	会議中も寿命までの時間をカウントする
 AccuserUses	能力使用回数
 AccuserDieOnFail	能力を不発した時死亡する
+EnforcerCooldown	倒した後のクールダウン
+EnforcerFireInterval	連射の間隔
+EnforcerStartAmmo	最初の弾の数
+EnforcerMaxAmmo	弾の最大数
+EnforcerReloadTime	弾が1発戻る時間(0で戻らない)
+EnforcerRange	弾が届く距離
+EnforcerMisfireKillsTarget	クルーを撃った時に相手も死ぬ
+ShieldMasterCooldown	シールドのクール
+ShieldMasterDuration	1回にシールドを構えていられる時間
+ShieldMasterCantMove	シールドを構えている間は動けない
+ShieldMasterDurability	シールドの耐久値
+ShieldMasterPushDistance	ガードした時に押し返す距離
+ShieldMasterResetKillerCooldown	ガードした時にキラーのキルクールをリセット
 	
 # オプション:ニュートラル設定	
 	
@@ -1041,6 +1087,7 @@ ManagementSeeNowtask	会議時以外でもタスク数が見える
 	
 NoGameEnd	ゲームを終了しない
 NoGameEndInfoLong	勝利判定が存在しないデバッグ用のモード。ホストのSHIFT+L+ENTER以外でのゲーム終了ができない。
+NoGameEndNoDeath	誰も死なない(テスト用)
 SyncButtonMode	ボタン回数同期モード
 SyncButtonModeInfoLong	プレイヤー全員のボタン回数が同期される機能。
 SyncedButtonCount	合計ボタン使用可能回数
@@ -1171,6 +1218,7 @@ GhostCantSeeOtherVotes	幽霊が他人の投票先を見ることができない
 GhostCantSeeOtherTasks	幽霊が他人のタスク進捗を見ることができない
 GhostCanSeeOtherTeams	幽霊が他人の陣営を見ることができる
 GhostCanSeeOtherTeamsInfoLong	幽霊視点で、他人の陣営を表示する機能。\nⒾ：インポスター陣営(インポスター役職)\nⓂ：インポスター陣営(マッド役職)\nⒸ：クルー陣営\nⓃ：第三陣営
+DeathNotice	キルされた人に、死んだ理由と倒した人を知らせる
 GhostCanSeeDeathReason	幽霊が死因を見ることができる
 HostGhostIgnoreTasks	ホストは死後タスクを免除する
 GhostIgnoreTasks	死人のタスクを免除する
@@ -1181,6 +1229,7 @@ HideGameSettingsInfoLong	ゲーム設定を参加者に見せないようにす�
 RoleOptions	役職設定
 ModeOptions	モード設定
 AutoDisplayLastResult	自動的に試合結果を表示
+FirstVisitGuide	初めて来た人に /g の案内を自動で出す
 AutoDisplayKillLog	自動的にキルログを表示
 VoteMode	投票モード
 VoteModeInfoLong	各自の投票に応じて設定した投票先に変更する機能。
@@ -1276,6 +1325,7 @@ DeathReason.FollowingSuicide	後追い
 DeathReason.Bombed	爆死
 DeathReason.Misfire	誤爆
 DeathReason.Torched	焼殺
+DeathReason.Burned	焼死
 DeathReason.Sniped	狙撃
 DeathReason.Shot	射殺
 DeathReason.Execution	処刑
@@ -1376,7 +1426,7 @@ Message.AddedPlayerToBanList	{0}をBANリストに追記しました。
 Message.AnnounceUsingOpenMODAttention	<size=150%><color=yellow>【参加には同意が必要です】</color></size>\n\nこの部屋はMOD TownOfHost_Zero v{0}を使用しています\n\n<color=red>【重要】</color>\nMODの使用にあたり、<color=red>全プレイヤーにMOD使用の同意を取る必要があります</color>\n各プレイヤーに /modok コマンドを使用してMOD使用の同意を取ってください\n各プレイヤーには同意コマンドを入力するよう案内が表示されます\n\n※コマンド未入力の場合はスタート時にキックされ<color=red>ゲームに参加できません</color>\n※再度同意コマンドの入力を促す場合は /modmsg コマンドを使用してください\n※詳細は TownOfHost_Zero のWIKIWIKIを参照ください
 Message.AnnounceUsingOpenMOD	<size=150%><color=yellow>【参加には同意が必要です】</color></size>\n\nこの部屋はMOD TownOfHost_Zero v{0}を使用しています\n\n<color=red>【重要】</color>\nこの部屋ではホストのみ導入するMODを使用しています\nMOD使用について同意する場合は下記コマンドを入力してください\n<color=red>　/modok</color>\n\n※コマンド未入力の場合はスタート時にキックされ<color=red>ゲームに参加できません</color>\n\nMODの詳細は TownOfHost_Zero のWIKIWIKIを参照ください\nゲーム中の不具合などはまずこのゲームのホストへ報告してください\n※この部屋での不具合等について<color=red>AmongUs公式への問合せはしない</color>でください
 Message.AnnounceUsingTOH	"この部屋はTownOfHost_Zero v{0}を使用しています。\n/cmd nで現在の設定、/cmd h nで現在の設定の説明が確認できます。\n不具合があった場合はホストへお知らせください。"
-Message.CommandGuide	<color={0}>{1}</color> v{2} の部屋へようこそ！\n\nコマンドは <color=yellow>/n</color> のようにそのまま打てます。\n<color=yellow>/h</color> でコマンド一覧が見られます。\n<color=yellow>/ready</color> で準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で始まります。\n\n先頭に <color=yellow>/cmd</color> を付けると、打った文が他の人に見えません。\n(例) /cmd c 赤 こんにちは
+Message.CommandGuide	<color={0}>{1}</color> v{2} の部屋へようこそ！\n\nコマンドは <color=yellow>/n</color> のようにそのまま打てます。\n<color=yellow>/h</color> でコマンド一覧が見られます。\nはじめての人は <color=yellow>/g</color> で、まず覚えるコマンドだけの短い案内が見られます。\n<color=yellow>/ready</color> で準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で始まります。\n\n先頭に <color=yellow>/cmd</color> を付けると、打った文が他の人に見えません。\n(例) /cmd c 赤 こんにちは
 Message.isReport	死体発見により会議が開かれました。\n通報された死体：{0}
 Message.isButton	緊急ボタンにより会議が開かれました。
 Message.RevengeText	{0}が追放され、道連れが発生しました。\n{1}が死亡しています。
@@ -1821,6 +1871,42 @@ MadUnknownPhantomUses	ファントムの使用回数
 WaveCannonCooldown	波動砲のクール
 WaveCannonChargeTime	波動砲のチャージ時間
 WaveCannonSyncKillCooldown	撃った後にキルクールもリセット
+TankBoardCooldown	戦車乗り込みクール
+TankRunOver	轢き殺し
+TankRideTime	自動で降ろされる秒数
+TankSpeed	乗り込み時の移動速度倍率
+TankBlastRange	弾の爆発範囲
+TankAmmo	一回の弾の装填数
+TankSyncCooldown	乗り込みとキルのクールを同期する
+SmasherHasVision	別の視界設定を持つ
+SmasherVision	視界
+SmasherVisionAffected	停電などの視界効果を受ける
+SmasherHasKillCooldown	別のキルクールを持つ
+SmasherHasKillRange	別のキル範囲を持つ
+SmasherKillRange	キル範囲
+SmasherKillRangeShort	短い
+SmasherKillRangeNormal	普通
+SmasherKillRangeLong	長い
+SmasherSmashCooldown	スマッシュのクール
+SmasherSmashCount	スマッシュの使用回数
+SmasherSmashPenalty	スマッシュのキルクールペナルティ
+SmasherSmash	スマッシュ
+BoomerangRange	ブーメランの飛距離
+BoomerangThrowSpeed	ブーメランを投げる速さ
+BoomerangReturnSpeed	ブーメランの戻り速度
+BoomerangCooldown	ブーメランのクールダウン
+BoomerangHitRange	ブーメランのキル判定範囲
+BoomerangSize	ブーメランの大きさ
+BoomerangKillResetsCooldown	普通のキルでブーメランのクールも始める
+BoomerangHasKillLimit	1回で倒せる人数を制限する
+BoomerangKillLimit	1回で倒せる人数
+RocketLauncherCooldown	発射クールダウン
+RocketLauncherCollideWithPlayers	プレイヤーと衝突する
+RocketLauncherKillImpostors	インポスターもキルする
+RocketLauncherExplosionRange	爆発範囲
+RocketLauncherLimitLoadedTime	搭載時間を制限する
+RocketLauncherLoadedTimeLimit	搭載時間上限
+RocketLauncherCanUseNormalKill	通常キルを使用できる
 MadLaserCooldown	レーザーのクール
 MadLaserUses	使用回数
 BlizzardLifetime	氷の結晶が消える秒数
@@ -1878,6 +1964,7 @@ GuestCmdWhisper	/c(個人秘匿)
 GuestCmdTeamChat	/tc /lc(陣営チャット・ラバーズチャット)
 GuestCmdTimer	/timer(ロビーの残り時間)
 GuestCmdReady	/ready(準備OK・全員そろうと自動で開始)
+GuestCmdLobbyTag	/oni(ロビーで鬼ごっこ・/oni 秒数 で開始、/oni stop で終了)
 GuestCmdCo	/co /cl(CO)
 GuestCmdAdd	/add(指定闇鍋)
 GuestCmdKillFlash	/kf(キルフラッシュ)
@@ -1979,15 +2066,6 @@ GMCanSeeTaskProgress	タスク進捗が見える
 GMCanSeeVotes	投票先が見える
 GMCanSeeDeathReason	死因が見える
 GMCanSeeKillFlash	キルフラッシュが見える
-Head.AutoLobby	自動機能
-AutoStart	自動スタート
-AutoStartTime	部屋を開いてから自動スタートまでの時間
-AutoStartMinPlayers	自動スタートに必要な人数
-AutoStartWhenFull	満員になったら早めにスタート
-AutoStartFullDelay	満員になってからスタートまでの時間
-AutoStartOnlyGM	ゲームマスターがオンの時だけ
-AutoReturnLobby	試合が終わったら自動で部屋に戻る
-AutoReturnOnlyGM	ゲームマスターがオンの時だけ
 AutoGrantPet	ペットを持っていない人に自動でペットを付ける
 JokeRolesVisible	ネタ役を表示
 VanillaRolesVisible	バニラ役を表示する
@@ -2007,19 +2085,101 @@ DoroLoversWithin	勝てるターン(以内)
 DoroLoversAtLeast	勝てるターン(以上)
 DoroLoversMin	最低ターン
 DoroLoversMax	最高ターン
-Samurai	サムライ
-SamuraiInfo	刀をぬき、斬るべき者を斬れ
-SamuraiInfoLong	[ニュートラル]\n斬った人と立ち合いになり、体力を削り合う。\n[ペット] 納刀中: 居合(止まって溜めると強い) / 抜刀中: 向いている方を斬る\n[キル] 近くの人へ斬る\n[必殺技] 道を決めた後に1回。居合を溜め切ってさらに溜める(納刀して約4秒止まる)と、次の居合が周りの人を全員まとめて斬る\n[ファントム] 納刀中: 斬らずに抜く / 抜刀中: 踏み込み(向いている方へ駆ける)\n抜刀中に立ち止まると自動で納刀\n斬りは扉も斬れる(しばらく閉まらない)\n相手: キルで反撃(刀が届く直前に押すと口で受ける)・ペットで回避。キルボタンを持たない人も、立ち合いの間はキルボタンが出る\nサムライ同士は刀が弾き合い、続くと鍔迫り合い(キル連打)\n[守の道] インポスターを斬って生き残り、クルーと勝つ\n[修羅の道] インポスター以外を斬ると堕ち、さらに斬るか最後の1人で単独勝利
-SamuraiPathKills	守の道に要るインポスターを斬る数
-SamuraiFallKills	修羅に堕ちるインポスター以外を斬る数
-SamuraiCarnageShare	修羅の勝利に要る斬る割合
-SamuraiSlashRange	斬りの届く距離
-SamuraiShowHpToAll	立ち合いの体力を全員に見せる
-SamuraiAnnounceFall	修羅に堕ちたことを全員に知らせる
-SamuraiAnnounceSlot	サムライがいることを試合の始めに全員に知らせる
-SamuraiCutRestore	斬った扉の戻り方
-SamuraiCutRestoreMeeting	次の会議で戻る
-SamuraiCutRestoreSeconds	秒数で戻る
-SamuraiCutRestoreNever	戻らない
-SamuraiCutRestoreTime	斬った扉が戻るまでの秒数
-SamuraiSheatheStill	抜刀中に立ち止まると納刀するまでの秒数
+Knockouter	ノックアウター
+Demiage	ディミアージュ
+Creature	クリーチャー
+KnockouterInfo	拳ひとつで、全員をマットに沈めろ
+DemiageInfo	世界に新たな命を授けよう
+CreatureInfo	命令に従うのみ
+KnockouterInfoLong	[ニュートラル]\n自分以外の全員が死ぬと単独勝利。生きている間は、ほかの陣営は人数では勝てない。\n[ペット] グローブを出す・しまう\n[キル] グローブあり: パンチ(倒さずにHPを10削る。HPはクルー100・人外150で、本人と殴った人にだけ見える。削り切るとK.O.)。最初のキルクールが明けると、そのラウンドは連打できる\nグローブなし: 不意打ち(クルーは一撃、人外だと失敗して自滅)\n[ファントム] 技(出せる技は名前の横に出る)\n・近く: 百烈パンチ(確定K.O.・体力を半分以上使う時だけ・全部使う)\n・2から4マス: ワープパンチ(相手の目の前へ飛んで強いパンチ)\n・遠いが見えている: グローブ投げ\n・グローブなし: 必殺(1回。見えている人を全員K.O.。使った後は技が出せない)\nパンチや技で体力が減る。グローブをしまうと早く戻る
+DemiageInfoLong	[ディミアージュ陣営]\n創造(キルボタン): 相手をクリーチャーにする(キルはしない)。クリーチャーが生きている間は作れない。クリーチャーが死ぬと、また作れる。\n命令(ファントムのボタン・透明にはならない): クリーチャーを覚醒させる。\nクリーチャーが近くにいると、視界が真っ暗になる。\n生きている非キル陣営の数が、自陣営の数以下になると勝ち(ほかのキル陣営が残っている間は勝てない)。\nクリーチャーがいない間はキルできないので、ほかのキル陣営がいなくなると試合が終わる。
+CreatureInfoLong	[ディミアージュ陣営]\nディミアージュに作られる。全陣営をキルできる(ディミアージュは切れない)。\nディミアージュが近くにいると、視界が真っ暗になる。\n覚醒(ディミアージュの命令): キルクールが短くなり、足が速くなる。両手から爪が出て、キルすると爪で引っ掻いて、死体を残さずに倒す。覚醒中は全員に役職が見える。決まった回数キルすると覚醒が解ける。\nディミアージュが死ぬか、役職が変わると死ぬ。
+KnockouterFirstCooldown	最初のキルクール
+KnockouterPunchDamage	パンチのダメージ
+KnockouterStrongDamage	強いパンチのダメージ
+KnockouterCrewHp	クルーの HP
+KnockouterOtherHp	クルー以外の HP
+KnockouterPunchCost	パンチで減る体力
+KnockouterStrongCost	強いパンチで減る体力
+KnockouterRushMinStamina	百烈パンチに要る体力
+KnockouterRegenStowed	グローブをしまった時の体力の戻り (毎秒)
+KnockouterRegenGloved	グローブを出した時の体力の戻り (毎秒)
+KnockouterPushStep	パンチで押す距離
+KnockouterStrongPush	強いパンチで飛ばす距離
+KnockouterRushRange	百烈パンチの届く距離
+KnockouterWarpRange	ワープパンチの届く距離
+KnockouterCanRush	百烈パンチを使える
+KnockouterCanWarp	ワープパンチを使える
+KnockouterCanThrow	グローブ投げを使える
+KnockouterCanUlt	必殺を使える
+KnockouterCanSneak	不意打ちを使える
+KnockouterSneakMissSuicide	不意打ちに失敗すると自滅する
+Brawler	乱闘者
+BrawlerInfo	全員まとめてぶっ飛ばせ
+BrawlerInfoLong	[大乱闘モード専用]\n全員をキルできる。キルされた人はランダムな場所で生き返る。\n[ストック制] キルされるたびにストックが1減り、0になると脱落。最後の1人が勝ち。時間が経つと、生きている人への矢印が出る\n[タイム制] 時間が来た時に一番キルした人が勝ち\n会議は開けない
+BrawlMode	大乱闘モード
+BrawlModeInfoLong	全員が乱闘者になって戦う(設定でノックアウター・波動砲・執行官・タンク・ブーメラン使い・ロケットランチャーも混ぜられる)。会議もサボタージュもできず、キルされてもランダムな場所で生き返る。\nストック制: キルされるたびにストックが1減り、0になると脱落。最後の1人が勝ち\nタイム制: 時間が来た時に一番キルした人が勝ち\n波動砲とタンクは1試合に1人まで
+BrawlRule	ルール
+BrawlRuleStock	ストック制
+BrawlRuleTime	タイム制
+BrawlStock	ストック(残機)
+BrawlArrowTime	矢印が出るまで(ストック制)
+BrawlTimeLimit	制限時間(タイム制)
+BrawlKillCooldown	キルクール
+BrawlInvincible	生き返った後の無敵時間
+BrawlMixKnockouter	ノックアウターも混ぜる
+BrawlMixWaveCannon	波動砲も混ぜる
+BrawlMixEnforcer	執行官も混ぜる
+BrawlMixTank	タンクも混ぜる
+BrawlMixBoomerang	ブーメラン使いも混ぜる
+BrawlMixRocketLauncher	ロケットランチャーも混ぜる
+AutoPreset	人数でプリセットを自動で切り替える
+AutoPresetMin1	プリセット1を使う人数 (0 = 使わない)
+AutoPresetMin2	プリセット2を使う人数 (0 = 使わない)
+AutoPresetMin3	プリセット3を使う人数 (0 = 使わない)
+AutoPresetMin4	プリセット4を使う人数 (0 = 使わない)
+AutoPresetMin5	プリセット5を使う人数 (0 = 使わない)
+ReadyRemind	準備OK がそろわない時、まだの人を知らせる
+ReadyRemindPercent	何%の人が準備OK になったら知らせ始めるか
+ReadyRemindInterval	知らせる間隔
+DemiageCreateCooldown	創造のクール
+DemiageCreateMax	創造の最大回数
+DemiageCommandCooldown	命令のクール
+CreatureKillCooldown	クリーチャーのキルクール
+CreatureAwakenKillCooldown	覚醒中のキルクール
+CreatureAwakenSpeed	覚醒中の速度倍率
+CreatureAwakenKills	何回キルで覚醒解除
+DemiageCanVent	ディミアージュがベントを使える
+CreatureCanVent	クリーチャーがベントを使える
+BomberHasVision	別の視界設定を持つ
+BomberVision	視界
+BomberVisionAffected	停電などの視界効果を受ける
+BomberHasKillCooldown	別のキルクールを持つ
+BomberHasKillRange	別のキル範囲を持つ
+BomberKillRange	キル範囲
+BomberBombCooldown	「爆弾設置」のクール
+BomberPlantTime	「爆弾設置」が完了する時間
+BomberBombCount	「爆弾設置」の使用回数
+BomberBlastRange	爆弾の爆発範囲
+BomberDeathChance	爆発範囲に居たクルーが死亡する確率
+BomberTimerMin	爆発するまでの最小時間
+BomberTimerMax	爆発するまでの最大時間
+BalloonerMinBoomDis	最小爆破範囲
+BalloonerMaxBoomDis	最大爆破範囲
+BalloonerChargeWalk	膨らむのに必要な移動距離
+BalloonerChargeStep	加算される爆破範囲
+BalloonerSuicide	使用後自殺する
+BalloonerAfterMeetingRemoveCharge	会議後、減算される爆破範囲
+BalloonerTargetImpostor	インポスターを巻き込む
+BalloonerLowerText1	歩いて爆破範囲を広げよう
+BalloonerLowerText2	ファントムボタン → 破裂!
+BalloonerAbility	破裂
+BalloonerSyncCooldown	キルボタンと破裂のクールを同期する
+EmberShowMark	会議でマークが見える
+MadSelfBomberCooldown	自爆クールダウン
+MadSelfBomberRadius	自爆範囲
+MadSelfBomberHitImpostor	インポスターを巻き込める
+MadSelfBomberHitMadmate	マッドメイトを巻き込める
+DynamiterCooldown	爆発クールダウン
+DynamiterRadius	爆発の巻き込み範囲
+DynamiterSuicide	爆発時に自殺する

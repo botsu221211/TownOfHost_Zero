@@ -29,6 +29,11 @@ namespace TownOfHostY;
 /// ・出すのは 1 体ずつ。次は前の可視化から max(0.2 秒, 客の数 / 12) 空ける
 /// ・見た目の包みは 1000 バイト以下に収める
 /// ・客のキルボタンがダミーを指すことがあるので、ダミーへのキルは受け付けない
+///
+/// 体を隠す (Create の hideBody。TownOfHost_L 1.0.6 のやり方):
+/// 本編には体だけを消す手段が無い。そこで体は絵より北の、どのマップからも映らない高さ (y = 32〜50) に置き、
+/// 名前の絵を voffset で大きく下げて、本来の場所に映す。名前の文字は縦の真ん中そろえなので、下げた分の半分だけ動く
+/// (1em で 0.0805。L の実測)。体の高さが帯からはみ出した時だけ離す距離を選び直して、絵を送り直す
 /// </summary>
 public sealed class CustomNetObject
 {
@@ -51,6 +56,8 @@ public sealed class CustomNetObject
     private const float ResnapDelay = 0.3f;
     private const float SpritePacketGap = 0.2f;
     private const int MaxPacketBytes = 1000;
+    // 体を隠す時: 体を絵から北へ離す距離の刻み・体を置く帯・名前の文字が 1em 下げると動く距離・送れる座標の端
+    private const float Lift = 18f, BandBottom = 32f, BandSlack = 26f, ShiftPerEm = 0.0805f, MaxCoordinate = 50f;
     /// <summary>同時に出している途中にしてよいダミーの数</summary>
     private const int MaxInFlight = 3;
 
@@ -70,6 +77,9 @@ public sealed class CustomNetObject
     private byte playerId;
     private float stepAt;
     private bool needsResend;
+    private readonly bool hideBody;
+    /// <summary>体を Lift の何倍離すか (選んだ値・客に送ってある値)。送ってある値で体の位置を決める (絵と体がずれないように)</summary>
+    private int liftLevel = 2, sentLiftLevel = 2;
 
     public Vector2 Position { get; private set; }
     public string Sprite { get; private set; }
@@ -80,19 +90,65 @@ public sealed class CustomNetObject
     /// <summary>絵の名前を載せたホストの PlayerInfo を書き出している間だけ true。名前を書き換えるパッチはこの間は手を出さない</summary>
     public static bool SerializingSprite { get; private set; }
 
-    private CustomNetObject(string sprite, Vector2 position, byte bodyColorId)
+    private CustomNetObject(string sprite, Vector2 position, byte bodyColorId, bool hideBody)
     {
         Sprite = sprite ?? "";
         Position = position;
         BodyColorId = bodyColorId;
+        this.hideBody = hideBody;
+        ChooseLift();
+        sentLiftLevel = liftLevel;
+    }
+
+    /// <summary>体を離す距離を選び直す。変わったら true</summary>
+    private bool ChooseLift()
+    {
+        if (!hideBody || Position.y >= BandBottom) return false;
+        var y = Position.y + liftLevel * Lift;
+        if (y >= BandSlack && y <= MaxCoordinate) return false;
+        liftLevel = Mathf.CeilToInt((BandBottom - Position.y) / Lift);
+        return true;
+    }
+
+    /// <summary>体の位置 (電文で送る座標)</summary>
+    private Vector2 BodyPosition => hideBody ? new(Position.x, Mathf.Min(Position.y + sentLiftLevel * Lift, MaxCoordinate)) : Position;
+
+    private static readonly System.Text.RegularExpressions.Regex SizeOrVoffset = new(@"<size=(-?[\d.]+)(%?)>|</size>|<voffset=(-?[\d.]+)em>");
+    /// <summary>
+    /// 絵を lower em (名前の文字の大きさで数える) だけ下げる。絵の中の voffset は前の物を上書きするので、
+    /// その時の文字の大きさで割った分をそれぞれに足す。先頭にも足す (voffset の無い文字のため)
+    /// </summary>
+    private string Lowered(string sprite, int level)
+    {
+        if (level == 0) return sprite;
+        var lower = -level * Lift / ShiftPerEm;
+        var nameText = pc ? pc.cosmetics?.nameText : null;
+        var nameSize = nameText && nameText.fontSize > 0f ? nameText.fontSize : 2.25f;
+        var scale = 1f;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var body = SizeOrVoffset.Replace(sprite, m =>
+        {
+            if (m.Value == "</size>") { scale = 1f; return m.Value; }
+            if (m.Groups[1].Success)
+            {
+                var v = float.Parse(m.Groups[1].Value, inv);
+                scale = m.Groups[2].Value == "%" ? v / 100f : v / nameSize;
+                return m.Value;
+            }
+            if (scale <= 0f) return m.Value;
+            var off = float.Parse(m.Groups[3].Value, inv) + lower / scale;
+            return $"<voffset={off.ToString("0.##", inv)}em>";
+        });
+        return $"<voffset={lower.ToString("0.#", inv)}em>" + body;
     }
 
     /// <summary>ダミーを作る。すぐには映らない(イントロ明け 13 秒などの決まりを満たしてから出る)。ホストで試合中でなければ null</summary>
-    public static CustomNetObject Create(string sprite, Vector2 position, byte bodyColorId)
+    /// <param name="hideBody">体を画面の外に置いて、絵だけを見せる (体の色を見た目に使う物は false)</param>
+    public static CustomNetObject Create(string sprite, Vector2 position, byte bodyColorId, bool hideBody = false)
     {
         // 役職を配る時点ではまだ「試合中」(GameStates.InGame)になっていないので、船があるかで判定する
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || ShipStatus.Instance == null || !PlayerControl.LocalPlayer) return null;
-        var obj = new CustomNetObject(sprite, position, bodyColorId);
+        var obj = new CustomNetObject(sprite, position, bodyColorId, hideBody);
         all.Add(obj);
         return obj;
     }
@@ -118,6 +174,8 @@ public sealed class CustomNetObject
     {
         if (state == State.Gone) return;
         Position = position;
+        // 体を離す距離が変わったら、絵を送り直す (送り終えるまで体は前の距離のまま)
+        if (ChooseLift() && state is State.Sprited or State.Live) needsResend = true;
         if (state == State.Live && pc) SendSnap();
     }
 
@@ -416,7 +474,8 @@ public sealed class CustomNetObject
         var slot = NameSlot(outfit);
         var origName = Marshal.ReadIntPtr(slot);
         var origPin = IL2CPP.il2cpp_gchandle_new(origName, false);
-        var spriteName = IL2CPP.ManagedStringToIl2Cpp(SpriteNamePrefix + Sprite);
+        if (hideBody) sentLiftLevel = liftLevel;
+        var spriteName = IL2CPP.ManagedStringToIl2Cpp(SpriteNamePrefix + (hideBody ? Lowered(Sprite, sentLiftLevel) : Sprite));
         var spritePin = IL2CPP.il2cpp_gchandle_new(spriteName, false);
         var w = MessageWriter.Get(SendOption.Reliable);
         try
@@ -465,11 +524,11 @@ public sealed class CustomNetObject
         if (first)
         {
             var nt = pc.NetTransform;
-            nt.SnapTo(Position);
+            nt.SnapTo(BodyPosition);
             w.StartMessage(2);
             w.WritePacked(nt.NetId);
             w.Write((byte)RpcCalls.SnapTo);
-            NetHelpers.WriteVector2(Position, w);
+            NetHelpers.WriteVector2(BodyPosition, w);
             w.Write(nt.lastSequenceId);
             w.EndMessage();
         }
@@ -492,6 +551,7 @@ public sealed class CustomNetObject
             state = State.Sprited;
             stepAt = now + ResnapDelay;
         }
+        else if (hideBody && state == State.Live) SendSnap(); // 離す距離が変わった時は、体も新しい距離へ
     }
 
     // ---- 4. 位置 ----
@@ -501,14 +561,14 @@ public sealed class CustomNetObject
     {
         var client = AmongUsClient.Instance;
         var nt = pc.NetTransform;
-        nt.SnapTo(Position, (ushort)(nt.lastSequenceId + 1U));
+        nt.SnapTo(BodyPosition, (ushort)(nt.lastSequenceId + 1U));
         var w = MessageWriter.Get(SendOption.Reliable);
         w.StartMessage(5);
         w.Write(client.GameId);
         w.StartMessage(2);
         w.WritePacked(nt.NetId);
         w.Write((byte)RpcCalls.SnapTo);
-        NetHelpers.WriteVector2(Position, w);
+        NetHelpers.WriteVector2(BodyPosition, w);
         w.Write((ushort)(nt.lastSequenceId + 2U));
         w.EndMessage();
         w.EndMessage();

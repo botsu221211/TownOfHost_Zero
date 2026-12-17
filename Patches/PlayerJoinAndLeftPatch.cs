@@ -122,6 +122,7 @@ namespace TownOfHostY
                 BanManager.CheckDenyNamePlayer(client);
                 try { RPC.RpcVersionCheck(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 Modules.ReadyCheck.OnPlayerJoined();
+                Modules.LobbyTag.OnPlayerJoined();
             }
             catch (Exception ex)
             {
@@ -229,6 +230,7 @@ namespace TownOfHostY
                         // 指定闇鍋の最中なら使い方も知らせる
                         Modules.DesignatedMix.SendGuideTo(client.Character);
                         TemplateManager.SendTemplate("welcome", client.Character.PlayerId, true);
+                        Modules.FirstVisitGuide.OnJoined(client.Character); // Zero: 初めて来た人に /g
                     }
                     catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 }, 3f, "Welcome Message");

@@ -28,8 +28,6 @@ namespace TownOfHostY
                 || AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame)
                 return null;
             var text = $"ロビーが閉じるまで あと {(int)timer / 60:00}:{(int)timer % 60:00}";
-            var autoLeft = Modules.AutoLobby.SecondsUntilAutoStart(timer);
-            if (autoLeft != null) text += $"\n自動スタートまで あと {(int)autoLeft / 60:00}:{(int)autoLeft % 60:00}";
             return text;
         }
         private static TextMeshPro warningText;
@@ -50,7 +48,6 @@ namespace TownOfHostY
                     __instance.GameRoomNameCode.text = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
                     // Reset lobby countdown timer
                     timer = 600f;
-                    Modules.AutoLobby.OnLobbyStart();
 
                     HideName = Object.Instantiate(__instance.GameRoomNameCode, __instance.GameRoomNameCode.transform);
                     HideName.gameObject.SetActive(true);
@@ -105,6 +102,8 @@ namespace TownOfHostY
                 try
                 {
                     if (__instance == null) return;
+                    Modules.ReadyCheck.Tick(); // Zero: 準備OK のまだの人のお知らせ
+                    Modules.LobbyTag.Tick(); // Zero: ロビー鬼ごっこ
 
                     // Lobby code
                     if (DataManager.Settings.Gameplay.StreamerMode)
@@ -200,12 +199,6 @@ namespace TownOfHostY
                     string countDown = $"({minutes:00}:{seconds:00})";
                     if (timer <= 60) countDown = "";
 
-                    // 自動スタート
-                    Modules.AutoLobby.Update(__instance, timer);
-                    var autoLeft = Modules.AutoLobby.SecondsUntilAutoStart(timer);
-                    if (autoLeft != null && __instance.startState == GameStartManager.StartingStates.NotStarting)
-                        countDown += $"\n<size=70%>自動スタートまで {(int)autoLeft / 60:00}:{(int)autoLeft % 60:00}</size>";
-
                     // タイマーテキスト
                     if (__instance.StartButton != null && __instance.StartButton.buttonText != null)
                         __instance.StartButton.buttonText.text = GetString("Start") + countDown;
@@ -221,9 +214,9 @@ namespace TownOfHostY
                 try
                 {
                     if (!Main.playerVersion.TryGetValue(playerId, out var version)) return acceptVanilla;
+                    // TOH_Zero: 同じ MOD・同じバージョンなら一緒に遊べる (ビルド元のコミットまでは比べない。自分でビルドした人どうしでも始められるように)
                     return Main.ForkId == version.forkId
-                        && Main.version.CompareTo(version.version) == 0
-                        && version.tag == $"{ThisAssembly.Git.Commit}({ThisAssembly.Git.Branch})";
+                        && Main.version.CompareTo(version.version) == 0;
                 }
                 catch
                 {
@@ -260,6 +253,7 @@ namespace TownOfHostY
                         return false;
                     }*/
 
+                    Modules.AutoPreset.Apply(); // Zero: 人数でプリセットを切り替える (役職の数を確かめる前に)
                     RoleAssignManager.CheckRoleCount();
 
                     if (Main.NormalOptions != null)
