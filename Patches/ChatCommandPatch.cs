@@ -663,6 +663,7 @@ namespace TownOfHostY
                 roleCommands.Add((CustomRoles)(-5), $"== {GetString("Addons")} ==");  // 区切り用
                 roleCommands.Add(CustomRoles.LastImpostor, "ラストインポスター");
                 roleCommands.Add(CustomRoles.Lovers, "ラバーズ");
+                roleCommands.Add(CustomRoles.DoroLovers, "ドロドロラバーズ");
                 roleCommands.Add(CustomRoles.Workhorse, "ワークホース");
                 roleCommands.Add(CustomRoles.AddWatch, "ウォッチング");
                 roleCommands.Add(CustomRoles.Sunglasses, "サングラス");

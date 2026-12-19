@@ -443,6 +443,7 @@ public static class Utils
                     || (Modules.GMSettings.IsGM(seer)
                         ? Modules.GMSettings.CanSeeTaskProgress.GetBool()
                         : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherTasks.GetBool())
+                    || (seen.Is(CustomRoles.GingerMan) && seer != null && !seer.IsAlive())
                     || (seen.Is(CustomRoles.Workaholic) && Workaholic.Seen && Workaholic.TaskSeen);
         string text = GetProgressText(seen.PlayerId, comms);
 
@@ -579,6 +580,16 @@ public static class Utils
     {
         var roleInfo = role.GetRoleInfo();
         var color = GetRoleColor(role).ToReadableColor();
+        if (roleInfo == null && role.IsAddOn())
+        {
+            const string addonTag = "<size=60%><line-height=1.5pic>";
+            sb.Append($"<b><size=140%>{GetString(roleNameKey)}</size></b>".Color(color)).Append('\n');
+            if (Translator.HasString($"{role}Info"))
+                sb.Append($"<size=85%>{Modules.SwitchSafeText.Wrap(GetString($"{role}Info"))}</size>".Color(color)).Append('\n');
+            sb.Append("<size=62%>").Append(Modules.SwitchSafeText.Wrap("陣営: 属性    判定: なし    元の役職: なし")).Append("</size>\n");
+            sb.Append(addonTag).Append(Modules.SwitchSafeText.Wrap(StripTeamLine(infoLong))).Append("</line-height></size>");
+            return addonTag;
+        }
         if (roleInfo == null)
         {
             const string oldTag = "<size=70%><line-height=1.6pic>";

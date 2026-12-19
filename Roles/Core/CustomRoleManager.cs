@@ -614,6 +614,7 @@ public enum CustomRoles
     FriedPotato,
     SpeedStar,
     MindReader,
+    Sophia,
     GuardDog,
     Santa,
     Rudolph,

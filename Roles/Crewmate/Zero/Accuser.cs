@@ -62,7 +62,7 @@ public sealed class Accuser : RoleBase
 
     private static readonly List<Accuser> Instances = new();
     private static readonly HashSet<byte> KillerIds = new();
-    private static readonly string Title = Utils.ColorString(RoleInfo.RoleColor, "【糾弾者】");
+    private static readonly string Title = Utils.ColorString(RoleInfo.RoleColor, Translator.GetString("AccuserTitle"));
 
     private int usesLeft;
     private bool selecting;
@@ -92,7 +92,7 @@ public sealed class Accuser : RoleBase
         _ = new LateTask(() =>
         {
             if (!GameStates.IsMeeting || Player == null || !Player.IsAlive() || usesLeft <= 0) return;
-            Utils.SendMessageAutoSplit($"自投票すると能力が発動します。次に投票した人がキル経験者なら、その役職を公開します。(残り {usesLeft} 回)", true, Title, Player.PlayerId);
+            Utils.SendMessageAutoSplit(string.Format(Translator.GetString("AccuserGuide"), usesLeft), true, Title, Player.PlayerId);
         }, 5f, "Accuser.Guide");
     }
 
@@ -105,7 +105,7 @@ public sealed class Accuser : RoleBase
             selecting = false;
             if (votedFor == null)
             {
-                Utils.SendMessageAutoSplit("能力の発動をキャンセルしました。", true, Title, Player.PlayerId);
+                Utils.SendMessageAutoSplit(Translator.GetString("AccuserCanceled"), true, Title, Player.PlayerId);
                 return false;
             }
             if (votedFor.PlayerId == Player.PlayerId) return true;
@@ -116,17 +116,17 @@ public sealed class Accuser : RoleBase
                 var role = votedFor.GetCustomRole();
                 Logger.Info($"{Player.GetNameWithRole()} : {votedFor.GetNameWithRole()} はキルしていたため、成功した。", nameof(Accuser));
                 Utils.SendMessageAutoSplit(
-                    $"糾弾成功！どうやらキルをしていたようだ...\n{votedFor.GetRealName(true)} の役職は {Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))} でした。",
+                    string.Format(Translator.GetString("AccuserSuccess"), votedFor.GetRealName(true), Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))),
                     true, Title);
             }
             else
             {
                 Logger.Info($"{Player.GetNameWithRole()} : {votedFor.GetNameWithRole()} はキルをしていなかったため、不発した。", nameof(Accuser));
-                Utils.SendMessageAutoSplit($"{votedFor.GetRealName(true)} はキルをしていなかったため、不発してしまった！ざんねん。", true, Title, Player.PlayerId);
+                Utils.SendMessageAutoSplit(string.Format(Translator.GetString("AccuserFail"), votedFor.GetRealName(true)), true, Title, Player.PlayerId);
                 if (OptionDieOnFail.GetBool())
                 {
                     MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Suicide, Player.PlayerId);
-                    Utils.SendMessageAutoSplit("能力を不発してしまったため、会議後に死亡してしまう！", true, Title, Player.PlayerId);
+                    Utils.SendMessageAutoSplit(Translator.GetString("AccuserDieOnFailNotice"), true, Title, Player.PlayerId);
                 }
             }
             Utils.NotifyRoles(isForMeeting: true, NoCache: true);
@@ -137,7 +137,7 @@ public sealed class Accuser : RoleBase
         {
             selecting = true;
             Utils.SendMessageAutoSplit(
-                $"糾弾する対象を選んでください。\n(残り {usesLeft} 回・スキップでやめる・もう一度自投票すると普通の自投票)",
+                string.Format(Translator.GetString("AccuserSelect"), usesLeft),
                 true, Title, Player.PlayerId);
             return false;
         }
@@ -145,5 +145,5 @@ public sealed class Accuser : RoleBase
     }
 
     public override string GetProgressText(bool comms = false)
-        => Utils.ColorString(RoleInfo.RoleColor, $"(残り{usesLeft})");
+        => Utils.ColorString(RoleInfo.RoleColor, string.Format(Translator.GetString("AccuserProgress"), usesLeft));
 }
