@@ -301,8 +301,7 @@ public abstract class VoteGuesser : RoleBase
     {
         var targetState = PlayerState.GetByPlayerId(target.PlayerId);
         targetState.DeathReason = reason;
-        CustomRoleManager.CheckMurderInfos[target.PlayerId] = new MurderInfo(Player, target, target, target);
-        target.RpcMurderPlayer(target, true);
+        MeetingHudPatch.TryAddAfterMeetingDeathPlayers(reason, target.PlayerId);
 
         //キルフラッシュ表示
         Main.AllPlayerControls.Do(pc => pc.KillFlash());

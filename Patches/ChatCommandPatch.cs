@@ -895,6 +895,12 @@ namespace TownOfHostY
             }
 
             int clientId = sendTo == byte.MaxValue ? -1 : Utils.GetPlayerById(sendTo).GetClientId();
+            if (sendTo != byte.MaxValue && clientId == -1)
+            {
+                Logger.Warn($"あて先({sendTo})の接続が無いため、個人あてのメッセージを捨てました", "ChatUpdate");
+                __instance.timeSinceLastMessage = 0f;
+                return;
+            }
             var name = player.Data.PlayerName;
             if (clientId == -1)
             {
@@ -935,6 +941,11 @@ namespace TownOfHostY
             sender = PlayerControl.LocalPlayer;
             string name = sender.Data?.PlayerName;
             int clientId = sendTo == byte.MaxValue ? -1 : Utils.GetPlayerById(sendTo).GetClientId();
+            if (sendTo != byte.MaxValue && clientId == -1)
+            {
+                Logger.Warn($"あて先({sendTo})の接続が無いため、個人あてのメッセージを捨てました", "SendCustomChat");
+                return;
+            }
             if (clientId == -1)
             {
                 sender.SetName(SendName);

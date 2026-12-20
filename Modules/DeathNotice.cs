@@ -17,6 +17,7 @@ public static class DeathNotice
     {
         if (!AmongUsClient.Instance.AmHost || target == null || Option == null || !Option.GetBool()) return;
         if (target.PlayerId == PlayerControl.LocalPlayer.PlayerId || CustomNetObject.Is(target)) return;
+        if (target.GetClientId() == -1) return;
         var id = target.PlayerId;
         _ = new LateTask(() =>
         {

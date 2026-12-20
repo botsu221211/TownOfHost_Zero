@@ -1288,6 +1288,7 @@ public static class StandardIntroHelper
                 pc.RpcSetRoleDesync(baseRole, pc.GetClientId());
             }
             HideImpostorsFromDesyncPlayers();
+            Modules.JackalTeamSync.SyncAll();
         }, 2.2f, "StandardIntro_PostIntroRoleSync");
 
         _ = new LateTask(() => SetRole(), 5.5f, "StandardIntro_SetRole");
