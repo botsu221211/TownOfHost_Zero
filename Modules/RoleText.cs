@@ -24,7 +24,7 @@ public static class RoleText
                 ? Modules.GMSettings.CanSeeRoles.GetBool()
                 : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool());
         //オーバーライドによる表示ではサブロールは見えないようにする/上記場合のみ表示
-        var roleText = GetRoleNameText(seen.PlayerId, showSubRole: enabled);
+        var roleText = GetRoleNameText(seen.PlayerId, showSubRole: enabled && !TownOfHostY.Roles.Crewmate.Crown.HidesSubRolesFrom(seer, seen));
 
         //seen側による変更
         seen.GetRoleClass()?.OverrideDisplayRoleNameAsSeen(seer, isMeeting, ref enabled, ref roleText);

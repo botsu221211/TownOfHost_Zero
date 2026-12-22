@@ -276,6 +276,7 @@ Accuser	糾弾者
 Enforcer	執行官
 ShieldMaster	シールドマスター
 Dynamiter	ダイナマイト
+Crown	クラウン
 	
 CustomCrewmateInfo	あんな能力も使えるようになりました
 NiceWatcherInfo	みんなの投票に目を光らせよう
@@ -984,6 +985,15 @@ ShieldMasterCantMove	シールドを構えている間は動けない
 ShieldMasterDurability	シールドの耐久値
 ShieldMasterPushDistance	ガードした時に押し返す距離
 ShieldMasterResetKillerCooldown	ガードした時にキラーのキルクールをリセット
+CrownAwakenAliveCount	覚醒するための生存クルーメイト数
+CrownVentOnAwaken	覚醒時にベントを使用できる
+CrownBuffOnAwaken	覚醒時に属性を付与する
+CrownGrantLighting	ライティングを付与する
+CrownGrantTiebreaker	タイブレーカーを付与する
+CrownGrantSeeing	シーイングを付与する
+CrownCanKillMadmate	マッドメイトをキルできる
+CrownCanKillNeutral	ニュートラルをキルできる
+CrownCanKillLovers	ラバーズをキルできる
 	
 # オプション:ニュートラル設定	
 	

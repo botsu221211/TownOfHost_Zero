@@ -624,6 +624,7 @@ public enum CustomRoles
     Enforcer,
     ShieldMaster,
     Dynamiter,
+    Crown,
     Thief,
     Sympathizer,
     Medic,

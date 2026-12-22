@@ -226,6 +226,7 @@ public class Main : BasePlugin
                 {CustomRoles.AddBait, "#00f7ff"},
                 {CustomRoles.Refusing, "#61b26c"},
                 {CustomRoles.Revealer, "#e478ff"},
+                {CustomRoles.Crown, "#FFFBE3"},
 
                 {CustomRoles.Sunglasses, "#883fd1"},
                 {CustomRoles.Clumsy, "#696969"},
