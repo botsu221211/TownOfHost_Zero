@@ -7,7 +7,7 @@ public static class HauntMenuMinigameSetFilterTextPatch
 {
     public static bool Prefix(HauntMenuMinigame __instance)
     {
-        if (__instance.HauntTarget != null && Options.GhostCantSeeOtherRoles.GetBool())
+        if (__instance.HauntTarget != null && (Options.GhostCantSeeOtherRoles.GetBool() || Roles.AddOns.Common.Infinity.HidesRolesFrom(PlayerControl.LocalPlayer)))
         {
             // 役職表示をカスタムロール名で上書き
             __instance.FilterText.text = RoleText.GetDisplayRoleName(PlayerControl.LocalPlayer, __instance.HauntTarget);

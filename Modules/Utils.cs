@@ -319,7 +319,8 @@ public static class Utils
     /// </summary>
     public static string DeathReasonText(byte targetId, PlayerControl seer)
     {
-        var byKiller = seer != null && (!seer.IsAlive() || Modules.GMSettings.IsGM(seer));
+        var byKiller = seer != null && (!seer.IsAlive() || Modules.GMSettings.IsGM(seer))
+            && (seer.PlayerId == targetId || !Roles.AddOns.Common.Infinity.HidesRolesFrom(seer));
         return byKiller
             ? $"({GetVitalText(targetId, true)})"
             : $"({ColorString(GetRoleColor(CustomRoles.Doctor), GetVitalText(targetId))})";
@@ -442,7 +443,8 @@ public static class Utils
         bool enabled = seer == seen
                     || (Modules.GMSettings.IsGM(seer)
                         ? Modules.GMSettings.CanSeeTaskProgress.GetBool()
-                        : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherTasks.GetBool())
+                        : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherTasks.GetBool() && !Roles.AddOns.Common.Infinity.HidesRolesFrom(seer))
+                    || (seen.Is(CustomRoles.GingerMan) && seer != null && !seer.IsAlive() && !Roles.AddOns.Common.Infinity.HidesRolesFrom(seer))
                     || (seen.Is(CustomRoles.Workaholic) && Workaholic.Seen && Workaholic.TaskSeen);
         string text = GetProgressText(seen.PlayerId, comms);
 
@@ -579,6 +581,16 @@ public static class Utils
     {
         var roleInfo = role.GetRoleInfo();
         var color = GetRoleColor(role).ToReadableColor();
+        if (roleInfo == null && role.IsAddOn())
+        {
+            const string addonTag = "<size=60%><line-height=1.5pic>";
+            sb.Append($"<b><size=140%>{GetString(roleNameKey)}</size></b>".Color(color)).Append('\n');
+            if (Translator.HasString($"{role}Info"))
+                sb.Append($"<size=85%>{Modules.SwitchSafeText.Wrap(GetString($"{role}Info"))}</size>".Color(color)).Append('\n');
+            sb.Append("<size=62%>").Append(Modules.SwitchSafeText.Wrap("陣営: 属性    判定: なし    元の役職: なし")).Append("</size>\n");
+            sb.Append(addonTag).Append(Modules.SwitchSafeText.Wrap(StripTeamLine(infoLong))).Append("</line-height></size>");
+            return addonTag;
+        }
         if (roleInfo == null)
         {
             const string oldTag = "<size=70%><line-height=1.6pic>";
@@ -1245,121 +1257,9 @@ public static class Utils
         return sizeTag ? $"<size={sizePer}%>{text}</size>" : text;
     }
 
-    public static void ShowHelp()
-    {
-        string formatTag = $"<size=70%><line-height=1.6pic>";
-        StringBuilder sb = new();
-
-        sb.Append(formatTag);
-        sb.Append(GetString("CommandList"));
-        sb.Append("\n<color=#b4e6a0>■ みんなが使えるコマンド</color>");
-        sb.Append("\n/guide ・ /g - はじめての人向けの「まずはこれだけ」");
-        sb.Append("\n/card ・ /mc - やることカード(自分の役職の勝ち方・ボタン・気をつけること)");
-        sb.Append($"\n/lastresult - {GetString("Command.lastresult")}");
-        sb.Append($"\n/kl - {GetString("Command.killlog")}");
-        sb.Append($"\n/now - {GetString("Command.now")}");
-        sb.Append($"\n/h now - {GetString("Command.h_now")}");
-        sb.Append("\n/a r <陣営> - その陣営の全ての役職を表示(設定に入っていない役職も)");
-        sb.Append($"\n/h roles {GetString("Command.h_roles")}");
-        sb.Append($"\n/h addons {GetString("Command.h_addons")}");
-        sb.Append($"\n/h modes {GetString("Command.h_modes")}");
-        sb.Append($"\n/m - {GetString("Command.myrole")}");
-        sb.Append($"\n/t <名前> - {GetString("Command.template")}");
-        sb.Append($"\n/vo - {GetString("Command.voice")}");
-        sb.Append($"\n/kf - {GetString("Command.killflash")}");
-        sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
-        sb.Append("\n/tc <内容> - 自分の陣営の仲間だけに送る(インポスター・ジャッカル・トナカイ)");
-        sb.Append("\n/lc <内容> - ラバーズの相手だけに送る");
-        sb.Append("\n/zeus ・ /zs <役職名> - ゼウスの天罰の役職を指定(会議中)");
-        sb.Append("\n/co <役職名> - 全員に CO を出す");
-        sb.Append("\n/cl - これまでの CO の一覧");
-        sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
-        sb.Append("\n/ready - 準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で開始");
-        sb.Append($"\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
-        sb.Append("\n/vote ・ /vt <番号> - ロビー投票に投票する");
-        sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
-        sb.Append("\n/award ・ /aw - 自分の称号");
-        sb.Append("\n/stats ・ /st - 自分の統計(試合数・勝率・キル数など)");
-        sb.Append("\n/teamstats ・ /ts - 陣営ごとの勝率(人数別)");
-        sb.Append("\n/hp <陣営> - 次の試合でその陣営(I・M・C・N)が少しだけ当たりやすくなる(ロビーのみ)");
-
-        sb.Append("\n\n<color=#ffb347>■ ホスト用コマンド</color>");
-        sb.Append("\n/map ・ /gr - マップ・ゲームルールの一覧(ロビー投票)");
-        sb.Append("\n/select ・ /sl <番号,番号> ・ /sl all - 投票にかけるものを選んで投票を始める");
-        sb.Append("\n/vote end ・ /ve - 投票を締め切って結果を反映する");
-        sb.Append("\n/force ・ /fc <役職名> - その役職を毎試合必ず出す(もう一度で解除・/fc だけで一覧)");
-        sb.Append("\n/report ・ /rp <内容> - Discord のバグ報告に送る(試合のログ付き。モデレーターも使える)");
-        sb.Append("\n<size=90%>(モデレーターのコマンドは、ホストはいつでも全部使える)</size>");
-        sb.Append("\n/mod <ID・色・名前> - モデレーターに追加・解除(/mod だけで一覧)");
-        sb.Append("\n/kick ・ /ban <ID・色・名前> - キック・BAN");
-        sb.Append("\n/say <内容> - ホストとしてお知らせを出す");
-        sb.Append($"\n/end - 廃村にする(Shift+Enter+L と同じ)");
-        sb.Append($"\n/mf - 会議を即座に終了する(Shift+Enter+M と同じ)");
-        sb.Append("\n/fm - 強制会議");
-        sb.Append("\n/ms - 会議を強制スキップする(誰も追放されない)");
-        sb.Append("\n/revive ・ /rv <ID・色・名前> - 死んだ人を生き返らせる(ホストだけ・テスト用)");
-        sb.Append("\n/start <秒> - 開始 ・ /cs - 開始を止める");
-        sb.Append("\n/kill <色・ID・名前> - その人を強制的に死亡させる(試合中)");
-        sb.Append($"\n/brackout ・ /bo - {GetString("Command.killflashall")}");
-        sb.Append($"\n/rename <名前> - {GetString("Command.rename")}");
-        sb.Append("\n/hidename <文字> - 部屋のコードを隠す時の文字");
-        sb.Append("\n/mw <秒> - メッセージを送る間隔");
-        sb.Append($"\n/winner - {GetString("Command.winner")}");
-        sb.Append($"\n/dump - {GetString("Command.dump")}");
-        sb.Append("\n/version - 参加者の MOD のバージョン");
-
-        sb.Append($"\n\n陣営で絞り込み: /n ・ /n r ・ /a r ・ /h n の後ろに I M C N U A (例: /n r i)");
-        sb.Append($"\n\n視界が暗転した参加者が発生した場合は、\nチャットコマンド[/brackout・/bo]か、左Control,K,Lを同時に押下してください");
-
-        SendMessageAutoSplit(sb.ToString(), true);
-    }
-
-    /// <summary>ホスト以外の参加者向けのコマンド一覧(本人にだけ送る)</summary>
-    public static void ShowPlayerHelp(byte playerId)
-    {
-        string formatTag = $"<size=70%><line-height=1.6pic>";
-        StringBuilder sb = new();
-
-        sb.Append(formatTag);
-        sb.Append(GetString("CommandList"));
-        sb.Append("\n/guide ・ /g - はじめての人向けの「まずはこれだけ」");
-        sb.Append("\n/card ・ /mc - やることカード(自分の役職の勝ち方・ボタン・気をつけること)");
-        sb.Append($"\n/l - {GetString("Command.lastresult")}");
-        sb.Append($"\n/kl - {GetString("Command.killlog")}");
-        sb.Append($"\n/n - {GetString("Command.now")}");
-        sb.Append($"\n/n r - {GetString("Command.n_roles")}");
-        sb.Append($"\n/n v - {GetString("Command.n_vanilla")}");
-        sb.Append("\n/a r - 全ての役職を表示(設定に入っていない役職も)");
-        sb.Append($"\n/h n - {GetString("Command.h_now")}");
-        sb.Append($"\n/h r {GetString("Command.h_roles")}");
-        sb.Append($"\n/m - {GetString("Command.myrole")}");
-        sb.Append($"\n/t <名前> - {GetString("Command.template")}");
-        sb.Append($"\n/vo - {GetString("Command.voice")}");
-        sb.Append($"\n/kf - {GetString("Command.killflash")}");
-        sb.Append($"\n/c <色> <内容> - {GetString("Command.privatemessage")}");
-        sb.Append("\n/tc <内容> - 自分の陣営の仲間だけに送る(インポスター・ジャッカル・トナカイ)");
-        sb.Append("\n/lc <内容> - ラバーズの相手だけに送る");
-        sb.Append("\n/zeus ・ /zs <役職名> - ゼウスの天罰の役職を指定(会議中)");
-        sb.Append("\n/co <役職名> - 全員に CO を出す");
-        sb.Append("\n/cl - これまでの CO の一覧");
-        sb.Append("\n/timer - ロビーが閉じるまでの残り時間");
-        sb.Append("\n/ready - 準備OK(もう一度で取り消し)。ホストも含めて全員そろうと自動で開始");
-        sb.Append("\n/rename <名前> - ロビーで自分の名前を変える");
-        sb.Append("\n/add <役職名> - 指定闇鍋で好きな役職を入れる(ロビーのみ)");
-        sb.Append("\n/vote ・ /vt <番号> - ロビー投票に投票する");
-        sb.Append("\n/rc <陣営> - 自分の役職図鑑(引いたことのある役職)。陣営は省略可(ロビーのみ)");
-        sb.Append("\n/award ・ /aw - 自分の称号");
-        sb.Append("\n/stats ・ /st - 自分の統計(試合数・勝率・キル数など)");
-        sb.Append("\n/teamstats ・ /ts - 陣営ごとの勝率(人数別)");
-        sb.Append("\n/hp <陣営> - 次の試合でその陣営(I・M・C・N)が少しだけ当たりやすくなる(ロビーのみ)");
-        sb.Append("\n\n<color=#ffd84d>陣営で絞り込み</color>: /n ・ /n r ・ /a r ・ /h n の後ろに");
-        sb.Append("\n I(インポスター) M(マッド) C(クルー) N(ニュートラル) U(コンビ) A(属性)");
-        sb.Append("\n(例) /n r i ・ /a r c ・ /h n c");
-        sb.Append("\n\n先頭に /cmd を付けると、打った文が他の人に見えません");
-        if (Modules.Moderator.IsModerator(GetPlayerById(playerId))) sb.Append(Modules.Moderator.HelpText());
-
-        SendMessageAutoSplit(sb.ToString(), true, sendTo: playerId);
-    }
+    /// <summary>コマンドの一覧(本人にだけ送る)。中身は Modules/HelpText.cs</summary>
+    public static void ShowHelp(string topic = "") => Modules.HelpText.Show(PlayerControl.LocalPlayer, topic);
+    public static void ShowPlayerHelp(byte playerId, string topic = "") => Modules.HelpText.Show(GetPlayerById(playerId), topic);
 
     private static void SendMessageAutoSplitAndClearSB(byte PlayerId, StringBuilder sb, string title = "", string formatTag = "")
     {
@@ -1386,6 +1286,8 @@ public static class Utils
         const int MAX_LINES = 13;
         // 1行が長すぎると下の分割では切れず、1パケットの上限(1200バイト)を超えちゃうようなので
         const int MAX_LINE_BYTES = 900;
+        // 長すぎる文は、ゲームが前の方を削って表示する。1 行だけで長い時も、見出しと合わせて MAX_LENGTH に収まるように切る
+        const int MAX_LINE_CHARS = 220;
         const string FORMAT_TAG_START = "<align=left><color=#ffffff>";
 
         string titleText = (title == "") ? $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>" : title;
@@ -1411,7 +1313,7 @@ public static class Utils
         var lines = new List<string>();
         foreach (var line in text.Split("\n"))
         {
-            lines.AddRange(SplitLineByBytes(line, MAX_LINE_BYTES));
+            lines.AddRange(SplitLineByBytes(line, MAX_LINE_BYTES, MAX_LINE_CHARS));
         }
         var chunk = new List<string>();
 
@@ -1495,10 +1397,10 @@ public static class Utils
             }
         }
     }
-    private static List<string> SplitLineByBytes(string line, int maxBytes)
+    private static List<string> SplitLineByBytes(string line, int maxBytes, int maxChars)
     {
         var result = new List<string>();
-        if (string.IsNullOrEmpty(line) || Encoding.UTF8.GetByteCount(line) <= maxBytes)
+        if (string.IsNullOrEmpty(line) || (line.Length <= maxChars && Encoding.UTF8.GetByteCount(line) <= maxBytes))
         {
             result.Add(line);
             return result;
@@ -1514,7 +1416,7 @@ public static class Utils
             var pieceBytes = Encoding.UTF8.GetByteCount(piece);
 
             if (line[i] == '<') inTag = true;
-            if (!inTag && sb.Length > 0 && bytes + pieceBytes > maxBytes)
+            if (!inTag && sb.Length > 0 && (bytes + pieceBytes > maxBytes || sb.Length >= maxChars))
             {
                 result.Add(sb.ToString());
                 sb.Clear();
@@ -1616,7 +1518,7 @@ public static class Utils
     public static PlayerControl GetPlayerById(int playerId) => GetPlayerById((byte)playerId);
     public static PlayerControl GetPlayerById(byte playerId)
     {
-        if (cachedPlayers.TryGetValue(playerId, out var cachedPlayer) && cachedPlayer != null)
+        if (cachedPlayers.TryGetValue(playerId, out var cachedPlayer) && cachedPlayer != null && cachedPlayer.PlayerId == playerId)
         {
             return cachedPlayer;
         }

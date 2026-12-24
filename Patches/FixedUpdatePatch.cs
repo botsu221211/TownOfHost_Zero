@@ -88,6 +88,7 @@ namespace TownOfHostY
 
                     if (GameStates.IsInGame && player.AmOwner)
                         DisableDevice.FixedUpdate();
+                    if (player.AmOwner) Modules.Christmas.CheckTouchBomb();
 
                     if (__instance.AmOwner)
                     {

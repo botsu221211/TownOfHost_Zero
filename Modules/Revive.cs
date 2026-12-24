@@ -179,6 +179,8 @@ public static class Revive
             catch (System.Exception ex) { Logger.Exception(ex, nameof(Revive)); }
         }
 
+        if (pc.GetRoleClass() is Roles.Crewmate.Crown crown) crown.OnRevived();
+
         // 残った死体はホストの画面で消す(死体を探す役職・矢印に拾われないように)。ほかの人の画面には残る
         try
         {

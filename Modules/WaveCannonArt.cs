@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -8,61 +6,71 @@ namespace TownOfHostY.Modules;
 
 /// <summary>
 /// 波動砲の砲台の絵 (SuperNewRoles の波動砲に寄せる)。ダミー (CustomNetObject) の名前の文字で描く。
-/// タイヤ 3 つ・台形の車体・四角の砲塔 (撃つ方に出っ張り)・ハッチだけのシンプルな形。車体は撃つ人の体の色 (明るい面を 1 つ入れる)。
+/// タイヤ 3 つ・台形の車体・四角の砲塔 (撃つ方に出っ張り)・ハッチだけのシンプルな形。車体は撃つ人の体の色 (明るい斜めの帯を入れる)。
 /// ほかに、ビームの出口に水色の丸を名前の文字で描く
 /// </summary>
 public static class WaveCannonArt
 {
-    private const string Clear = "#00000000";
-
     private static string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
+
+    /// <summary>絵の横の幅・上下の透明な文字の高さ (em。大きい文字の行の高さがはみ出さない大きさ)</summary>
+    private const float LineWidth = 16f, PadReach = 14f;
+    /// <summary>
+    /// 砲台の部品 (右向き・奥から順)。小さい■を並べると 1 個ずつに黒い縁が付いてドット絵に見えるので、大きい文字を少しだけ重ねる。
+    /// 位置と大きさは SuperNewRoles の砲台の絵から測った。x・y は文字の形の真ん中 (em。x は絵の真ん中が 0、y は砲身のあたりが 0)
+    /// </summary>
+    private static readonly (string g, char color, float size, float x, float y, float rotate)[] CannonParts =
+    {
+        ("▃", 'D', 4f, -3.9f, 4.4f, -62f),       // ハッチ (左上に開いたふた)
+        ("▃", 'G', 4f, 4.3f, 0.3f, 0f),          // 砲身
+        ("●　●", 'K', 4f, 0f, -5.1f, 0f),        // キャタピラ (両端の丸と、間の帯)
+        ("▂", 'K', 8f, 0f, -5.7f, 0f),
+        ("●　●　●", 'W', 2f, 0f, -5.7f, 0f),     // 車輪
+        ("▲", 'B', 8.3f, 2.2f, -1.42f, 0f),      // 車体の右半分・左半分 (とがった先は砲塔の後ろに隠れて、台形に見える)
+        ("▲", 'B', 8.3f, -2.2f, -1.42f, 0f),
+        ("▄", 'B', 8.8f, 0f, 0.3f, 0f),          // 砲塔
+        ("▂", 'L', 4.1f, -0.9f, 0.3f, -60f),     // 砲塔の斜めの帯
+        ("▂", 'L', 2.7f, 1f, -3.4f, -60f),       // 車体の斜めの帯 (左右の半分の継ぎ目を隠す)
+    };
 
     /// <summary>右向き (砲身が右) の砲台。left なら左右を反転する</summary>
     public static string Cannon(Color body, bool left)
     {
-        string B = Hex(body), D = Hex(Color.Lerp(body, Color.black, 0.35f));
-        const string G = "#d0d6de", T = "#1e1e1e";
-        // 1 行 = (文字, 色, 大きさ%, 持ち上げ em) の並び。行ごとに真ん中ぞろえなので、左右で形が違う行は反対側に透明な文字を置いてつり合わせる。
-        // 本家の比率に近づける: 砲塔の幅を 1 として、車体の上の辺 1.25・下の辺 1.75。大きさは 200% にそろえる (大きさを混ぜると行の位置がずれた)
-        var rows = new List<(string g, string c, int size, float up)[]>
+        string Paint(char c) => c switch
         {
-            // ハッチ: 砲塔の左上から、左へ傾いて立ち上がる細いふた (◥◣ で「＼」の形。上の段ほど左)
-            new[] { ("◥", D, 200, 0f), ("◣", D, 200, 0f), ("■", Clear, 200, 0f), ("■", Clear, 200, 0f), ("■", Clear, 200, 0f), ("■", Clear, 200, 0f) },
-            new[] { ("◥", D, 200, 0f), ("◣", D, 200, 0f), ("■", Clear, 200, 0f), ("■", Clear, 200, 0f) },
-            // 砲塔 (4 マス × 2 段)。上の段の下の端 = 砲塔の高さの真ん中に、撃つ方の短い出っ張り
-            new[] { ("■", Clear, 150, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", G, 150, 0f) },
-            new[] { ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f) },
-            // 車体: 上の辺 5 マス・下の辺 7 マスの台形と、その下のまっすぐな段
-            new[] { ("◢", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("◣", B, 200, 0f) },
-            new[] { ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f), ("■", B, 200, 0f) },
-            // タイヤ 3 つ (大きいので、行の間が狭いぶん下へ下げる)
-            new[] { ("●", T, 400, -0.25f), ("●", T, 400, -0.25f), ("●", T, 400, -0.25f) },
+            'B' => Hex(body),
+            'D' => Hex(Color.Lerp(body, Color.black, 0.35f)),
+            'L' => Hex(Color.Lerp(body, Color.white, 0.55f)),
+            'G' => "#ccd",
+            'W' => "#555",
+            _ => "#111",
         };
-        // 文字どうしを少し重ねて、縁どりのすき間を消し、1 枚の板に見えるようにする
-        var sb = new StringBuilder("<line-height=118%><cspace=-0.2em>");
-        for (var i = 0; i < rows.Count; i++)
+        var sb = new StringBuilder();
+        string curColor = null;
+        float curSize = -1f, curY = float.NaN, curRotate = 0f;
+        // 文字は <pos> と <voffset> で 1 つずつ置く。見た目の包みは 1000 バイトまでなので、変わった所だけ書く
+        void Put(string g, string color, float size, float x, float y, float rotate)
         {
-            IEnumerable<(string g, string c, int size, float up)> row = rows[i];
-            if (left) row = row.Reverse().Select(x => (Mirror(x.g), x.c, x.size, x.up));
-            string lastColor = null;
-            var lastSize = 0;
-            foreach (var (g, c, size, up) in row)
-            {
-                // 閉じタグは書かない (次のタグで上書きされる)。見た目の包みは 1000 バイトまでなので短くする
-                if (size != lastSize) { sb.Append("<size=").Append(size).Append("%>"); lastSize = size; }
-                if (c != lastColor) { sb.Append("<color=").Append(c).Append('>'); lastColor = c; }
-                if (up != 0f) sb.Append("<voffset=").Append(F(up)).Append("em>").Append(g).Append("</voffset>");
-                else sb.Append(g);
-            }
-            if (i + 1 < rows.Count) sb.Append('\n');
+            if (size != curSize) { sb.Append("<size=").Append(F(size * 100f)).Append("%>"); curSize = size; curY = float.NaN; }
+            sb.Append("<pos=").Append(NameArt.F((LineWidth / 2f + x) / size - g.Length / 2f)).Append("em>");
+            if (y != curY) { sb.Append("<voffset=").Append(NameArt.F(y / size - GlyphMid(g))).Append("em>"); curY = y; }
+            if (rotate != curRotate) { sb.Append(rotate == 0f ? "</rotate>" : $"<rotate={F(rotate)}>"); curRotate = rotate; }
+            if (color != curColor) { sb.Append('<').Append(color).Append('>'); curColor = color; }
+            sb.Append(g);
         }
-        return sb.Append("</cspace></line-height>").ToString();
+        // 上下に同じだけ離れた透明な文字を置いて、行の真ん中を動かさない (NameArt.Builder と同じ)
+        Put("■", "#0000", 1f, 0.5f - LineWidth / 2f, PadReach, 0f);
+        foreach (var (g, c, size, x, y, rotate) in CannonParts)
+            Put(g, Paint(c), size, left ? -x : x, y, left ? -rotate : rotate);
+        Put("■", "#0000", 1f, LineWidth / 2f - 0.5f, -PadReach, curRotate); // 見えないので回転は戻さなくてよい
+        return sb.ToString();
     }
 
-    private static string Mirror(string g) => g switch
+    /// <summary>文字の形の真ん中の高さ (下の線から。ゲームの日本語フォント Noto Sans JP で測った値)</summary>
+    private static float GlyphMid(string g) => g switch
     {
-        "◢" => "◣", "◣" => "◢", "◤" => "◥", "◥" => "◤",
-        _ => g,
+        "▂" => 0.005f, "▃" => 0.07f, "▄" => 0.13f, "▲" => 0.42f,
+        _ => 0.38f,
     };
 
     /// <summary>

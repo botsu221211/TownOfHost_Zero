@@ -54,7 +54,7 @@ public class Main : BasePlugin
     // ==========
     //Sorry for many Japanese comments.
     public const string PluginGuid = "com.botsu221211.townofhostzero";
-    public const string PluginVersion = "1.0.5";
+    public const string PluginVersion = "1.0.6";
     // サポートされている最低のAmongUsバージョン
     public static readonly string LowestSupportedVersion = "2026.9.29";
     // このバージョンのみで公開ルームを無効にする場合
@@ -226,6 +226,8 @@ public class Main : BasePlugin
                 {CustomRoles.AddBait, "#00f7ff"},
                 {CustomRoles.Refusing, "#61b26c"},
                 {CustomRoles.Revealer, "#e478ff"},
+                {CustomRoles.Crown, "#FFFBE3"},
+                {CustomRoles.Infinity, "#7ae0ff"},
 
                 {CustomRoles.Sunglasses, "#883fd1"},
                 {CustomRoles.Clumsy, "#696969"},
@@ -319,6 +321,7 @@ public enum CustomDeathReason
     Evaporation,
     Frozen,
     Burned, // 焼死 (エンバー)
+    Absorbed, // 収束 (特異点)
 
     Win,
     etc = -1
@@ -360,6 +363,7 @@ public enum CustomWinner
     Knockouter = CustomRoles.Knockouter,
     Archivist = CustomRoles.Archivist,
     Brawler = CustomRoles.Brawler,
+    Singularity = CustomRoles.Singularity,
 
     //CC
     RedL = CustomRoles.CCRedLeader,

@@ -35,6 +35,9 @@ public static class GuestCommands
         ("GuestCmdGuide", new[] { "/guide", "/はじめて", "/g" }),
         ("GuestCmdTeamStats", new[] { "/teamstats", "/陣営統計", "/ts" }),
         ("GuestCmdLobbyTag", new[] { "/oni", "/鬼ごっこ" }),
+        ("GuestCmdMe", new[] { "/me", "/成績" }),
+        ("GuestCmdRoleBalance", new[] { "/rb", "/rolebalance", "/バランス" }),
+        ("GuestCmdGhostList", new[] { "/gh", "/ghost", "/霊界" }),
     };
     private static readonly Dictionary<string, OptionItem> Options = new();
 

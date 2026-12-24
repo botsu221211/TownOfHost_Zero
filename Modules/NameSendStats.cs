@@ -24,7 +24,7 @@ public static class NameSendStats
         if (lastReport < 0f) { lastReport = now; return; }
         if (now - lastReport < 60f) return;
         if (GameStates.IsInGame)
-            Logger.Info($"この {now - lastReport:0} 秒: 名前の送信 {sent}回 / 同じなので送らなかった {skipped}回 / 名前の更新 {notify}回 ({System.Linq.Enumerable.Count(Main.AllPlayerControls)}人)", nameof(NameSendStats));
+            Logger.Info($"この {now - lastReport:0} 秒: 名前の送信 {sent}回 / 同じなので送らなかった {skipped}回 / 名前の更新 {notify}回 ({System.Linq.Enumerable.Count(Main.AllPlayerControls)}人・上限 {NameSender.CurrentRate:0}/秒)", nameof(NameSendStats));
         sent = skipped = notify = 0;
         lastReport = now;
     }

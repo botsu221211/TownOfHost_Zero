@@ -17,6 +17,7 @@ public static class DeathNotice
     {
         if (!AmongUsClient.Instance.AmHost || target == null || Option == null || !Option.GetBool()) return;
         if (target.PlayerId == PlayerControl.LocalPlayer.PlayerId || CustomNetObject.Is(target)) return;
+        if (target.GetClientId() == -1) return;
         var id = target.PlayerId;
         _ = new LateTask(() =>
         {
@@ -40,7 +41,7 @@ public static class DeathNotice
             var killer = Utils.GetPlayerById(killerId);
             var name = Main.AllPlayerNames.TryGetValue(killerId, out var n) ? n : killer?.Data?.PlayerName ?? "???";
             by = Utils.ColorString(Main.PlayerColors.TryGetValue(killerId, out var c) ? c : UnityEngine.Color.white, name);
-            if (killer != null && !Options.GhostCantSeeOtherRoles.GetBool())
+            if (killer != null && !Options.GhostCantSeeOtherRoles.GetBool() && !Roles.AddOns.Common.Infinity.HidesRolesFrom(Utils.GetPlayerById(id)))
                 by += $"　({Utils.ColorString(Utils.GetRoleColor(killer.GetCustomRole()), Utils.GetRoleName(killer.GetCustomRole()))})";
         }
         Utils.SendMessageAutoSplit($"理由: <color=#ffd84d>{reason}</color>\n倒した人: {by}", true, Title, id);

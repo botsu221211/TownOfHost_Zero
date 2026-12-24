@@ -312,7 +312,7 @@ public sealed class Zeus : RoleBase, IKiller, ISystemTypeUpdateHook
         var role = ChatCommands.FindRoleByName(name);
         if (role == null || role.Value.IsAddOn() || role.Value is CustomRoles.GM)
         {
-            Utils.SendMessageAutoSplit($"「{name}」という役職は見つかりませんでした。", true, Title, player.PlayerId);
+            Utils.SendMessageAutoSplit(ChatCommands.RoleNotFoundText(name, false), true, Title, player.PlayerId);
             return;
         }
         zeus.designated = role.Value;

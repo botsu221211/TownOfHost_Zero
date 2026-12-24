@@ -104,6 +104,7 @@ namespace TownOfHostY
                     if (__instance == null) return;
                     Modules.ReadyCheck.Tick(); // Zero: 準備OK のまだの人のお知らせ
                     Modules.LobbyTag.Tick(); // Zero: ロビー鬼ごっこ
+                    Modules.ModeNotice.Tick(); // Zero: モードを変えたら全員に知らせる
 
                     // Lobby code
                     if (DataManager.Settings.Gameplay.StreamerMode)

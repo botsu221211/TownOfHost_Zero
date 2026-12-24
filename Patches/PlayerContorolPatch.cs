@@ -29,7 +29,8 @@ class CheckProtectPatch
         if (!AmongUsClient.Instance.AmHost) return false;
         Logger.Info("CheckProtect発生: " + __instance.GetNameWithRole() + "=>" + target.GetNameWithRole(), "CheckProtect");
         if (__instance.Is(CustomRoles.Sheriff)
-            || __instance.Is(CustomRoles.SillySheriff))
+            || __instance.Is(CustomRoles.SillySheriff)
+            || __instance.Is(CustomRoles.MasterSheriff))
         {
             if (__instance.Data.IsDead)
             {
@@ -951,6 +952,7 @@ class CoEnterVentPatch
             bool canVent = (VentEnterTask.HaveTask(user) && ventTaskAllows) ||
                 (user.GetCustomRole().IsCCCatRoles() && CatchCat.CatPlayer.CanUseVent(user)) ||
                 user.Data.Role.Role == RoleTypes.Engineer ||
+                user.GetCustomRole().GetRoleTypes() == RoleTypes.Engineer || // ホストの画面ではクルーのままなので、MOD の役職でも見る
                 user.CanUseImpostorVentButton();
 
             if (!roleAllowsVent || !canVent)
@@ -980,6 +982,7 @@ class RpcEnterVentPatch
         bool canVent = (VentEnterTask.HaveTask(user) && ventTaskAllows) ||
             (user.GetCustomRole().IsCCCatRoles() && CatchCat.CatPlayer.CanUseVent(user)) ||
             user.Data.Role.Role == RoleTypes.Engineer ||
+                user.GetCustomRole().GetRoleTypes() == RoleTypes.Engineer || // ホストの画面ではクルーのままなので、MOD の役職でも見る
             user.CanUseImpostorVentButton();
 
         if (!roleAllowsVent || !canVent)

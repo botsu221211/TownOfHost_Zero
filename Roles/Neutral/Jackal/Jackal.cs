@@ -127,6 +127,13 @@ namespace TownOfHostY.Roles.Neutral
             // キルモードなら普通にキル
             if (canSidekickCount <= 0 || !sidekickMode) return;
 
+            if (target != null && JackalTeamSync.IsJackalCamp(target))
+            {
+                info.DoKill = false;
+                Logger.Info($"cantSidekickJackalCamp: {killer?.name}, target: {target?.name}", "Jackal");
+                return;
+            }
+
             // サイドキックモード: キルせずにサイドキックにする(作ったらキルモードに戻る)
             info.DoKill = false;
             SetSidekick(killer, target);

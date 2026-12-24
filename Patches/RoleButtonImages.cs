@@ -22,6 +22,7 @@ public static class RoleButtonImages
         // 画像は Resources/Button/ に置く(Cafuelatte さんが整理)
         [CustomRoles.Sheriff] = new[] { (Slot.Kill, "Button.SheriffKill.png") },
         [CustomRoles.SillySheriff] = new[] { (Slot.Kill, "Button.SheriffKill.png") },
+        [CustomRoles.MasterSheriff] = new[] { (Slot.Kill, "Button.SheriffKill.png") },
         [CustomRoles.Sniper] = new[] { (Slot.Ability, "Button.SniperAbility.png") },
         [CustomRoles.SerialKiller] = new[] { (Slot.Ability, "Button.SerialKillerAbility.png") },
         [CustomRoles.Charger] = new[] { (Slot.Kill, "Button.ChargerKill.png") },

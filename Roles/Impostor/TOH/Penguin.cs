@@ -65,8 +65,13 @@ class Penguin : RoleBase, IImpostor
 
     //拉致中にキルしそうになった相手の能力を使わせないための処置
     public bool IsKiller => AbductVictim == null;
+    // キルの方法が普通と違う役職にも、キルクールの設定を付ける (TOH_Zero)
+    private static OptionItem OptionKillCooldown;
+    public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
     public static void SetupOptionItem()
     {
+        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 30f, false)
+            .SetValueFormat(OptionFormat.Seconds);
         OptionAbductTimerLimit = FloatOptionItem.Create(RoleInfo, 11, OptionName.PenguinAbductTimerLimit, new(5f, 20f, 1f), 10f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionMeetingKill = BooleanOptionItem.Create(RoleInfo, 12, OptionName.PenguinMeetingKill, false, false);

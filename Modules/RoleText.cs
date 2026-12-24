@@ -22,9 +22,9 @@ public static class RoleText
             || seen.Is(CustomRoles.GM)
             || (Modules.GMSettings.IsGM(seer)
                 ? Modules.GMSettings.CanSeeRoles.GetBool()
-                : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool());
+                : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool() && !Infinity.HidesRolesFrom(seer));
         //オーバーライドによる表示ではサブロールは見えないようにする/上記場合のみ表示
-        var roleText = GetRoleNameText(seen.PlayerId, showSubRole: enabled);
+        var roleText = GetRoleNameText(seen.PlayerId, showSubRole: enabled && !TownOfHostY.Roles.Crewmate.Crown.HidesSubRolesFrom(seer, seen));
 
         //seen側による変更
         seen.GetRoleClass()?.OverrideDisplayRoleNameAsSeen(seer, isMeeting, ref enabled, ref roleText);
@@ -53,12 +53,12 @@ public static class RoleText
                 || seen.Is(CustomRoles.GM) // GMはtrue
                 || (Modules.GMSettings.IsGM(seer)
                     ? Modules.GMSettings.CanSeeRoles.GetBool() // GMは設定で決める
-                    : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool()); // 幽霊で役職見れるとき
+                    : Main.VisibleTasksCount && !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool() && !Infinity.HidesRolesFrom(seer)); // 幽霊で役職見れるとき
         }
 
         // 幽霊が陣営のみ見れる設定ならtrue
         enabled |= Main.VisibleTasksCount && !seer.IsAlive() && !Modules.GMSettings.IsGM(seer)
-            && Options.GhostCantSeeOtherRoles.GetBool() && Options.GhostCanSeeOtherTeams.GetBool();
+            && Options.GhostCantSeeOtherRoles.GetBool() && Options.GhostCanSeeOtherTeams.GetBool() && !Infinity.HidesRolesFrom(seer);
 
         return enabled ? Utils.GetTeamMark(seen.GetCustomRole(), 90) : "";
     }
@@ -243,6 +243,7 @@ public static class RoleText
                     case CustomRoles.AddBait: sb.Append(AddBait.SubRoleMark); break;
                     case CustomRoles.Refusing: sb.Append(Refusing.SubRoleMark); break;
                     case CustomRoles.Revealer: sb.Append(Revealer.SubRoleMark); break;
+                    case CustomRoles.Infinity: sb.Append(Infinity.SubRoleMark); break;
 
                     case CustomRoles.Sunglasses: sb.Append(Sunglasses.SubRoleMark); break;
                     case CustomRoles.Clumsy: sb.Append(Clumsy.SubRoleMark); break;

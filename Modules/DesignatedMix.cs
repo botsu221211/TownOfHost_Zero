@@ -37,9 +37,17 @@ public static class DesignatedMix
 
     private static int Limit => LimitPerPlayer?.GetInt() ?? 2;
 
+    public const string UndoLabel = "指定闇鍋";
+    /// <summary>設定画面の「元に戻す」で、始める前の設定に戻った時に呼ぶ</summary>
+    public static void OnUndone()
+    {
+        if (Active) TurnOff();
+    }
+
     /// <summary>オンにする。全役職・属性を 0% にして、全員に使い方を知らせる</summary>
     public static void TurnOn()
     {
+        ZeroSettingUI.RecordUndo(UndoLabel); // 「元に戻す」で、始める前の役職の設定に戻せるようにする
         Active = true;
         picks.Clear();
         pickerNames.Clear();
@@ -110,7 +118,7 @@ public static class DesignatedMix
         if (role == null || !Options.CustomRoleSpawnChances.TryGetValue(role.Value, out var spawn)
             || spawn.Tab == TabGroup.ModMainSettings || spawn.IsHiddenOn(Options.CurrentGameMode))
         {
-            Reply($"「{roleName.Trim()}」という役職が見つかりません。");
+            Reply(ChatCommands.RoleNotFoundText(roleName));
             return;
         }
         if (spawn.GetInt() > 0)

@@ -116,6 +116,27 @@ namespace TownOfHostY
                     Modules.PlayerStats.Show(PlayerControl.LocalPlayer);
                     break;
 
+                // 成績カード(/me)
+                case "/me":
+                case "/成績":
+                    canceled = true;
+                    Modules.PlayerStats.ShowCard(PlayerControl.LocalPlayer);
+                    break;
+
+                // 役職ごとの勝率(/rb)・死んだ人の役職早見(/gh)
+                case "/rb":
+                case "/rolebalance":
+                case "/バランス":
+                    canceled = true;
+                    Modules.RoleBalance.Show(PlayerControl.LocalPlayer, args.Length > 1 ? args[1] : "");
+                    break;
+                case "/gh":
+                case "/ghost":
+                case "/霊界":
+                    canceled = true;
+                    Modules.GhostList.Show(PlayerControl.LocalPlayer);
+                    break;
+
                 // 陣営ごとの勝率(/ts)
                 case "/teamstats":
                 case "/陣営統計":
@@ -234,6 +255,7 @@ namespace TownOfHostY
             {
                 case "/c":
                     SendPrivateMessage(player, args);
+                    WarnVisibleText(player, args, "/cmd c 色 内容", "<color=#ff9ad5>【秘匿メッセージ】</color>");
                     break;
 
                 case "/tc": case "/teamchat": case "/impchat":
@@ -243,9 +265,7 @@ namespace TownOfHostY
                     if (Modules.TeamChat.TryGetTeam(args[0], out var team))
                         Modules.TeamChat.Command(player, args, team);
                     // /cmd を付けずに打つと、文が全員のチャットに出てしまう (ホストでは止められない) ので本人に知らせる
-                    if (!zeroViaCmd && !player.AmOwner && args.Length > 1)
-                        Utils.SendMessageAutoSplit($"今の文は、ほかの人のチャットにも見えています。\n見せずに送るには「/cmd {args[0].TrimStart('/')} 内容」と打ってください。",
-                            true, Utils.ColorString(Palette.CrewmateBlue, "【陣営チャット】"), player.PlayerId);
+                    WarnVisibleText(player, args, $"/cmd {args[0].TrimStart('/')} 内容", Utils.ColorString(Palette.CrewmateBlue, "【陣営チャット】"));
                     break;
 
                 case "/timer":
@@ -292,6 +312,24 @@ namespace TownOfHostY
                 case "/統計":
                 case "/st":
                     Modules.PlayerStats.Show(player);
+                    break;
+
+                // 成績カード(/me)
+                case "/me":
+                case "/成績":
+                    Modules.PlayerStats.ShowCard(player);
+                    break;
+
+                // 役職ごとの勝率(/rb)・死んだ人の役職早見(/gh)
+                case "/rb":
+                case "/rolebalance":
+                case "/バランス":
+                    Modules.RoleBalance.Show(player, args.Length > 1 ? args[1] : "");
+                    break;
+                case "/gh":
+                case "/ghost":
+                case "/霊界":
+                    Modules.GhostList.Show(player);
                     break;
 
                 // 陣営ごとの勝率(/ts)
@@ -357,6 +395,79 @@ namespace TownOfHostY
                     return false;
             }
             return true;
+        }
+
+        /// <summary>/cmd を付けずに秘密の文を打った人に、全員に見えていることを知らせる</summary>
+        private static void WarnVisibleText(PlayerControl player, string[] args, string usage, string title)
+        {
+            if (zeroViaCmd || player.AmOwner || args.Length < 2) return;
+            Utils.SendMessageAutoSplit($"今の文は、ほかの人のチャットにも見えています。\n見せずに送るには「{usage}」と打ってください。", true, title, player.PlayerId);
+        }
+
+        private static void ReplyMyRoleLobby(PlayerControl player)
+            => SendPrivateSystemMessage(player, "/m は試合中だけ使えます。\n役職の説明は <color=yellow>/h r 役職名</color> で見られます。");
+        private static void ReplyAllRolesUsage(PlayerControl player)
+            => SendPrivateSystemMessage(player, "使い方: <color=yellow>/a r</color> で全部の役職\n<color=yellow>/a r i</color> のように陣営(I M C N U A)で絞り込めます。");
+
+        /// <summary>打ち間違いの時に候補に出すコマンド (よく使うものだけ)</summary>
+        private static readonly string[] SuggestCommands =
+        {
+            "/help", "/now", "/myrole", "/lastresult", "/killlog", "/template", "/voice", "/killflash", "/guide", "/card",
+            "/ready", "/timer", "/rename", "/add", "/vote", "/award", "/stats", "/teamstats", "/hope", "/zeus", "/colist", "/ghost", "/rb",
+        };
+
+        /// <summary>知らないコマンドを打った人にだけ知らせる。「/ω\」のような顔文字には返事をしない</summary>
+        private static void ReplyUnknownCommand(PlayerControl player, string cmd)
+        {
+            if (player == null || cmd == null || !Regex.IsMatch(cmd, @"^/[a-zA-Zぁ-んァ-ヶー一-龠]{1,20}$")) return;
+            var key = cmd.ToLowerInvariant();
+            var near = SuggestCommands.Select(c => (c, d: EditDistance(key, c))).Where(x => x.d <= (key.Length <= 4 ? 1 : 2))
+                .OrderBy(x => x.d).Select(x => x.c).Take(2).ToArray();
+            SendPrivateSystemMessage(player, $"使えるコマンドに {cmd} はありません。"
+                + (near.Length > 0 ? $"\nもしかして: <color=yellow>{string.Join(" ・ ", near)}</color>" : "")
+                + "\n<color=yellow>/h</color> でコマンドの一覧が見られます。");
+        }
+
+        /// <summary>役職が見つからない時の文。名前が近い役職があれば 3 つまで出す(addons=false なら属性は出さない)</summary>
+        public static string RoleNotFoundText(string input, bool addons = true)
+        {
+            input = (input ?? "").Trim().Replace("<", "＜").Replace(">", "＞");
+            if (input.Length > 20) input = input[..20] + "…";
+            var text = $"「{input}」という役職が見つかりません。";
+            var key = RoleNameKey(input);
+            if (key.Length < 2) return text;
+            InitRoleCommands();
+            var near = new List<(string name, int score)>();
+            foreach (var r in roleCommands.Keys)
+            {
+                if ((int)r < 0 || Modules.JokeRoles.IsRetired(r) || (!addons && r.IsAddOn())) continue;
+                var name = Utils.GetRoleName(r).RemoveHtmlTags();
+                var k = RoleNameKey(name);
+                if (k == "") continue;
+                // 名前の一部だけ打った時は一番近い扱い。それ以外は、打ち間違いが 3 文字に 1 つまで
+                int score = k.Contains(key) ? 0 : EditDistance(key, k);
+                if (score <= System.Math.Max(1, key.Length / 3)) near.Add((name, score));
+            }
+            var names = near.OrderBy(x => x.score).ThenBy(x => x.name.Length).Select(x => x.name).Distinct().Take(3).ToArray();
+            return names.Length == 0 ? text : $"{text}\nもしかして: <color=yellow>{string.Join(" ・ ", names)}</color>";
+        }
+
+        /// <summary>何文字直せば同じになるか(足す・消す・変える)</summary>
+        private static int EditDistance(string a, string b)
+        {
+            var row = Enumerable.Range(0, b.Length + 1).ToArray();
+            for (int i = 1; i <= a.Length; i++)
+            {
+                int diag = row[0];
+                row[0] = i;
+                for (int j = 1; j <= b.Length; j++)
+                {
+                    int up = row[j];
+                    row[j] = System.Math.Min(System.Math.Min(row[j] + 1, row[j - 1] + 1), diag + (a[i - 1] == b[j - 1] ? 0 : 1));
+                    diag = up;
+                }
+            }
+            return row[b.Length];
         }
 
         /// <summary>

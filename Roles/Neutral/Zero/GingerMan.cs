@@ -211,6 +211,11 @@ namespace TownOfHostY.Roles.Neutral
         public override void OverrideDisplayRoleNameAsSeen(PlayerControl seer, bool isMeeting, ref bool enabled, ref string roleText)
         {
             if (Is(seer)) return;
+            if (seer != null && !seer.IsAlive())
+            {
+                enabled = true;
+                return;
+            }
             enabled = PublicedPlayers.Contains(seer?.PlayerId ?? 255);
         }
     }

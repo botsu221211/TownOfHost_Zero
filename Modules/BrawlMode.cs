@@ -10,8 +10,8 @@ namespace TownOfHostY.Modules;
 
 /// <summary>
 /// 大乱闘モード (TOH_Zero)。全員が「乱闘者」(全員をキルできる) になって戦う。会議は開けない・サボタージュはできない
-/// ・設定で、ノックアウター・波動砲・執行官・タンク・ブーメラン使い・ロケットランチャーも混ぜられる (乱闘者と合わせて、全員にランダムに配る)。
-///   どの役職の攻撃でも、倒された時は同じ (ストックが 1 減って生き返る)。波動砲・タンク・ブーメラン使い・ロケットランチャーはインポスターなので、1 試合に 1 人まで
+/// ・役職は、ふだんの役職の欄(インポスター・クルーなど)の設定どおりに配る。ただのクルーメイト・インポスターになる人と、配られなかった人は乱闘者
+///   どの役職の攻撃でも、倒された時は同じ (ストックが 1 減って生き返る)。インポスター陣営どうしは攻撃し合えないので、インポスター陣営は 1 試合に 1 人まで (2 人目からは乱闘者)
 /// ・キルされても本当には死なず、ランダムな湧き地点へ飛ばされて生き返る (死体は残らない)。生き返った直後は少しの間キルされない
 /// ・ストック制: ストック (残機) はキルされるたびに 1 減り、0 になると本当に死ぬ。最後の 1 人が勝ち
 ///   決めた秒数が過ぎると、生きている全員に、ほかの生きている人への矢印が出る
@@ -24,17 +24,6 @@ public static class BrawlMode
 
     /******** 設定 ********/
     private static OptionItem OptActive, OptRule, OptTimeLimit, OptStock, OptArrowTime, OptKillCooldown, OptInvincible;
-    /// <summary>乱闘者と一緒に配る役職 (設定)</summary>
-    private static readonly (CustomRoles role, string name)[] MixRoles =
-    {
-        (CustomRoles.Knockouter, "BrawlMixKnockouter"),
-        (CustomRoles.WaveCannon, "BrawlMixWaveCannon"),
-        (CustomRoles.Enforcer, "BrawlMixEnforcer"),
-        (CustomRoles.Tank, "BrawlMixTank"),
-        (CustomRoles.Boomerang, "BrawlMixBoomerang"),
-        (CustomRoles.RocketLauncher, "BrawlMixRocketLauncher"),
-    };
-    private static readonly OptionItem[] OptMix = new OptionItem[MixRoles.Length];
     private static readonly string[] Rules = { "BrawlRuleStock", "BrawlRuleTime" };
 
     /// <summary>大乱闘モードの細かい設定 (大乱闘モードがオンの時だけ MOD の設定に出す)</summary>
@@ -63,8 +52,7 @@ public static class BrawlMode
             .SetValueFormat(OptionFormat.Seconds));
         OptInvincible = Detail(FloatOptionItem.Create(id + 6, "BrawlInvincible", new(0f, 10f, 0.5f), 3f, TabGroup.ModMainSettings, false)
             .SetValueFormat(OptionFormat.Seconds));
-        for (int i = 0; i < MixRoles.Length; i++)
-            OptMix[i] = Detail(BooleanOptionItem.Create(id + 7 + i, MixRoles[i].name, false, TabGroup.ModMainSettings, false));
+        // id + 7 〜 id + 12 は、前の「〇〇も混ぜる」の設定で使っていた (使わない)
     }
 
     /// <summary>設定を隠すか (大乱闘モードがオフの時の細かい設定)。OptionItem.IsHiddenOn から呼ぶ</summary>
@@ -109,22 +97,28 @@ public static class BrawlMode
     private static int RemainingSeconds => Mathf.Max(0, Mathf.CeilToInt((OptTimeLimit?.GetFloat() ?? 180f) - Elapsed));
 
     /******** 配役 ********/
-    /// <summary>配る役職を決める: 乱闘者と、設定で混ぜた役職からランダム (属性は無し)</summary>
+    /// <summary>配る役職を決める: 役職の欄の設定で選ばれた役職はそのまま、ただのクルーメイト・インポスターと配られなかった人は乱闘者 (属性は無し)</summary>
     public static void OverrideAssignRoles(List<CustomRoles> list)
     {
         if (!Active) return;
-        list.Clear();
-        var pool = new List<CustomRoles> { CustomRoles.Brawler };
-        for (int i = 0; i < MixRoles.Length; i++)
-            if (OptMix[i]?.GetBool() == true) pool.Add(MixRoles[i].role);
-        var rand = IRandom.Instance;
-        for (int i = 0; i < Main.AllPlayerControls.Count(); i++)
+        var picked = new List<CustomRoles>();
+        bool hasImpostor = false;
+        foreach (var role in list)
         {
-            var role = pool[rand.Next(pool.Count)];
-            list.Add(role);
-            // インポスター (波動砲・タンク・ブーメラン使い) どうしは攻撃し合えないので、1 人まで
-            if (role.GetCustomRoleTypes() == CustomRoleTypes.Impostor) pool.RemoveAll(r => r.GetCustomRoleTypes() == CustomRoleTypes.Impostor);
+            if (role > CustomRoles.StartAddon || role is CustomRoles.Crewmate or CustomRoles.Impostor or CustomRoles.NotAssigned) continue;
+            // インポスター陣営どうしは攻撃し合えないので、1 人まで
+            if (role.GetCustomRoleTypes() == CustomRoleTypes.Impostor)
+            {
+                if (hasImpostor || RoleCollection.TeamOf(role) == TabGroup.UnitRoles) continue; // コンビのインポスターは、片方だけになるので配らない
+                hasImpostor = true;
+            }
+            picked.Add(role);
         }
+        int players = Main.AllPlayerControls.Count();
+        if (picked.Count > players) picked.RemoveRange(players, picked.Count - players);
+        while (picked.Count < players) picked.Add(CustomRoles.Brawler);
+        list.Clear();
+        list.AddRange(picked);
         Logger.Info($"大乱闘モード: {string.Join(",", list.GroupBy(r => r).Select(g => $"{g.Key}×{g.Count()}"))} ({(IsStock ? "ストック制" : "タイム制")})", "BrawlMode");
     }
 

@@ -119,7 +119,9 @@ public static class RoleCollection
     /// <summary>その人の図鑑のキー(フレンドコード。無ければ PUID。どちらも無ければ登録しない)</summary>
     public static string KeyOf(PlayerControl pc)
     {
-        var client = pc?.GetClient();
+        if (pc == null) return null;
+        // 番号(PlayerId)は抜けた人から次の人に使い回されるので、まず本人そのもので探す
+        var client = AmongUsClient.Instance.allClients.ToArray().FirstOrDefault(c => c != null && c.Character != null && c.Character == pc) ?? pc.GetClient();
         var fc = client?.FriendCode;
         if (!string.IsNullOrWhiteSpace(fc)) return "FC:" + fc.Trim().Replace(':', '#').ToUpperInvariant();
         var puid = client?.ProductUserId;
@@ -135,8 +137,27 @@ public static class RoleCollection
     public static string PlainName(PlayerControl pc)
     {
         if (pc == null) return "";
+        // AllPlayerNames は前の試合の「番号 → 名前」。ロビーでは番号が別の人のものになっているので使わない
+        if (GameStates.IsLobby)
+        {
+            if (!pc.AmOwner) return Moderator.PlainName(pc);
+            return string.IsNullOrEmpty(Main.nickName) ? AmongUs.Data.DataManager.player.Customization.Name : Main.nickName; // ホストの名前には部屋の表示が付いている
+        }
         if (Main.AllPlayerNames != null && Main.AllPlayerNames.TryGetValue(pc.PlayerId, out var n) && !string.IsNullOrEmpty(n)) return n;
         return pc.Data?.PlayerName ?? "";
+    }
+
+    /// <summary>
+    /// 送る順番を待っている個人あてのメッセージを捨てる (番号を引き継いだ別の人に届かないように)。
+    /// id を指定しなければ全員分 (試合の後にロビーに戻ると、番号が振り直されるため)
+    /// </summary>
+    public static void DropPrivateMessages(byte id = byte.MaxValue)
+    {
+        for (int i = Main.MessagesToSend.Count - 1; i >= 0; i--)
+        {
+            var to = Main.MessagesToSend[i].Item2;
+            if (to != byte.MaxValue && (id == byte.MaxValue || to == id)) Main.MessagesToSend.RemoveAt(i);
+        }
     }
 
     /******** 図鑑に載る役職 ********/
@@ -153,7 +174,7 @@ public static class RoleCollection
 
     private static Dictionary<CustomRoles, TabGroup> unitMembers;
     /// <summary>役職の陣営(/rc の絞り込みと見出し用)。コンビの役職(シグナル・コーリングなど)はコンビ</summary>
-    private static TabGroup TeamOf(CustomRoles role)
+    internal static TabGroup TeamOf(CustomRoles role)
     {
         if (unitMembers == null)
         {
@@ -180,6 +201,21 @@ public static class RoleCollection
         (TabGroup.UnitRoles, "コンビ", "#ffffff"),
     };
 
+    /// <summary>役職を 4 つずつ改行して並べる。色は変わった時だけ付ける (1 行が長いと、ゲームが前の方を削ってしまう)</summary>
+    private static string RoleLines(List<CustomRoles> roles) => string.Join("\n", roles.Chunk(4).Select(row =>
+    {
+        var sb = new StringBuilder();
+        string last = null;
+        foreach (var role in row)
+        {
+            if (sb.Length > 0) sb.Append(" ・ ");
+            var color = UnityEngine.ColorUtility.ToHtmlStringRGB(Utils.GetRoleColor(role));
+            if (color != last) sb.Append(last == null ? "" : "</color>").Append($"<color=#{color}>");
+            last = color;
+            sb.Append(Utils.GetRoleName(role));
+        }
+        return sb.Append("</color>").ToString();
+    }));
     private static string ColoredRole(CustomRoles role) => Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role));
     private static string CountText(int count)
         => $"<color={(count % 100 == 0 ? HundredColor : NumberColor)}>{count}</color>";
@@ -296,6 +332,15 @@ public static class RoleCollection
 
     /******** /rc ********/
 
+    /// <summary>その人の図鑑の数 (/me 用)</summary>
+    public static (int got, int total) CountOf(PlayerControl pc)
+    {
+        EnsureLoaded();
+        var key = KeyOf(pc);
+        var got = key != null && entries.TryGetValue(key, out var e) ? e.Roles.Count(r => AllRoles.Contains(r)) : 0;
+        return (got, AllRoles.Count);
+    }
+
     /// <summary>/rc [陣営]: 自分が引いた役職の一覧(ロビーのみ・本人にだけ)</summary>
     public static void Show(PlayerControl player, string filterArg)
     {
@@ -330,7 +375,7 @@ public static class RoleCollection
             var total = AllRoles.Count(r => TeamOf(r) == tab);
             var got = mine.Where(r => TeamOf(r) == tab).OrderBy(r => r.ToString()).ToList();
             sb.Append($"\n\n<color={color}>■ {name}</color>　{got.Count}/{total}");
-            sb.Append(got.Count == 0 ? "\n(まだありません)" : "\n" + string.Join(" ・ ", got.Select(ColoredRole)));
+            sb.Append(got.Count == 0 ? "\n(まだありません)" : "\n" + RoleLines(got));
         }
         if (key == null) sb.Append("\n\n<color=#ff8080>フレンドコードが取れないため、図鑑に登録できません。</color>");
         Utils.SendMessageAutoSplit(sb.ToString(), true, Title, player.PlayerId);

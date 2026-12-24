@@ -254,6 +254,7 @@ public sealed class GrudgeSheriff : RoleBase
     {
         KillWaitPlayerSelect = null;
         KillWaitPlayer = null;
+        IsCoolTimeOn = true; // 選んでいる途中で会議になっても、クールが 0 のまま残らないように
     }
 
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)

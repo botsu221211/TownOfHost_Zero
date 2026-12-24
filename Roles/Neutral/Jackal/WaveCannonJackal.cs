@@ -143,6 +143,13 @@ public sealed class WaveCannonJackal : RoleBase, IKiller, ISchrodingerCatOwner
         }
         if (canSidekickCount <= 0 || !sidekickMode) return;
 
+        if (target != null && JackalTeamSync.IsJackalCamp(target))
+        {
+            info.DoKill = false;
+            Logger.Info($"cantSidekickJackalCamp: {Player.GetNameWithRole()} : {target.GetNameWithRole()}", nameof(WaveCannonJackal));
+            return;
+        }
+
         // サイドキックモード: キルせずにサイドキックにする(作ったらキルモードに戻る)
         info.DoKill = false;
         canSidekickCount--;

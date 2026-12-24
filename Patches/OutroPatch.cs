@@ -113,6 +113,8 @@ class EndGamePatch
             }
             // 統計(参加者ごとの戦績)を数える
             Modules.PlayerStats.OnGameEnd();
+            // 試合のハイライト(ロビーに戻った後に全員に出す)
+            Modules.MatchHighlights.OnGameEnd();
             // 陣営ごとの勝率を数える
             Modules.TeamStats.OnGameEnd();
             // /report で付ける「直前の試合のログ」の終わりを覚える

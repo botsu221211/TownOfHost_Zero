@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using TownOfHostY.Roles.Core;
 using TownOfHostY.Templates;
@@ -6,7 +8,7 @@ using UnityEngine;
 namespace TownOfHostY;
 
 /// <summary>
-/// 役職の一覧の検索 (TOH_Zero)。「検索」の箱を押してから文字を打つと、名前・読みに合う役職だけを出す
+/// 役職の一覧・MODの設定の検索 (TOH_Zero)。「検索」の箱を押してから文字を打つと、名前・読みに合う役職だけを出す
 /// Enter で打ち終わり (絞り込みはそのまま)、Esc で検索を消す。タブを変えると消える
 /// </summary>
 public static partial class ZeroSettingUI
@@ -56,6 +58,37 @@ public static partial class ZeroSettingUI
         return NormalizeForSearch(Utils.GetRoleName(role)).Contains(q)
             || NormalizeForSearch(RoleTableUI.ReadingOf(role)).Contains(q)
             || role.ToString().ToLowerInvariant().Contains(q);
+    }
+
+    private static bool NameMatches(OptionItem option)
+        => NormalizeForSearch(option.GetName().RemoveHtmlTags()).Contains(NormalizeForSearch(searchQuery));
+    private static bool SubtreeMatches(OptionItem option) => NameMatches(option) || option.Children.Any(SubtreeMatches);
+
+    /// <summary>MODの設定: 名前に合う設定と、その親・中の設定だけを残す。見出しの名前が合えば、その見出しの中は全部残す</summary>
+    private static void KeepOnlyMatched()
+    {
+        var kept = new List<Entry>();
+        Entry pendingHeader = null;
+        bool headerMatches = false;
+        foreach (var e in entries)
+        {
+            if (e.Kind == EntryKind.Header)
+            {
+                if (e.Depth > 0) continue;
+                pendingHeader = e;
+                headerMatches = e.Option is TextOptionItem ? NameMatches(e.Option)
+                    : NormalizeForSearch(e.Option.IsHeaderName ?? "").Contains(NormalizeForSearch(searchQuery));
+                continue;
+            }
+            bool match = headerMatches || SubtreeMatches(e.Option);
+            for (var p = e.Option.Parent; !match && p != null; p = p.Parent) match = NameMatches(p);
+            if (!match) continue;
+            if (pendingHeader != null) kept.Add(pendingHeader);
+            pendingHeader = null;
+            kept.Add(e);
+        }
+        entries.Clear();
+        entries.AddRange(kept);
     }
 
     private static void DrawSearchLabel()

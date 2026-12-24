@@ -658,7 +658,8 @@ static class ExtendedPlayerControl
         return
             player.GetCustomRole() is
             CustomRoles.Sheriff or
-            CustomRoles.SillySheriff;
+            CustomRoles.SillySheriff or
+            CustomRoles.MasterSheriff;
     }
     public static bool KnowDeathReason(this PlayerControl seer, PlayerControl seen)
     {
@@ -673,7 +674,7 @@ static class ExtendedPlayerControl
             return Modules.GMSettings.CanSeeDeathReason.GetBool();
         }
         // seerが死亡済で，霊界から死因が見える設定がON
-        if (!seer.IsAlive() && Options.GhostCanSeeDeathReason.GetBool())
+        if (!seer.IsAlive() && Options.GhostCanSeeDeathReason.GetBool() && (seer == seen || !Roles.AddOns.Common.Infinity.HidesRolesFrom(seer)))
         {
             return true;
         }

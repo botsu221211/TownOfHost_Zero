@@ -27,6 +27,10 @@ public static class JokeRoles
         CustomRoles.MadSelfBomber,
         CustomRoles.Dynamiter,
         CustomRoles.Explode,
+        CustomRoles.Infinity,
+        CustomRoles.Singularity,
+        CustomRoles.GoldStar,
+        CustomRoles.MasterSheriff,
     };
 
     /// <summary>

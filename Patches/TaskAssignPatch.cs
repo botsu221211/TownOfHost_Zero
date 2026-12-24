@@ -135,11 +135,15 @@ namespace TownOfHostY
             if (pc.Is(CustomRoles.VentManager) || pc.Is(CustomRoles.FoxSpirit))
             {
                 TasksList.Clear();
-                ShortTasks.Clear();
 
+                // ベント掃除が無いマップ(ファングルなど)では、普通のショートタスクを配る
+                // (候補を空にすると本体がエラーになり、その人のタスクが 0 個になる)
                 var ventTask = ShipStatus.Instance.ShortTasks.FirstOrDefault(task => task.TaskType == TaskTypes.VentCleaning);
                 if (ventTask != null)
-                    ShortTasks.Add(ventTask);              
+                {
+                    ShortTasks.Clear();
+                    ShortTasks.Add(ventTask);
+                }              
             }
 
             ShipStatus.Instance.AddTasksFromList(

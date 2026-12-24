@@ -63,7 +63,7 @@ public static partial class ZeroSettingUI
         ChaosAddonIndex => "<b>属性入り闇鍋</b>\n\nすべての役職と属性を 出現率100%・最大1人 にします。\n\n<color=#8ccfff>押すと確認が出ます。</color>",
         ZeroChaosIndex => "<b>Zero闇鍋</b>\n\nTOH_Zero で追加した役職だけを 100%・最大1人 にして、ほかはすべて 0% にします。\n\n<color=#8ccfff>押すと確認が出ます。</color>",
         JokeChaosIndex => "<b>ネタ役闇鍋</b>\n\nネタ役だけを 100%・最大1人 にして、ほかはすべて 0% にします(ネタ役は表示になります)。\n\n<color=#8ccfff>押すと確認が出ます。</color>",
-        DesignatedMixIndex => "<b>指定闇鍋</b>\n\n役職を全部リセットして、全員が「/add 役職名」で好きな役職を入れられるようにします。\nもう一度押すと元に戻ります。",
+        DesignatedMixIndex => "<b>指定闇鍋</b>\n\n役職を全部リセットして、全員が「/add 役職名」で好きな役職を入れられるようにします。\nもう一度押すと終わります(入った役職は残ります)。\n始める前の役職には「元に戻す」で戻せます。",
         WerewolfIndex => "<b>人狼モード</b>\n\nタスクターンが無く、会議だけで進むモードです。会議が終わると夜に選ばれた人が死に、すぐ次の会議になります。\nインポスターは「自投票 → 投票」でキルする人を選びます。",
         BrawlIndex => "<b>大乱闘モード</b>\n\n全員が乱闘者になって戦うモードです。キルされてもランダムな場所で生き返り、会議はありません。\nルール(ストック制・タイム制)などの細かい設定は、オンにすると MOD の設定に出ます。\n人狼モードとは一緒に使えません。",
         JokeToggleIndex => "<b>ネタ役</b>\n\n表示の時だけ、ネタ役が設定に出て、闇鍋・属性入り闇鍋にも入ります。\n非表示だと出現しません。",
@@ -568,7 +568,7 @@ public static partial class ZeroSettingUI
         // 誤操作防止: 4秒以内にもう一度押したら実行
         if (ConfirmTwice($"run{index}"))
         {
-            // 指定闇鍋はオン/オフの状態も変わるので、元に戻すの対象にしない
+            // 指定闇鍋は、始める時に DesignatedMix.TurnOn が覚える
             if (index != DesignatedMixIndex) RecordUndo(actionLabels[index]);
             RunAction(index);
             UpdatePresetPanel();

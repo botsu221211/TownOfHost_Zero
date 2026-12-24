@@ -217,6 +217,13 @@ public static partial class ZeroSettingUI
         CustomRoles.MadFriedPotato,
         CustomRoles.SpeedStar,
         CustomRoles.MindReader,
+        CustomRoles.Crown,
+        CustomRoles.Sophia,
+        CustomRoles.Nun,
+        CustomRoles.FiveStar,
+        CustomRoles.PremiumStar,
+        CustomRoles.GoldStar, // ネタ役
+        CustomRoles.MasterSheriff, // ネタ役
         CustomRoles.GuardDog, // 人狼ジャッジメントより
         CustomRoles.Santa, // SuperNewRoles から移植
         CustomRoles.Rudolph, // クリスマス役職(1月からネタ役)
@@ -238,6 +245,7 @@ public static partial class ZeroSettingUI
         CustomRoles.DepriveLover,
         CustomRoles.Knockouter,
         CustomRoles.Demiage,
+        CustomRoles.Singularity,
         CustomRoles.Archivist,
         CustomRoles.SignalAndCalling,
         CustomRoles.NoLimiter, // ネタ役(非表示の時は入らない)
