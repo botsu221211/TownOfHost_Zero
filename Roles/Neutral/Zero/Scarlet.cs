@@ -295,7 +295,8 @@ public sealed class Scarlet : RoleBase, IKiller
             if (s.Player == null || !s.Player.IsAlive() || s.honmei == byte.MaxValue) continue;
             var partner = Utils.GetPlayerById(s.honmei);
             if (partner == null || !partner.IsAlive()) continue;
-            if (!CustomWinnerHolder.WinnerIds.Contains(s.honmei)) continue;
+            // ジャッカルなどの勝ちは、人ではなく役職(WinnerRoles)で入っている
+            if (!CustomWinnerHolder.WinnerIds.Contains(s.honmei) && !CustomWinnerHolder.WinnerRoles.Contains(partner.GetCustomRole())) continue;
             if (!CustomWinnerHolder.SetPriorityWinner(CustomWinner.Scarlet, OptionWinPriority.GetInt(), new[] { s.Player.PlayerId, s.honmei })) continue;
             Logger.Info($"本命 {partner.GetNameWithRole()} が勝ったので、スカーレットの勝利で上書き", nameof(Scarlet));
             any = true;

@@ -335,7 +335,7 @@ public static partial class ZeroSettingUI
                 if (option is TextOptionItem) continue;
             }
             // MODの設定は、閉じている見出しの中は出さない (数だけ数える)
-            bool hidden = !roleTab && !onlyChanged && header != null && !openedHeaders.Contains(header.Option.Id);
+            bool hidden = !roleTab && !onlyChanged && !Searching && header != null && !openedHeaders.Contains(header.Option.Id);
             int before = entries.Count;
             entries.Add(new Entry { Kind = EntryKind.Option, Option = option });
             AddChildren(option, 1, null);
@@ -343,6 +343,7 @@ public static partial class ZeroSettingUI
             if (hidden) entries.RemoveRange(before, entries.Count - before);
         }
         if (!roleTab && onlyChanged) KeepOnlyChanged();
+        if (!roleTab && Searching) KeepOnlyMatched();
         if (roleTab && roleSort != RoleSort.Standard) SortRoles();
     }
 
@@ -442,7 +443,7 @@ public static partial class ZeroSettingUI
         onlyOnButton.Label.text = filterOn ? $"<color=#7dffa8>● {filterName}</color>" : $"○ {filterName}";
         onlyOnButton.NormalSprite.color = filterOn ? SelectedColor : ButtonColor;
         PaintUndoButton(undoButton);
-        foldAllButton.Button.gameObject.SetActive(!roleTab && !onlyChanged);
+        foldAllButton.Button.gameObject.SetActive(!roleTab && !onlyChanged && !Searching);
         foldAllButton.Label.text = AnyHeaderOpen() ? "全部とじる" : "全部ひらく";
         tabCount.gameObject.SetActive(roleList);
         if (roleList)
@@ -450,7 +451,7 @@ public static partial class ZeroSettingUI
             var (on, total) = CountTab(tab);
             tabCount.text = $"オン <b>{on}</b><color=#8ccfff> / {total}</color>";
         }
-        SetActive(searchButton, roleList);
+        SetActive(searchButton, !detail);
         DrawSearchLabel();
         sortButton.Button.gameObject.SetActive(roleList);
         sortButton.Label.text = $"並び：<color={(roleSort == RoleSort.Standard ? "#ffffff" : "#ffd84d")}>{RoleSortNames[(int)roleSort]}</color>";
@@ -469,7 +470,8 @@ public static partial class ZeroSettingUI
             if (r.Entry != null) RenderRow(r, idx);
         }
         emptyText.gameObject.SetActive(entries.Count == 0);
-        emptyText.text = Searching && roleList ? $"「{searchQuery}」に合う役職はありません\n<size=80%>Esc で検索を消せます</size>"
+        emptyText.text = Searching && !roleTab ? $"「{searchQuery}」に合う設定はありません\n<size=80%>Esc で検索を消せます</size>"
+            : Searching && roleList ? $"「{searchQuery}」に合う役職はありません\n<size=80%>Esc で検索を消せます</size>"
             : onlyOn && roleList ? "オンの役職はありません\n<size=80%>「オンだけ」を押すと全部出ます</size>"
             : onlyChanged && !roleList ? "初期値から変えた設定はありません\n<size=80%>「変えたものだけ」を押すと全部出ます</size>" : "設定はありません";
 
@@ -643,7 +645,7 @@ public static partial class ZeroSettingUI
     }
 
 /// <summary>畳める見出しか (MODの設定の一番上の段で、中に設定がある見出し)</summary>
-    private static bool IsFoldable(Entry e) => shownTab == TabGroup.ModMainSettings && e.Kind == EntryKind.Header && e.Depth == 0 && e.Count > 0;
+    private static bool IsFoldable(Entry e) => shownTab == TabGroup.ModMainSettings && !Searching && e.Kind == EntryKind.Header && e.Depth == 0 && e.Count > 0;
 
     /// <summary>名前に乗せた時: 右に説明を出す</summary>
     private static void OnNameHovered(RowUI r)

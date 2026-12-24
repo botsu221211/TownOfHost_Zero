@@ -15,7 +15,7 @@ public sealed class Sophia : RoleBase
             CustomRoles.Sophia,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
-            (int)Options.offsetId.CrewY + 3001,
+            (int)Options.offsetId.CrewY + 3300,
             SetupOptionItem,
             "ソフィア",
             "#7fd6ff"

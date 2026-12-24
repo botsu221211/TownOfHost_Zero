@@ -23,11 +23,13 @@ public static class RoleCard
             Utils.SendMessageAutoSplit("やることカードは試合中に使えます。", true, Title, player.PlayerId);
             return;
         }
-        var role = player.GetCustomRole();
+        // 覚醒前の覚醒役職・自分をシェリフだと思っているバカシェリフには、/m と同じく本当の役職を見せない
+        var unaware = AwakeningRole.IsUnaware(player);
+        var role = AwakeningRole.ShownRole(player);
         var info = role.GetRoleInfo();
-        var rc = player.GetRoleClass();
+        var rc = unaware ? null : player.GetRoleClass();
         var sb = new StringBuilder();
-        sb.Append(Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role)));
+        sb.Append(Utils.ColorString(Utils.GetRoleColor(role), unaware ? AwakeningRole.UnawareName : Utils.GetRoleName(role)));
         if (HasString($"{role}Info")) sb.Append("　<size=80%>").Append(GetString($"{role}Info")).Append("</size>");
 
         sb.Append("\n\n<color=#7dffa8>■ 勝ち方</color>\n").Append(role.GetCustomRoleTypes() switch

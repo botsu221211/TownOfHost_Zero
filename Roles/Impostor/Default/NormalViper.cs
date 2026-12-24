@@ -35,8 +35,13 @@ public sealed class NormalViper : RoleBase, IImpostor
     private static float viperDissolveTime;
     public static float DissolveTime => OptionViperDissolveTime?.GetFloat() ?? 30f;
 
+    // キルの方法が普通と違う役職にも、キルクールの設定を付ける (TOH_Zero)
+    private static OptionItem OptionKillCooldown;
+    public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
     public static void SetupOptionItem()
     {
+        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 30f, false)
+            .SetValueFormat(OptionFormat.Seconds);
         OptionViperDissolveTime = FloatOptionItem.Create(RoleInfo, 3, OptionName.ViperDissolveTime, new(5f, 90f, 5f), 30f, false)
             .SetValueFormat(OptionFormat.Seconds);
     }

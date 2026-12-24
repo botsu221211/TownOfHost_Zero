@@ -51,6 +51,7 @@ public static class PlayerStats
     {
         OptEnabled = BooleanOptionItem.Create(id, "PlayerStatsEnabled", true, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.All);
+        MatchHighlights.SetupCustomOption(id + 1);
     }
     public static bool Enabled => OptEnabled?.GetBool() ?? true;
 
@@ -118,6 +119,7 @@ public static class PlayerStats
     /// <summary>役職が配られた直後に呼ぶ(ホスト)</summary>
     public static void OnRolesAssigned()
     {
+        ReplayLog.Start();
         keysThisGame.Clear();
         if (!AmongUsClient.Instance.AmHost) return;
         foreach (var pc in Main.AllPlayerControls)
@@ -171,6 +173,9 @@ public static class PlayerStats
                     : (Keys.CrewGames, Keys.CrewWins);
                 e[games]++;
                 if (win) e[wins]++;
+                // 役職ごと (/me の「一番勝てる役職」用)
+                e[RoleGamesKey(role)]++;
+                if (win) e[RoleWinsKey(role)]++;
 
                 int kills = state.GetKillCount(ExcludeSelfKill: true);
                 e[Keys.Kills] += kills;
@@ -240,6 +245,64 @@ public static class PlayerStats
         EnsureLoaded();
         var key = RoleCollection.KeyOf(pc);
         if (key != null && entries.TryGetValue(key, out var e)) GrantAwards(key, e);
+    }
+
+    /// <summary>役職ごとの試合数と勝った数 (全員分を足した物。/rb 用)</summary>
+    public static List<(CustomRoles role, int games, int wins)> RoleTotals()
+    {
+        EnsureLoaded();
+        return Enum.GetValues<CustomRoles>().Distinct()
+            .Select(r => (r, entries.Values.Sum(e => e[RoleGamesKey(r)]), entries.Values.Sum(e => e[RoleWinsKey(r)])))
+            .Where(x => x.Item2 > 0).ToList();
+    }
+
+    private static string RoleGamesKey(CustomRoles role) => $"r.{role}.g";
+    private static string RoleWinsKey(CustomRoles role) => $"r.{role}.w";
+
+    /******** /me ********/
+
+    /// <summary>一番勝てる役職を選ぶのに要る、その役職の最低試合数</summary>
+    private const int BestRoleMinGames = 3;
+
+    /// <summary>/me: 自分の成績カード (統計・一番勝てる役職・図鑑・称号を 1 枚で。本人にだけ)</summary>
+    public static void ShowCard(PlayerControl player)
+    {
+        if (!AmongUsClient.Instance.AmHost || player == null) return;
+        var key = RoleCollection.KeyOf(player);
+        if (key == null)
+        {
+            Utils.SendMessageAutoSplit("フレンドコードが取れないため、成績を記録できません。", true, Title, player.PlayerId);
+            return;
+        }
+        EnsureLoaded();
+        entries.TryGetValue(key, out var e);
+        const string Num = "#ffd84d";
+        string N(int v) => $"<color={Num}>{v}</color>";
+        var sb = new StringBuilder();
+        sb.Append($"<size=120%>{RoleCollection.PlainName(player)} さんの成績カード</size>");
+        if (!Enabled) sb.Append("\n(統計はオフになっています)");
+        else if (e == null || e[Keys.Games] == 0) sb.Append($"\nまだ試合の記録がありません ({MinPlayers}人以上の試合を終えると数え始めます)");
+        else
+        {
+            var rate = e[Keys.Wins] * 100.0 / e[Keys.Games];
+            sb.Append($"\n{N(e[Keys.Games])} 試合・{N(e[Keys.Wins])} 勝・勝率 <color={Num}>{rate:0}%</color>");
+            sb.Append($"\n最高 {N(e[Keys.BestStreak])} 連勝・キル {N(e[Keys.Kills])}・生き残り {N(e[Keys.Survived])}");
+            // 一番勝てる役職: 3 試合以上した役職の中で勝率が一番高いもの (同じなら試合の多い方)
+            var best = Enum.GetValues<CustomRoles>()
+                .Select(r => (r, g: e[RoleGamesKey(r)], w: e[RoleWinsKey(r)]))
+                .Where(x => x.g >= BestRoleMinGames)
+                .OrderByDescending(x => (double)x.w / x.g).ThenByDescending(x => x.g)
+                .FirstOrDefault();
+            sb.Append(best.g > 0
+                ? $"\n一番勝てる役職 … {Utils.ColorString(Utils.GetRoleColor(best.r), Utils.GetRoleName(best.r))} ({best.g} 試合 {best.w} 勝・{best.w * 100 / best.g}%)"
+                : $"\n一番勝てる役職 … まだ (同じ役職で {BestRoleMinGames} 試合以上すると出ます)");
+        }
+        var (got, total) = RoleCollection.CountOf(player);
+        sb.Append($"\n役職図鑑 {N(got)}/{total}");
+        var (awards, awardsTotal) = Awards.CountOf(key);
+        sb.Append($"　称号 {N(awards)}/{awardsTotal}");
+        sb.Append("\n\n<size=80%><color=#aaaaaa>くわしくは /stats ・ /rc ・ /award</color></size>");
+        Utils.SendMessageAutoSplit(sb.ToString(), true, Title, player.PlayerId);
     }
 
     /******** /stats ********/

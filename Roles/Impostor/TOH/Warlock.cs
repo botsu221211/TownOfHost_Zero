@@ -19,7 +19,7 @@ public sealed class Warlock : RoleBase, IImpostor
             () => RoleTypes.Shapeshifter,
             CustomRoleTypes.Impostor,
             (int)Options.offsetId.ImpTOH + 500,
-            null,
+            SetupOptionItem,
             "ウォーロック"
         );
     public Warlock(PlayerControl player)
@@ -28,6 +28,14 @@ public sealed class Warlock : RoleBase, IImpostor
         player
     )
     {
+    }
+    // キルの方法が普通と違う役職にも、キルクールの設定を付ける (TOH_Zero)
+    private static OptionItem OptionKillCooldown;
+    public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
+    private static void SetupOptionItem()
+    {
+        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 30f, false)
+            .SetValueFormat(OptionFormat.Seconds);
     }
     public override void OnDestroy()
     {
@@ -58,7 +66,7 @@ public sealed class Warlock : RoleBase, IImpostor
     }
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        AURoleOptions.ShapeshifterCooldown = IsCursed ? 1f : Options.DefaultKillCooldown;
+        AURoleOptions.ShapeshifterCooldown = IsCursed ? 1f : OptionKillCooldown.GetFloat();
         AURoleOptions.ShapeshifterDuration = 1f;
     }
     public void OnCheckMurderAsKiller(MurderInfo info)

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOH_Zero リプレイ</title>
+<style>
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--text:#e4eaf2;--dim:#8d9aab;--accent:#ffb347;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;height:100vh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 340px;overflow:hidden}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:15px;margin:0}
+h2{font-size:12px;color:var(--dim);margin:0;padding:10px 14px 6px;font-weight:600}
+#info{color:var(--dim)}
+button,select,label.file{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+button:hover,select:hover,label.file:hover{border-color:var(--accent)}
+:focus-visible,label.file:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+label.file{margin-left:auto}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+main{position:relative;min-width:0;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#banner{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--accent);color:#1b1206;font-weight:700;padding:5px 16px;border-radius:6px}
+#banner[hidden]{display:none}
+aside{border-left:1px solid var(--line);min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr)}
+ul{list-style:none;margin:0;padding:0 8px 8px;overflow-y:auto}
+li button{width:100%;text-align:left;background:none;border-color:transparent;padding:4px 6px;display:flex;gap:8px;align-items:baseline}
+li button[aria-pressed=true]{border-color:var(--accent)}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;border:1px solid #fff5;align-self:center}
+.nm{overflow-wrap:anywhere}
+.role{margin-left:auto;text-align:right;font-size:12px}
+.dead .nm{color:var(--dim);text-decoration:line-through}
+.time{flex:none;width:44px;color:var(--dim);font-variant-numeric:tabular-nums}
+.KILL .what{color:#ff8a8a}.EXILE .what{color:#ffc46b}.MEETING .what{color:#8fc7ff}.END .what{color:#8ff0b0}
+.now button{background:var(--panel)}
+footer{grid-column:1/-1;border-top:1px solid var(--line);padding:8px 16px 12px}
+#bar{position:relative;height:30px}
+#bar input{position:absolute;inset:8px 0 auto;width:100%;margin:0;accent-color:var(--accent)}
+#marks i{position:absolute;top:0;width:2px;height:8px;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.controls label{display:flex;gap:5px;align-items:center;cursor:pointer}
+#play{min-width:84px;font-weight:700}
+#clock{font-variant-numeric:tabular-nums;color:var(--dim)}
+.keys{margin-left:auto;color:var(--dim);font-size:12px}
+@media(max-width:800px){body{height:auto;min-height:100vh;overflow:auto;grid-template:auto 55vh auto auto/minmax(0,1fr)}aside{grid-row:4;border-left:0;grid-template-rows:none}aside ul{max-height:45vh}.keys{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TOH_Zero リプレイ</h1>
+  <select id="pick" aria-label="試合を選ぶ"></select>
+  <span id="info"></span>
+  <label class="file">記録のファイルを開く<input type="file" id="file" accept=".txt" multiple></label>
+</header>
+<main><canvas id="map" aria-label="マップの上の動き"></canvas><div id="banner" hidden></div></main>
+<aside>
+  <h2>プレイヤー (押すと追いかける)</h2><ul id="players"></ul>
+  <h2>できごと (押すとその時に飛ぶ)</h2><ul id="events"></ul>
+</aside>
+<footer>
+  <div id="bar"><div id="marks"></div><input type="range" id="seek" min="0" step="0.1" value="0" aria-label="再生する位置"></div>
+  <div class="controls">
+    <button id="play">▶ 再生</button>
+    <span id="clock"></span>
+    <label>速さ <select id="speed"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+    <label><input type="checkbox" id="skip" checked>会議を飛ばす</label>
+    <label><input type="checkbox" id="roles" checked>役職を出す</label>
+    <label><input type="checkbox" id="trail" checked>歩いた跡</label>
+    <label><input type="checkbox" id="buttons">ボタンの記録も出す</label>
+    <span class="keys">スペース 再生・止める　←→ 5秒　↑↓ 前後のできごと</span>
+  </div>
+</footer>
+<script>
+"use strict";
+const DATA = /*DATA*/{"files":[],"roles":{},"reasons":{}}/*END*/;
+const $ = id => document.getElementById(id);
+const MAPS = {Skeld:"スケルド",Mira:"ミラHQ",MiraHQ:"ミラHQ",Polus:"ポーラス",Dleks:"デレクス",Airship:"エアシップ",Fungle:"ファングル"};
+// 部屋の形が記録に無い時に、名前だけ出す場所
+const ROOMS = {
+ Skeld:[["武器庫",9.3,1],["アドミン",4.5,-7.9],["医務室",-9,-4],["カフェテリア",-1,3],["ナビゲーション",16.5,-4.8],["ストレージ",-1.5,-15.5],["アッパーエンジン",-17,-1.3],["ロウワーエンジン",-17,-13.5],["O2",6.5,-3.8],["シールド",9.3,-12.3],["通信室",4,-15.5],["電気室",-7.5,-8.8],["セキュリティ",-13.5,-5.5],["原子炉",-20.5,-5.5]],
+ MiraHQ:[["バルコニー",24,-2],["ストレージ",19.5,4],["カフェテリア",25.5,2],["医務室",15.5,-.5],["原子炉",2.5,10.5],["発射台",-4.5,2],["アドミン",21,17.5],["三叉路",17.8,11.5],["通信室",15.3,3.8],["ロッカールーム",9,1],["除染室",6.1,6],["研究室",9.5,12],["オフィス",15,19],["温室",17.8,23]],
+ Polus:[["アドミン",24,-22.5],["オフィス",19.5,-18],["ドロップシップ",16.7,-3],["セキュリティ",3,-12],["O2",2,-17.5],["武器庫",12,-23.5],["研究室",36.5,-7.5],["通信室",12.5,-16],["ボイラー室",2.3,-24],["電気室",9.5,-12.5],["ストレージ",20.5,-12],["ロケット",26.7,-8.5],["標本室",36.5,-22]],
+ Airship:[["会議室",17.1,14.9],["昇降機",12,8.5],["金庫前",-.7,8.5],["エンジン",-.7,-1],["キッチン",-7,-11.5],["貨物室",33.5,-1.5],["アーカイブ",20,10.5],["メインホール",15.5,0],["コックピット",-23.5,-1.6],["セキュリティ",5.8,-10.8],["医務室",29,-6.2],["金庫室",-8.9,12.2],["通信室",-13.3,1.3],["武器庫",-10.3,-5.9],["展望デッキ",-13.7,-12.6],["電気室",16.3,-8.8],["ラウンジ",30.9,6.8],["シャワー",21.2,-.8]],
+ Fungle:[["焚き火",-7.4,1.4],["会議室",-4,-.9],["寮",2.6,-1.7],["ドロップシップ",-8,9.8],["温室",9.4,-12.2],["通信室",21.5,13.4],["展望台",9.1,3.6],["カフェテリア",-16.4,4.6],["キッチン",-15.4,-7.8],["ストレージ",1.1,3.9],["研究室",-4.2,-8.8],["原子炉",22,-7.7],["採掘場",12.5,9.5],["アッパーエンジン",21.7,2.6]]};
+ROOMS.Mira = ROOMS.MiraHQ;
+ROOMS.Dleks = ROOMS.Skeld.map(([n,x,y]) => [n,-x,y]);
+const FALLBACK = ["#c51111","#132ed1","#117f2d","#ed54ba","#ef7d0e","#f5f557","#3f474e","#d6e0f0","#6b2fbb","#71491e","#38fedc","#50ef39","#6b2b3c","#ecc0d3","#fffebe"];
+const BUTTONS = {CheckMurder:"キルボタン",CheckShapeshift:"シェイプシフト",CheckVanish:"ファントムのボタン",CheckAppear:"姿を現す",ReportDeadBody:"通報・緊急ボタン",Pet:"ペットを撫でた",EnterVent:"ベントに入った",ExitVent:"ベントから出た",BootFromVent:"ベントから追い出された",CheckProtect:"守護",CheckZipline:"ジップライン",UsePlatform:"昇降機",CheckSporeTrigger:"胞子"};
+// 暗い色の役職名は、背景に埋もれないように白を混ぜる
+const readable = c => { const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), l=(v[0]*.3+v[1]*.59+v[2]*.11)/255; return l>=.45?c:`rgb(${v.map(x=>Math.round(x+(255-x)*(.45-l)*1.4))})`; };
+const roleOf = r => { const d=DATA.roles[r]; return d?[d[0],readable(d[1])]:[r,"#e4eaf2"]; };
+const reasonOf = r => DATA.reasons[r] || r;
+const clockOf = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+
+function parse(text, name){
+  const g = {name, map:"", title:name, players:new Map(), frames:[], events:[], meetings:[], rooms:[], end:0};
+  const player = id => { if(!g.players.has(id)) g.players.set(id,{id,name:`${id}番`,role:"",subs:[],color:FALLBACK[id%FALLBACK.length]}); return g.players.get(id); };
+  const WHO = "(\\d+):(.*?)\\((\\w+)\\)";
+  for(const line of text.split(/\r?\n/)){
+    let m;
+    if(line[0]==="#"){
+      if(m=line.match(/リプレイ記録 (\S+ \S+) マップ: (\S+) (\d+)人/)){ g.map=m[2]; g.title=`${m[1].slice(5,16)}　${MAPS[m[2]]||m[2]}　${m[3]}人`; }
+      else if(m=line.match(/^# 役職 (\d+):(.*)\((\w+)\)(?: \+(.*))?$/)){ const p=player(+m[1]); p.name=m[2]; p.role=m[3]; p.subs=m[4]?m[4].split("+"):[]; }
+      else if(m=line.match(/^# 色 (\d+) (#[0-9A-Fa-f]{6})/)) player(+m[1]).color=m[2];
+      else if(m=line.match(/^# 部屋 (.+?)\t(.+)$/)) g.rooms.push({name:m[1],pts:m[2].split(" ").map(p=>p.split(",").map(Number))});
+      continue;
+    }
+    if(!(m=line.match(/^([\d.]+) (\w+) ?(.*)$/))) continue;
+    const t=+m[1], kind=m[2], rest=m[3]; g.end=Math.max(g.end,t);
+    if(kind==="POS"){
+      const at=new Map();
+      for(const p of rest.matchAll(/(\d+):\((-?[\d.]+),(-?[\d.]+)\)/g)) if(+p[3]<30) at.set(+p[1],[+p[2],+p[3]]);
+      g.frames.push({t,at,alive:new Set([...rest.matchAll(/(\d+):\(/g)].map(p=>+p[1]))});
+    }else if(kind==="KILL"){
+      const k=rest.match(new RegExp(`^${WHO} \\((-?[\\d.]+),(-?[\\d.]+)\\) → ${WHO} \\((-?[\\d.]+),(-?[\\d.]+)\\) 死因:(\\w*)(.*)$`));
+      if(!k) continue;
+      const by=k[12].match(/犯人:(\d+)/), a=by?+by[1]:+k[1], b=+k[6], failed=k[12].includes("死ななかった");
+      g.events.push({t,kind,a,b,failed,at:[+k[9],+k[10]],text:failed?`${player(a).name} が ${player(b).name} をキルしようとした`:a===b?`${player(b).name} が死亡 (${reasonOf(k[11])})`:`${player(a).name} が ${player(b).name} をキル (${reasonOf(k[11])})`});
+    }else if(kind==="EXILE"){ const k=rest.match(new RegExp("^"+WHO)); if(k) g.events.push({t,kind,b:+k[1],text:`${player(+k[1]).name} が追放された`});
+    }else if(kind==="MEETING"){
+      if(rest.startsWith("始まり")){ g.meetings.push([t,Infinity]); g.events.push({t,kind,text:"会議"+(rest.match(/\(.*\)/)||[""])[0]}); }
+      else if(g.meetings.length) g.meetings.at(-1)[1]=t;
+    }else if(kind==="BTN"){ const k=rest.match(new RegExp(`^${WHO} (\\w+)`)); if(k&&k[4]!=="CancelPet") g.events.push({t,kind,a:+k[1],text:`${player(+k[1]).name}: ${BUTTONS[k[4]]||k[4]}`});
+    }else if(kind==="END"){ const k=rest.match(/勝ち: (\w+)/); g.winner=k?k[1]:""; g.events.push({t,kind,text:`試合終了　勝ち: ${roleOf(g.winner)[0]}`}); }
+  }
+  for(const m of g.meetings) if(m[1]===Infinity) m[1]=g.end;
+  return g;
+}
+
+let games=[], g=null, t=0, playing=false, last=0, follow=null, floor=null, view={x:0,y:0,s:20};
+const canvas=$("map"), ctx=canvas.getContext("2d");
+const JUMP=5; // 1 秒でこれより動いたら、ベントやワープとみなして線でつながない
+
+function bounds(list){ let b=[1e9,1e9,-1e9,-1e9]; for(const [x,y] of list) b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]; return b; }
+function load(i){
+  g=games[i]; if(!g) return;
+  t=0; follow=null; setPlaying(false);
+  // 床の形: 同じマップの全部の試合で、人が歩いた所を重ねる
+  const segs=[];
+  for(const o of games) if(o.map===g.map) for(let k=1;k<o.frames.length;k++) for(const [id,p] of o.frames[k].at){ const q=o.frames[k-1].at.get(id); if(q&&Math.hypot(p[0]-q[0],p[1]-q[1])<JUMP) segs.push([q,p]); }
+  floor={segs,labels:g.rooms.length?g.rooms.map(r=>{const b=bounds(r.pts);return [r.name,(b[0]+b[2])/2,(b[1]+b[3])/2];}):(ROOMS[g.map]||[])};
+  const all=[...segs.flat(),...g.rooms.flatMap(r=>r.pts),...floor.labels.map(l=>[l[1],l[2]])];
+  floor.box=all.length?bounds(all):[-20,-20,20,20];
+  $("seek").max=g.end;
+  $("info").textContent=g.winner?`勝ち: ${roleOf(g.winner)[0]}`:"";
+  $("marks").replaceChildren(...g.events.filter(e=>e.kind!=="BTN"&&!e.failed).map(e=>{const i=document.createElement("i");i.style.left=`${e.t/(g.end||1)*100}%`;i.style.background={KILL:"#ff5c5c",EXILE:"#ffb347",MEETING:"#5ca8ff",END:"#6be395"}[e.kind];return i;}));
+  buildPlayers(); buildEvents(); draw();
+}
+function row(cls, onclick, parts){
+  const li=document.createElement("li"), b=document.createElement("button"); li.className=cls; b.onclick=onclick;
+  for(const [c,text,style] of parts){ const s=document.createElement("span"); s.className=c; s.textContent=text; if(style) Object.assign(s.style,style); b.append(s); }
+  li.append(b); return li;
+}
+function buildPlayers(){
+  const show=$("roles").checked;
+  $("players").replaceChildren(...[...g.players.values()].sort((a,b)=>a.id-b.id).map(p=>{
+    const [name,color]=roleOf(p.role);
+    const li=row("",()=>{follow=follow===p.id?null:p.id; draw();},[["dot","",{background:p.color}],["nm",p.name],["role",show?name+p.subs.map(s=>"＋"+roleOf(s)[0]).join(""):"",{color}]]);
+    li.dataset.id=p.id; return li;
+  }));
+}
+function buildEvents(){
+  const btn=$("buttons").checked;
+  g.shown=g.events.filter(e=>btn||e.kind!=="BTN"&&!e.failed);
+  $("events").replaceChildren(...g.shown.map(e=>row(e.kind,()=>seek(Math.max(0,e.t-(e.kind==="KILL"?3:0))),[["time",clockOf(e.t)],["what",e.text]])));
+}
+function frameAt(time){ let lo=0,hi=g.frames.length-1; while(lo<hi){const m=(lo+hi+1)>>1; if(g.frames[m].t<=time) lo=m; else hi=m-1;} return lo; }
+const meetingAt=time=>g.meetings.find(m=>time>=m[0]&&time<m[1]);
+
+function draw(){
+  if(!g) return;
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const i=frameAt(t), f=g.frames[i], n=g.frames[i+1];
+  const now=new Map();
+  if(f) for(const [id,p] of f.at){ const q=n&&n.at.get(id), r=n?Math.min(1,Math.max(0,(t-f.t)/(n.t-f.t||1))):0; now.set(id,q&&n.t-f.t<3&&Math.hypot(p[0]-q[0],p[1]-q[1])<JUMP?[p[0]+(q[0]-p[0])*r,p[1]+(q[1]-p[1])*r]:p); }
+  const b=floor.box, fit=Math.min((w-60)/(b[2]-b[0]||1),(h-60)/(b[3]-b[1]||1));
+  const target=follow!==null&&now.get(follow);
+  view=target?{x:target[0],y:target[1],s:Math.max(fit*2.2,24)}:{x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,s:fit};
+  const X=x=>w/2+(x-view.x)*view.s, Y=y=>h/2-(y-view.y)*view.s;
+  ctx.lineCap=ctx.lineJoin="round";
+  ctx.strokeStyle="#1d2632"; ctx.lineWidth=1.7*view.s; ctx.beginPath();
+  for(const [p,q] of floor.segs){ctx.moveTo(X(p[0]),Y(p[1]));ctx.lineTo(X(q[0]),Y(q[1]));} ctx.stroke();
+  for(const r of g.rooms){ ctx.beginPath(); r.pts.forEach((p,k)=>k?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.closePath(); ctx.fillStyle="#26334466"; ctx.fill(); ctx.strokeStyle="#3d4f68"; ctx.lineWidth=1; ctx.stroke(); }
+  ctx.textAlign="center"; ctx.fillStyle="#71829a"; ctx.font="12px sans-serif";
+  for(const [name,x,y] of floor.labels) ctx.fillText(name,X(x),Y(y));
+  if($("trail").checked) for(const [id,p] of g.players){
+    ctx.beginPath(); let prev=null;
+    for(let k=Math.max(0,i-15);k<=i;k++){ const q=k===i?now.get(id):g.frames[k]?.at.get(id); if(!q||t-g.frames[k].t>20){prev=null;continue;} if(prev&&Math.hypot(q[0]-prev[0],q[1]-prev[1])<JUMP){ctx.moveTo(X(prev[0]),Y(prev[1]));ctx.lineTo(X(q[0]),Y(q[1]));} prev=q; }
+    ctx.strokeStyle=p.color; ctx.globalAlpha=.55; ctx.lineWidth=2.5; ctx.stroke(); ctx.globalAlpha=1;
+  }
+  // 死体: 次の会議まで残す
+  for(const e of g.events) if(e.kind==="KILL"&&!e.failed&&e.t<=t&&!g.meetings.some(m=>m[0]>=e.t&&m[0]<=t)){
+    const x=X(e.at[0]),y=Y(e.at[1]); ctx.lineWidth=4; ctx.strokeStyle="#0009"; for(const c of ["#000",g.players.get(e.b)?.color||"#f55"]){ctx.strokeStyle=c;ctx.lineWidth=c==="#000"?7:4;ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);ctx.moveTo(x+6,y-6);ctx.lineTo(x-6,y+6);ctx.stroke();}
+    if(t-e.t<2){ctx.strokeStyle=`rgba(255,80,80,${1-(t-e.t)/2})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,10+(t-e.t)*22,0,7);ctx.stroke();}
+  }
+  const show=$("roles").checked;
+  for(const [id,p] of now){
+    const pl=g.players.get(id); if(!pl) continue; const x=X(p[0]),y=Y(p[1]);
+    ctx.beginPath();ctx.arc(x,y,follow===id?10:8,0,7);ctx.fillStyle=pl.color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=follow===id?"#ffb347":"#fff";ctx.stroke();
+    ctx.lineWidth=3;ctx.strokeStyle="#0d1117";ctx.font="bold 12px sans-serif";ctx.strokeText(pl.name,x,y-13);ctx.fillStyle="#fff";ctx.fillText(pl.name,x,y-13);
+    if(show){const [name,color]=roleOf(pl.role);ctx.font="11px sans-serif";ctx.strokeText(name,x,y+21);ctx.fillStyle=color;ctx.fillText(name,x,y+21);}
+  }
+  const meet=meetingAt(t); $("banner").hidden=!meet; if(meet) $("banner").textContent=`会議中 (${clockOf(meet[1]-meet[0])})`;
+  $("seek").value=t; $("clock").textContent=`${clockOf(t)} / ${clockOf(g.end)}`;
+  for(const li of $("players").children){ const id=+li.dataset.id; li.className=f&&!f.alive.has(id)?"dead":""; li.firstChild.setAttribute("aria-pressed",follow===id); }
+  let cur=-1; g.shown.forEach((e,k)=>{if(e.t<=t) cur=k;});
+  if(cur!==g.cur){ const ev=$("events"); ev.children[g.cur]?.classList.remove("now"); const li=ev.children[cur]; li?.classList.add("now"); if(li) ev.scrollTop=li.offsetTop-ev.offsetTop-ev.clientHeight/2; g.cur=cur; }
+}
+function seek(v){ t=Math.min(g.end,Math.max(0,v)); draw(); }
+function setPlaying(v){ playing=v; $("play").textContent=v?"❚❚ 止める":"▶ 再生"; if(v){ if(t>=g.end) t=0; last=performance.now(); requestAnimationFrame(tick);} }
+function tick(ms){
+  if(!playing) return;
+  t+=(ms-last)/1000*+$("speed").value; last=ms;
+  const m=$("skip").checked&&meetingAt(t); if(m) t=m[1];
+  if(t>=g.end){t=g.end;setPlaying(false);}
+  draw(); if(playing) requestAnimationFrame(tick);
+}
+function addGames(list, select){
+  games=[...list,...games.filter(o=>!list.some(n=>n.name===o.name))].filter(o=>o.frames.length);
+  games.sort((a,b)=>b.name.localeCompare(a.name));
+  $("pick").replaceChildren(...games.map((o,i)=>new Option(o.title,i)));
+  if(!games.length){ $("info").textContent="まだ記録がありません。試合が終わると、ここで見られます。"; return; }
+  const i=Math.max(0,games.findIndex(o=>o.name===select)); $("pick").value=i; load(i);
+}
+$("play").onclick=()=>g&&setPlaying(!playing);
+$("pick").onchange=e=>load(+e.target.value);
+$("seek").oninput=e=>g&&seek(+e.target.value);
+$("roles").onchange=()=>{if(g){buildPlayers();draw();}}; $("trail").onchange=draw; $("buttons").onchange=()=>{if(g){buildEvents();g.cur=-1;draw();}};
+$("file").onchange=async e=>{ const list=await Promise.all([...e.target.files].map(async f=>parse(await f.text(),f.name))); addGames(list,list[0]?.name); };
+addEventListener("resize",draw);
+addEventListener("keydown",e=>{
+  if(!g||e.target.matches("select,input[type=range]")) return;
+  if(e.code==="Space"&&!e.target.matches("button,input")){e.preventDefault();setPlaying(!playing);}
+  else if(e.code==="ArrowLeft") seek(t-5); else if(e.code==="ArrowRight") seek(t+5);
+  else if(e.code==="ArrowUp"||e.code==="ArrowDown"){ e.preventDefault(); const l=g.shown, n=e.code==="ArrowDown"?l.find(x=>x.t>t+.05):l.findLast(x=>x.t<t-.05); if(n) seek(n.t); }
+});
+addGames(DATA.files.map(f=>parse(f.text,f.name)));
+</script>
+</body>
+</html>

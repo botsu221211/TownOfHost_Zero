@@ -123,7 +123,7 @@ namespace TownOfHostY
             //TOHオプションをデフォルトに設定
             if (GetKeysDown(KeyCode.Delete, KeyCode.LeftControl))
             {
-                OptionItem.AllOptions.ToArray().Where(x => x.Id > 0).Do(x => x.SetValue(x.DefaultValue));
+                ZeroSettingUI.ResetAllByKey(); // Zero: 確認を出し、「元に戻す」で戻せるようにする
             }
             //自分自身の死体をレポート
             if (GetKeysDown(KeyCode.Return, KeyCode.M, KeyCode.RightShift) && GameStates.IsInTask)

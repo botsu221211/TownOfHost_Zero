@@ -33,8 +33,13 @@ public sealed class Stealth : RoleBase, IImpostor
     private static BooleanOptionItem optionExcludeImpostors;
     private static FloatOptionItem optionDarkenDuration;
     private enum OptionName { StealthExcludeImpostors, StealthDarkenDuration, }
+    // キルの方法が普通と違う役職にも、キルクールの設定を付ける (TOH_Zero)
+    private static OptionItem OptionKillCooldown;
+    public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
     private static void SetupOptionItems()
     {
+        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 11, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 30f, false)
+            .SetValueFormat(OptionFormat.Seconds);
         optionExcludeImpostors = BooleanOptionItem.Create(RoleInfo, 10, OptionName.StealthExcludeImpostors, true, false);
         optionDarkenDuration = FloatOptionItem.Create(RoleInfo, 20, OptionName.StealthDarkenDuration, new(0.5f, 5f, 0.5f), 1f, false);
         optionDarkenDuration.SetValueFormat(OptionFormat.Seconds);

@@ -57,6 +57,12 @@ public static class MeetingHudPatch
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない", nameof(CastVotePatch));
                 return false;
             }
+            // ファイブスターの料理の採点(採点の投票は数えない)
+            if (Roles.Crewmate.FiveStar.CheckVote(voter, voted) == false)
+            {
+                __instance.RpcClearVote(voter.PlayerId);
+                return false;
+            }
 
             MeetingVoteManager.Instance?.SetVote(srcPlayerId, suspectPlayerId);
             Roles.Neutral.Unconscious.OnVote(srcPlayerId, suspectPlayerId); // アンコンシャスに投票した人との信頼が減る

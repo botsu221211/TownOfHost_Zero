@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TownOfHostY;
 
@@ -51,9 +52,32 @@ public static partial class ZeroSettingUI
         }
         Modules.OptionSaver.Save();
         GameOptionsMenuPatch.RefreshChildSettings();
+        if (snap.Label == Modules.DesignatedMix.UndoLabel) Modules.DesignatedMix.OnUndone();
         Logger.Info($"元に戻した: {snap.Label} ({changed}個の設定)", "ZeroSettingUI");
         if (presetPanel != null) UpdatePresetPanel();
         RefreshOptionPanel();
+    }
+
+    /// <summary>Ctrl+Delete: 4 秒以内に 2 回押したら、今のプリセットの設定を全部初めの値にする(ロビーだけ)</summary>
+    public static void ResetAllByKey()
+    {
+        if (!GameStates.IsLobby)
+        {
+            Logger.SendInGame("設定の初期化はロビーでだけ使えます", true);
+            return;
+        }
+        if (!ConfirmTwice("resetAll"))
+        {
+            Logger.SendInGame("設定を全部初めの値に戻します。よければもう一度 Ctrl+Delete", true);
+            return;
+        }
+        RecordUndo("設定を全部初めの値に戻す");
+        foreach (var option in OptionItem.AllOptions.ToArray())
+            if (option.Id > 0) option.SetValue(option.DefaultValue, false);
+        Modules.OptionSaver.Save();
+        AfterVoteApplied(); // 設定画面が開いていれば描き直す
+        Logger.Info("Ctrl+Delete で設定を全部初めの値に戻した", "ZeroSettingUI");
+        Logger.SendInGame("設定を全部初めの値に戻しました(設定画面の「元に戻す」で戻せます)", true);
     }
 
     /// <summary>「元に戻す」ボタンの見た目 (戻せない時は灰色)</summary>

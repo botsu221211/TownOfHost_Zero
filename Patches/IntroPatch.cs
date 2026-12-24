@@ -234,6 +234,7 @@ class BeginCrewmatePatch
         {
             case CustomRoles.Sheriff:
             case CustomRoles.SillySheriff:
+            case CustomRoles.MasterSheriff:
                 __instance.BackgroundBar.material.color = Palette.CrewmateBlue;
                 __instance.ImpostorText.gameObject.SetActive(true);
                 __instance.ImpostorText.text = numImpostors == 1
@@ -339,7 +340,8 @@ class BeginImpostorPatch
     public static bool Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> yourTeam)
     {
         if (PlayerControl.LocalPlayer.Is(CustomRoles.Sheriff)
-            || PlayerControl.LocalPlayer.Is(CustomRoles.SillySheriff))
+            || PlayerControl.LocalPlayer.Is(CustomRoles.SillySheriff)
+            || PlayerControl.LocalPlayer.Is(CustomRoles.MasterSheriff))
         {
             yourTeam = new Il2CppSystem.Collections.Generic.List<PlayerControl>();
             yourTeam.Add(PlayerControl.LocalPlayer);

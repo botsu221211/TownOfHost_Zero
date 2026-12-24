@@ -157,6 +157,14 @@ public static class Awards
 
     /******** /award ********/
 
+    /// <summary>その人の称号の数 (/me 用)</summary>
+    public static (int got, int total) CountOf(string key)
+    {
+        EnsureLoaded();
+        var got = key != null && entries.TryGetValue(key, out var e) ? Defs.Count(d => e.Awards.Contains(d.Id)) : 0;
+        return (got, Defs.Length);
+    }
+
     /// <summary>/award: 自分の称号の一覧(本人にだけ)</summary>
     public static void Show(PlayerControl player)
     {

@@ -168,7 +168,8 @@ static class CustomRolesHelper
             CustomRoles.Guarding or
             CustomRoles.AddBait or
             CustomRoles.Refusing or
-            CustomRoles.Revealer;
+            CustomRoles.Revealer or
+            CustomRoles.Infinity;
     }
     public static bool IsDebuffAddOn(this CustomRoles role)
     {

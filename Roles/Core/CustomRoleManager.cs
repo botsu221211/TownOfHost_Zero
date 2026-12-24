@@ -49,6 +49,13 @@ public static class CustomRoleManager
     /// </summary>
     public static bool RunGuards(MurderInfo info, RoleBase targetRole)
     {
+        // プレミアムスター: キルしようとした人を覚える(止まったキルも数えるので、いちばん先)
+        Roles.Neutral.PremiumStar.OnKillAttempt(info);
+        // シスターの祈りの間は、どんなキルも起きない(貫通キルも)
+        if (Roles.Crewmate.Nun.BlocksKill(info)) return false;
+        // マスターシェリフ: ガードを全部貫通する(シュレディンガーの猫の陣営の変化だけは動かす)
+        if (Roles.Crewmate.MasterSheriff.PiercesGuards(info))
+            return targetRole is not SchrodingerCat || targetRole.OnCheckMurderAsTarget(info);
         // 期間限定(クリスマス): ラバーズ・スカーレットの本命同士は普通のキルでは死なない
         if (Modules.Christmas.LoversGuard(info)) { }
         // ガーディング属性によるガード
@@ -97,7 +104,7 @@ public static class CustomRoleManager
         {
             // サンタのプレゼント・ルドルフの任命は殺さないので、ガード(ガーディング・メディックなど)や
             // ターゲット側のキルされた時の処理(シュレディンガーの猫など)は動かさない
-            var isGift = attemptKiller.Is(CustomRoles.Santa) || attemptKiller.Is(CustomRoles.Rudolph);
+            var isGift = attemptKiller.Is(CustomRoles.Santa) || attemptKiller.Is(CustomRoles.Rudolph) || attemptKiller.Is(CustomRoles.GoldStar);
             if (killer.IsKiller && !isGift)
             {
                 if (!RunGuards(info, targetRole)) return false;
@@ -356,6 +363,7 @@ public static class CustomRoleManager
             case CustomRoles.AddBait: AddBait.Add(playerId); break;
             case CustomRoles.Refusing: Refusing.Add(playerId); break;
             case CustomRoles.Revealer: Revealer.Add(playerId); break;
+            case CustomRoles.Infinity: Infinity.Add(playerId); break;
 
             case CustomRoles.Sunglasses: Sunglasses.Add(playerId); break;
             case CustomRoles.Clumsy: Clumsy.Add(playerId); break;
@@ -615,6 +623,10 @@ public enum CustomRoles
     SpeedStar,
     MindReader,
     Sophia,
+    Nun,
+    FiveStar,
+    GoldStar,
+    MasterSheriff,
     GuardDog,
     Santa,
     Rudolph,
@@ -655,6 +667,7 @@ public enum CustomRoles
     KitsuneSpirit,
     NineTailedFox,
     FirstVictim,
+    PremiumStar,
     Neet,
     Stefinder,
     Scarlet,
@@ -662,6 +675,7 @@ public enum CustomRoles
     Knockouter,
     Demiage,
     Creature,
+    Singularity, // TOH_Zero
     Reindeer,
     Unconscious,
     Zeus,
@@ -733,6 +747,7 @@ public enum CustomRoles
     AddBait,
     Refusing,
     Revealer,
+    Infinity, // TOH_Zero
 
     Sunglasses,
     Clumsy,

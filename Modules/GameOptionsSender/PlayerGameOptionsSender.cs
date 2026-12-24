@@ -181,6 +181,7 @@ namespace TownOfHostY.Modules
                 // 速さの上限は 10 (TownOfHost-Pko / hamo と同じ。本編の設定画面の上限 3 より速くできる)
                 AURoleOptions.PlayerSpeedMod = Mathf.Clamp(speed, Main.MinSpeed, 10f);
             }
+            if (Roles.Crewmate.Nun.IsFrozen(player)) AURoleOptions.PlayerSpeedMod = Main.MinSpeed; // シスターの祈り
 
             state.taskState.hasTasks = Utils.HasTasks(player.Data, false);
             if (Modules.GMSettings.IsGM(player)

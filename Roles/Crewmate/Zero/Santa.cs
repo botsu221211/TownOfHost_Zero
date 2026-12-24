@@ -228,7 +228,7 @@ public sealed class Santa : RoleBase, IKiller
     {
         var before = target.GetCustomRole();
         // もとが本人の画面でだけインポスター(シェリフ・噛み殺しモードの番犬・プレゼントモードのサンタ)か
-        var wasDesync = before.GetRoleInfo()?.IsDesyncImpostor == true || GuardDog.IsBiting(target) || IsInPresentMode(target);
+        var wasDesync = before.GetRoleInfo()?.IsDesyncImpostor == true || GuardDog.IsBiting(target) || IsInPresentMode(target) || GoldStar.IsInStarMode(target) || Crown.IsKillerNow(target);
         // エクスプレスでなくなる時は速さを戻す
         if (before == CustomRoles.Express && role != CustomRoles.Express)
             Main.AllPlayerSpeed[target.PlayerId] = Main.NormalOptions.PlayerSpeedMod;

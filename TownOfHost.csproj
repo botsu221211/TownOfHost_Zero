@@ -23,6 +23,7 @@
 		<EmbeddedResource Include=".\Resources\*.png" />
 		<EmbeddedResource Include=".\Resources\Button\*.png" />
 		<EmbeddedResource Include=".\Resources\*.jpg" />
+		<EmbeddedResource Include=".\Resources\Replay.html" />
 		<EmbeddedResource Include=".\Resources\string.Japanese.tsv" />
 	</ItemGroup>
 

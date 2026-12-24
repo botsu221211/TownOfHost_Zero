@@ -76,7 +76,7 @@ public static class CoCommand
         var role = FindRole(input);
         if (role == null)
         {
-            Utils.SendMessageAutoSplit(input.Trim() == "" ? "使い方: /co 役職名" : $"「{input.Trim()}」という役職は見つかりませんでした。", true, Title, player.PlayerId);
+            Utils.SendMessageAutoSplit(input.Trim() == "" ? "使い方: /co 役職名" : ChatCommands.RoleNotFoundText(input, false), true, Title, player.PlayerId);
             return;
         }
         var name = player.GetRealName(true);

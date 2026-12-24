@@ -47,9 +47,10 @@ public static class ForcedRoles
         }
 
         var role = ChatCommands.FindRoleByName(name);
-        if (role == null || !CustomRolesHelper.AllMainRoles.Contains(role.Value))
+        if (role == null || !CustomRolesHelper.AllMainRoles.Contains(role.Value)
+            || role.Value.IsCCRole() || CustomRolesHelper.AllHASRoles.Contains(role.Value)) // 猫取り・かくれんぼ専用の役職は、普通の試合に入れると試合が始まらない
         {
-            Reply(host, $"「{name}」という役職が見つかりません。(属性は確定にできません)");
+            Reply(host, ChatCommands.RoleNotFoundText(name, false) + "\n(属性と、猫取り・かくれんぼ専用の役職は確定にできません)");
             return;
         }
         var r = role.Value;

@@ -19,7 +19,7 @@ public sealed class Puppeteer : RoleBase, IImpostor
             () => RoleTypes.Impostor,
             CustomRoleTypes.Impostor,
             (int)Options.offsetId.ImpTOH + 1000,
-            null,
+            SetupOptionItem,
             "パペッティア"
         );
     public Puppeteer(PlayerControl player)
@@ -35,6 +35,14 @@ public sealed class Puppeteer : RoleBase, IImpostor
     /// Key: ターゲットのPlayerId, Value: パペッティア
     /// </summary>
     private static Dictionary<byte, Puppeteer> Puppets = new(15);
+    // キルの方法が普通と違う役職にも、キルクールの設定を付ける (TOH_Zero)
+    private static OptionItem OptionKillCooldown;
+    public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
+    private static void SetupOptionItem()
+    {
+        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 30f, false)
+            .SetValueFormat(OptionFormat.Seconds);
+    }
     public override void OnDestroy()
     {
         Puppets.Clear();

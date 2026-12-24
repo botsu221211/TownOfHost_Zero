@@ -193,6 +193,7 @@ public sealed class Thief : RoleBase
         PlayerState.GetByPlayerId(from.PlayerId).RemoveSubRole(role);
         RemoveFromAddOnList(role, from.PlayerId);
         to.RpcSetCustomRole(role);
+        CustomRoleManager.SubRoleAdd(to.PlayerId, role); // 属性のクラスの持ち主の一覧にも入れないと、盗んだ属性が効かない
 
         if (role == CustomRoles.Guarding)
         {
@@ -205,7 +206,7 @@ public sealed class Thief : RoleBase
     }
 
     /// <summary>属性のクラスの持ち主の一覧(playerIdList)から外す</summary>
-    private static void RemoveFromAddOnList(CustomRoles role, byte playerId)
+    internal static void RemoveFromAddOnList(CustomRoles role, byte playerId)
     {
         try
         {

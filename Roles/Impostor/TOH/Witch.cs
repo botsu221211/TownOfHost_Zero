@@ -56,8 +56,13 @@ namespace TownOfHostY.Roles.Impostor
         public SwitchTrigger NowSwitchTrigger;
 
         public static List<Witch> Witches = new();
+        // キルの方法が普通と違う役職にも、キルクールの設定を付ける (TOH_Zero)
+        private static OptionItem OptionKillCooldown;
+        public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
         public static void SetupOptionItem()
         {
+            OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 11, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 30f, false)
+                .SetValueFormat(OptionFormat.Seconds);
             OptionModeSwitchAction = StringOptionItem.Create(RoleInfo, 10, OptionName.WitchModeSwitchAction, EnumHelper.GetAllNames<SwitchTrigger>(), 0, false);
         }
         public override void Add()

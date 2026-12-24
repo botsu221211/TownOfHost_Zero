@@ -152,6 +152,7 @@ namespace TownOfHostY
                         canceled = true;
                         if (args.Length >= 2 && args[1] is "r" or "roles")
                             Utils.ShowAllRoles(byte.MaxValue, Utils.ParseTeamFilter(args.Length < 3 ? "" : args[2]));
+                        else ReplyAllRolesUsage(PlayerControl.LocalPlayer);
                         break;
 
                     case "/n":
@@ -265,7 +266,7 @@ namespace TownOfHostY
                                 break;
 
                             default:
-                                Utils.ShowHelp();
+                                Utils.ShowHelp(subArgs);
                                 break;
                         }
                         break;
@@ -273,7 +274,7 @@ namespace TownOfHostY
                     case "/m":
                     case "/myrole":
                         canceled = true;
-                        if (!AmongUsClient.Instance.IsGameStarted) break;
+                        if (!AmongUsClient.Instance.IsGameStarted) { ReplyMyRoleLobby(PlayerControl.LocalPlayer); break; }
 
                         Utils.ShowMyRoleInfo(PlayerControl.LocalPlayer, PlayerControl.LocalPlayer.PlayerId);
                         break;
@@ -333,7 +334,7 @@ namespace TownOfHostY
                         }
                         break;
 
-                    case "/killFlash":
+                    case "/killflash":
                     case "/kf":
                         canceled = true;
                         Utils.SetKillFlashAfterDead(PlayerControl.LocalPlayer, true);
@@ -370,7 +371,11 @@ namespace TownOfHostY
 
                     default:
                         // TOH_Zero で足したコマンド(ChatCommandPatch.Zero.cs)
-                        if (!HandleZeroHostCommand(args, ref canceled)) Main.isChatCommand = false;
+                        if (!HandleZeroHostCommand(args, ref canceled))
+                        {
+                            Main.isChatCommand = false;
+                            if (!canceled) ReplyUnknownCommand(PlayerControl.LocalPlayer, args[0]);
+                        }
                         break;
                 }
             }
@@ -625,7 +630,7 @@ namespace TownOfHostY
                     return;
                 }
             }
-            Utils.SendMessageAutoSplit(GetString("Message.HelpRoleNone"), true, sendTo: PlayerId);
+            Utils.SendMessageAutoSplit(RoleNotFoundText(role), true, sendTo: PlayerId);
         }
         private static void InitRoleCommands()
         {
@@ -684,6 +689,7 @@ namespace TownOfHostY
                 roleCommands.Add(CustomRoles.AddBait, "ベイティング");
                 roleCommands.Add(CustomRoles.Refusing, "リフュージング");
                 roleCommands.Add(CustomRoles.Revealer, "リヴェラー");
+                roleCommands.Add(CustomRoles.Infinity, "インフィニティ");
 
                 // HAS
                 roleCommands.Add((CustomRoles)(-6), $"== {GetString("HideAndSeek")} ==");  // 区切り用
@@ -781,6 +787,7 @@ namespace TownOfHostY
                 case "/all":
                     if (args.Length >= 2 && args[1] is "r" or "roles")
                         Utils.ShowAllRoles(player.PlayerId, Utils.ParseTeamFilter(args.Length < 3 ? "" : args[2]));
+                    else ReplyAllRolesUsage(player);
                     break;
 
                 case "/n":
@@ -819,14 +826,14 @@ namespace TownOfHostY
                             break;
 
                         default:
-                            Utils.ShowPlayerHelp(player.PlayerId);
+                            Utils.ShowPlayerHelp(player.PlayerId, subArgs);
                             break;
                     }
                     break;
 
                 case "/m":
                 case "/myrole":
-                    if (!AmongUsClient.Instance.IsGameStarted) break;
+                    if (!AmongUsClient.Instance.IsGameStarted) { ReplyMyRoleLobby(player); break; }
 
                     Utils.ShowMyRoleInfo(player, player.PlayerId);
                     break;
@@ -858,14 +865,14 @@ namespace TownOfHostY
                         Utils.SendMessageAutoSplit(VoiceReader.GetVoiceIdxMsg(), true, sendTo: player.PlayerId);
                     break;
 
-                case "/killFlash":
+                case "/killflash":
                 case "/kf":
                     Utils.SetKillFlashAfterDead(player);
                     break;
 
                 default:
                     // TOH_Zero で足したコマンド(ChatCommandPatch.Zero.cs)
-                    HandleZeroGuestCommand(player, args);
+                    if (!HandleZeroGuestCommand(player, args)) ReplyUnknownCommand(player, args[0]);
                     break;
             }
         }

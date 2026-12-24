@@ -44,8 +44,13 @@ namespace TownOfHostY.Roles.Impostor
 
         Dictionary<byte, float> BittenPlayers = new(14);
 
+        // キルの方法が普通と違う役職にも、キルクールの設定を付ける (TOH_Zero)
+        private static OptionItem OptionKillCooldown;
+        public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
         private static void SetupOptionItem()
         {
+            OptionKillCooldown = FloatOptionItem.Create(RoleInfo, 11, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 30f, false)
+                .SetValueFormat(OptionFormat.Seconds);
             OptionKillDelay = FloatOptionItem.Create(RoleInfo, 10, OptionName.VampireKillDelay, new(1f, 1000f, 1f), 10f, false)
                 .SetValueFormat(OptionFormat.Seconds);
         }
@@ -60,7 +65,7 @@ namespace TownOfHostY.Roles.Impostor
             //誰かに噛まれていなければ登録
             if (!BittenPlayers.ContainsKey(target.PlayerId))
             {
-                killer.SetKillCooldown(Main.LastKillCooldown.Value);
+                killer.SetKillCooldown(OptionKillCooldown.GetFloat());
                 BittenPlayers.Add(target.PlayerId, 0f);
                 // プレイヤーがプラットフォームに乗ることを防ぐ
                 PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = false;

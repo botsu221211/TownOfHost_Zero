@@ -264,7 +264,7 @@ class SelectRolesPatch
 
         var assignRoleList = RoleAssignManager.GetAssignRoleList();
         SelectRoles.AddToAssignRoleList(assignRoleList);
-        Modules.BrawlMode.OverrideAssignRoles(assignRoleList); // 大乱闘モード: 全員を乱闘者にする
+        Modules.BrawlMode.OverrideAssignRoles(assignRoleList); // 大乱闘モード: 役職の欄の役職と、残りは乱闘者
         List<PlayerControl> UnassignedPlayers = new(Main.AllPlayerControls);
         if (Options.EnableGM.GetBool()) UnassignedPlayers.Remove(PlayerControl.LocalPlayer); // GM のホストに役職を配ると、コンビ役の片方などが消える
         var rand = IRandom.Instance;
@@ -503,7 +503,7 @@ class SelectRolesPatch
             CustomRoles.Clumsy, CustomRoles.Revenger, CustomRoles.Management,
             CustomRoles.InfoPoor, CustomRoles.Sending, CustomRoles.TieBreaker,
             CustomRoles.NonReport, CustomRoles.PlusVote, CustomRoles.Guarding,
-            CustomRoles.AddBait, CustomRoles.Refusing, CustomRoles.Revealer,
+            CustomRoles.AddBait, CustomRoles.Refusing, CustomRoles.Revealer, CustomRoles.Infinity,
             CustomRoles.Explode })
         {
             AssignCustomSubRolesDuplicatable(role, allPlayersbySub);

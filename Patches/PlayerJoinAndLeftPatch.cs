@@ -31,6 +31,7 @@ namespace TownOfHostY
                 try { if (SoundManager.Instance != null) SoundManager.Instance.ChangeAmbienceVolume(DataManager.Settings.Audio.AmbienceVolume); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
 
                 ChatUpdatePatch.DoBlockChat = false;
+                Modules.RoleCollection.DropPrivateMessages();
                 GameStates.InGame = false;
                 try { ErrorText.Instance.Clear(); } catch (System.Exception swallowedEx) { Logger.Swallowed(swallowedEx); }
                 if (AmongUsClient.Instance.AmHost) //以下、ホストのみ実行
@@ -168,7 +169,7 @@ namespace TownOfHostY
                     {
                         if (data.Character.Is(CustomRoles.Lovers) && !data.Character.Data.IsDead)
                         {
-                            foreach (var lovers in Lovers.playersList)
+                            foreach (var lovers in Lovers.playersList.ToArray()) // 中で外すので写しを回す
                             {
                                 Lovers.playersList.Remove(lovers);
                                 PlayerState.GetByPlayerId(lovers.PlayerId).RemoveSubRole(CustomRoles.Lovers);
@@ -186,6 +187,7 @@ namespace TownOfHostY
                         if (wasAlive) Modules.AutoAbort.OnAliveDisconnected();
                     }
                     Main.playerVersion.Remove(data.Character.PlayerId);
+                    Modules.RoleCollection.DropPrivateMessages(data.Character.PlayerId);
                     // 指定闇鍋: 抜けた人が入れた役職をオフにする
                     Modules.DesignatedMix.OnPlayerLeft(data.FriendCode, data.PlayerName);
                     Logger.Info($"{data.PlayerName}(ClientID:{data.Id})が切断(理由:{reason}, ping:{AmongUsClient.Instance.Ping})", "Session");
@@ -216,6 +218,7 @@ namespace TownOfHostY
                 if (client == null) return;
                 // 試合の後なら、試合結果の後に役職図鑑のお知らせを出す
                 Modules.RoleCollection.OnHostReturnedToLobby();
+                Modules.MatchHighlights.OnHostReturnedToLobby();
                 // 前の試合でエラーがあれば全員に知らせる
                 Modules.MatchErrors.OnHostReturnedToLobby();
                 _ = new LateTask(() =>
