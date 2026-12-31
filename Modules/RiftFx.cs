@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// リフトキラーの裂け目の演出 (TOH_Zero)。全員の画面に名前の絵で出す:

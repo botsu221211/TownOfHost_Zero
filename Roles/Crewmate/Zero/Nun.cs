@@ -1,10 +1,10 @@
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// シスター / Nun (TOH_Zero・クルー陣営)「祈る神がいるのなら…」

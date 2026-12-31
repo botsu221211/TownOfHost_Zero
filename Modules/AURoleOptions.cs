@@ -1,6 +1,6 @@
 using AmongUs.GameOptions;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public static class AURoleOptions
     {

@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// タンク / Tank (TOH_Zero・ネタ役)
@@ -294,7 +294,7 @@ public sealed class Tank : RoleBase, IImpostor
     /// <remarks>期間限定(クリスマス)の「ラバーズは爆破でしか死なない」の時は、爆発だけ当たる</remarks>
     private bool CanHit(PlayerControl t, bool bomb = false)
         => t != null && t.IsAlive() && t.PlayerId != Player.PlayerId && !CustomNetObject.Is(t)
-            && !t.inVent && !t.inMovingPlat && (BrawlMode.InGame || t.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor)
+            && !t.inVent && !t.inMovingPlat && (BrawlMode.InGame || !t.Is(CustomRoleTypes.Impostor))
             && (bomb || !(Christmas.LoversBombOnly && Christmas.IsProtectedLover(t)));
 
     private bool Kill(PlayerControl target, CustomDeathReason reason)

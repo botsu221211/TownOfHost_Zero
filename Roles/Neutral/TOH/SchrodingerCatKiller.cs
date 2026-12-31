@@ -4,12 +4,12 @@ using UnityEngine;
 using AmongUs.GameOptions;
 using Hazel;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using static TownOfHostY.Roles.Neutral.SchrodingerCat;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using static TownOfHostZero.Roles.Neutral.SchrodingerCat;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner, ISchrodingerCatOwner
 {

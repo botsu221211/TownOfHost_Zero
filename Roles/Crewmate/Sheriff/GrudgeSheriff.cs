@@ -3,12 +3,12 @@ using System.Linq;
 using System.Text;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Neutral;
 using UnityEngine;
-using static TownOfHostY.Translator;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 public sealed class GrudgeSheriff : RoleBase
 {

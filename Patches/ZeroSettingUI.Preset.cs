@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TMPro;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Templates;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Templates;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// プリセット画面 (ルーム設定の一番上のタブ)

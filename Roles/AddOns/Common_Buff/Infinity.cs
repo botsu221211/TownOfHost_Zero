@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Attributes;
-using static TownOfHostY.Options;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Attributes;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 
 /// <summary>
 /// インフィニティ (TOH_Zero のネタ属性)「無限の命は我が手に」

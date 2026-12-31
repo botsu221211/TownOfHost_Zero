@@ -1,11 +1,11 @@
 using Hazel;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Impostor;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Impostor;
+using TownOfHostZero.Roles.Neutral;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public static class NameColorManager
     {
@@ -18,7 +18,8 @@ namespace TownOfHostY
             if (!TryGetData(seer, target, out var colorCode))
             {
                 if (KnowTargetRoleColor(seer, target, isMeeting))
-                    colorCode = target.GetRoleColorCode();
+                    colorCode = seer != target && target.Is(CustomRoles.KillMe) ? Utils.GetRoleColorCode(CustomRoles.Crewmate) // 占い・霊媒ではクルーと出る
+                        : target.GetRoleColorCode();
             }
             // ジャニターターゲットの色上書き
             colorCode = Godfather.OverrideNameColorByJanitorTarget(target, colorCode);
@@ -57,6 +58,7 @@ namespace TownOfHostY
 
         public static void Add(byte seerId, byte targetId, string colorCode = "")
         {
+            if (Thanatophobia.DefersNameColor(seerId, targetId, colorCode)) return;
             var state = PlayerState.GetByPlayerId(seerId);
             if (state.TargetColorData.TryGetValue(targetId, out var value))
             {

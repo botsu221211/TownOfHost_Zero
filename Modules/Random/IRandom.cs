@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public interface IRandom
     {

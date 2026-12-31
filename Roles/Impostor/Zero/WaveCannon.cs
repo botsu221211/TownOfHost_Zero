@@ -1,10 +1,10 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// 波動砲 / WaveCannon (TOH_Zero・SuperNewRoles から移植。見せ方は TownOfHost-Pko を参考)
@@ -34,7 +34,7 @@ public sealed class WaveCannon : RoleBase, IImpostor
         beam = new WaveCannonBeam(player,
             () => OptionChargeTime.GetFloat(),
             () => WaveCannonBeamTime,
-            target => BrawlMode.InGame || target.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor, // 大乱闘では誰にでも当たる
+            target => BrawlMode.InGame || !target.Is(CustomRoleTypes.Impostor), // 大乱闘では誰にでも当たる
             OnBeamFinished);
     }
 

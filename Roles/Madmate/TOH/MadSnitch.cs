@@ -1,11 +1,11 @@
 using System.Linq;
 using UnityEngine;
 using AmongUs.GameOptions;
-using TownOfHostY.Roles.AddOns.Crewmate;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.AddOns.Crewmate;
+using TownOfHostZero.Roles.Core;
 using Epic.OnlineServices.Presence;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 
 public sealed class MadSnitch : RoleBase
 {
@@ -62,7 +62,7 @@ public sealed class MadSnitch : RoleBase
     {
         return MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger);
     }
-    private void CheckAndAddNameColorToImpostors()
+    public void CheckAndAddNameColorToImpostors()
     {
         if (!KnowsImpostor()) return;
 

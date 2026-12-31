@@ -4,11 +4,11 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 using Hazel;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Neutral;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.FixedUpdate))]
     class ShipFixedUpdatePatch

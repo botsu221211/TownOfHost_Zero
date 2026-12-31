@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using Hazel;
 using UnityEngine;
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 public sealed class Psychic : RoleBase
 {
@@ -166,6 +166,7 @@ public sealed class Psychic : RoleBase
             || seen.Is(CustomRoles.GrudgeSheriff))) return;
 
         enabled = true;
+        if (seen.Is(CustomRoles.KillMe)) { roleText = TownOfHostZero.Roles.Neutral.KillMe.FortuneText(ConfirmCamp.GetBool()); return; } // クルーと出る
 
         if (!ConfirmCamp.GetBool()) return;   //役職表示
 

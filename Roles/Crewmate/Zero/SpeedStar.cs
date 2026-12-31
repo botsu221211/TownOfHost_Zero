@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// シフトスター (TOH_Zero。内部名は SpeedStar のまま。他 MOD と名前が被るので表示名だけ変えた)

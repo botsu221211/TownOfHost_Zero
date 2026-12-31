@@ -1,8 +1,8 @@
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ゲームマスター(GM)の詳細設定 (TOH_Zero・TownOfHost-hamo を参考)

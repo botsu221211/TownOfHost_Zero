@@ -2,13 +2,13 @@ using System;
 using System.Linq;
 using System.Text;
 using HarmonyLib;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Impostor;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Impostor;
 using UnityEngine;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
     class FixedUpdatePatch
@@ -107,7 +107,7 @@ namespace TownOfHostY
                 if (__instance.AmOwner)
                 {
                     // キルターゲットの上書き処理
-                    if (GameStates.IsInTask && !((__instance.Is(CustomRoleTypes.Impostor) && !__instance.Is(CustomRoles.Frenzy)) || __instance.Is(CustomRoles.Egoist)) && __instance.CanUseKillButton() && !__instance.Data.IsDead)
+                    if (GameStates.IsInTask && !((__instance.Is(CustomRoleTypes.Impostor) && !__instance.Is(CustomRoles.Frenzy) && !__instance.Is(CustomRoles.Thanatophobia)) || __instance.Is(CustomRoles.Egoist)) && __instance.CanUseKillButton() && !__instance.Data.IsDead)
                     {
                         var players = __instance.GetPlayersInAbilityRangeSorted(false);
                         PlayerControl closest = players.Count <= 0 ? null : players[0];
@@ -261,7 +261,7 @@ namespace TownOfHostY
                         targetRoleClass?.OverrideShowMainRoleText(ref c, ref t);
                         // 覚醒前の覚醒役職の色の上書き(クルーメイト(?)の色)は本人の名前だけ。
                         // ほかの人の名前に付けると、ホストの画面でだけ誰が覚醒役職か分かってしまう
-                        if (target != seer && TownOfHostY.Roles.Core.Interfaces.AwakeningRole.IsUnaware(target)) c = Color.clear;
+                        if (target != seer && TownOfHostZero.Roles.Core.Interfaces.AwakeningRole.IsUnaware(target)) c = Color.clear;
                         // ステファインダーの赤(キル後)も本人の名前だけ
                         if (target != seer && target.Is(CustomRoles.Stefinder)) c = Color.clear;
                         if (c != Color.clear)

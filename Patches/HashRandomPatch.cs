@@ -1,7 +1,7 @@
 using System;
 using HarmonyLib;
 
-namespace TownOfHostY.Patches;
+namespace TownOfHostZero.Patches;
 
 [HarmonyPatch(typeof(HashRandom))]
 class HashRandomPatch

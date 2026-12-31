@@ -4,11 +4,11 @@ using UnityEngine;
 using AmongUs.GameOptions;
 using Hazel;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSeeable, IKillFlashSeeable//MAD時に使用
 {
@@ -108,11 +108,11 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     {
         return MyTaskState.HasCompletedEnoughCountOfTasks(taskTrigger);
     }
-    private void CheckAndAddNameColorToImpostors()
+    public void CheckAndAddNameColorToImpostors()
     {
         if (!KnownImpostor()) return;
 
-        foreach (var impostor in Main.AllPlayerControls.Where(pc => !pc.Data.Disconnected && pc.GetCustomRole().IsImpostor()))
+        foreach (var impostor in Main.AllPlayerControls.Where(pc => !pc.Data.Disconnected && pc.Is(CustomRoleTypes.Impostor)))
         {
             NameColorManager.Add(impostor.PlayerId, Player.PlayerId, Utils.GetRoleColorCode(CustomRoles.SchrodingerCat));
         }

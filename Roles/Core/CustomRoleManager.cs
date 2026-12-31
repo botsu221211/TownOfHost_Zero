@@ -6,15 +6,15 @@ using Hazel;
 using Il2CppSystem.Text;
 
 using AmongUs.GameOptions;
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Impostor;
-using TownOfHostY.Roles.Neutral;
-using TownOfHostY.Roles.Unit;
-using TownOfHostY.Roles.AddOns.Common;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Impostor;
+using TownOfHostZero.Roles.Neutral;
+using TownOfHostZero.Roles.Unit;
+using TownOfHostZero.Roles.AddOns.Common;
 
-namespace TownOfHostY.Roles.Core;
+namespace TownOfHostZero.Roles.Core;
 
 public static class CustomRoleManager
 {
@@ -90,7 +90,8 @@ public static class CustomRoleManager
         if (!CheckMurderPatch.CheckForInvalidMurdering(info, killerMyselfInvoke)) return false;
 
         // インポスター同士のキル無効(フレンジーは味方もキルできる)
-        if (attemptKiller.GetCustomRole().IsImpostor() && attemptTarget.GetCustomRole().IsImpostor() && !attemptKiller.Is(CustomRoles.Frenzy)) return false;
+        if (attemptKiller.GetCustomRole().IsImpostor() && attemptTarget.GetCustomRole().IsImpostor() && !attemptKiller.Is(CustomRoles.Frenzy)
+            && !Thanatophobia.IsHidden(attemptTarget)) return false; // 自覚していないタナトフォビアは、仲間だと分からないのでキルできてしまう
         // ゴッドファーザーのロックキル
         if (CustomRoles.Godfather.IsPresent() && GodfatherAndJanitor.JanitorTarget.Contains(attemptKiller.PlayerId)) return false;
         // ペンギンの拉致られ中キル
@@ -561,6 +562,8 @@ public enum CustomRoles
     RocketLauncher,
     Blizzard,
     Krampus,
+    HateKiller,
+    Thanatophobia,
 
     Godfather,
     Janitor,
@@ -635,6 +638,7 @@ public enum CustomRoles
     Accuser,
     Enforcer,
     ShieldMaster,
+    Insurer,
     Dynamiter,
     Crown,
     Thief,
@@ -667,6 +671,7 @@ public enum CustomRoles
     KitsuneSpirit,
     NineTailedFox,
     FirstVictim,
+    KillMe,
     PremiumStar,
     Neet,
     Stefinder,

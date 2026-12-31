@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 統計 (TOH_Zero)

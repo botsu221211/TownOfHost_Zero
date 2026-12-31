@@ -6,13 +6,13 @@ using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HarmonyLib;
 using Hazel;
 using UnityEngine;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Neutral;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(LogicGameFlowNormal), nameof(LogicGameFlowNormal.CheckEndCriteria))]
     class GameEndChecker
@@ -69,7 +69,7 @@ namespace TownOfHostY
                         break;
                 }
                 // 特異点: 収束で全滅した時 (勝者なし) も、特異点の勝ちにする
-                if (originalWinnerTeam == CustomWinner.None) TownOfHostY.Roles.Neutral.Singularity.CheckWinOnGameEnd();
+                if (originalWinnerTeam == CustomWinner.None) TownOfHostZero.Roles.Neutral.Singularity.CheckWinOnGameEnd();
                 if (originalWinnerTeam is not CustomWinner.Draw and not CustomWinner.None)
                 {
                     // インフェクショナー: ほかの勝利と同時に感染が完了していれば、勝利優先度で置き換える
@@ -77,11 +77,11 @@ namespace TownOfHostY
                     // ニート: 単独勝利の設定がオンで生きていれば、勝利優先度で置き換える
                     if (Neet.CheckWinOnGameEnd(CustomWinnerHolder.WinnerTeam)) baseWinnerOverridden = true;
                     // ゼウス: 勝てる状態のゼウスがいれば、勝利優先度で置き換える
-                    if (TownOfHostY.Roles.Neutral.Zeus.CheckWinOnGameEnd(CustomWinnerHolder.WinnerTeam)) baseWinnerOverridden = true;
+                    if (TownOfHostZero.Roles.Neutral.Zeus.CheckWinOnGameEnd(CustomWinnerHolder.WinnerTeam)) baseWinnerOverridden = true;
                     // ステファインダー: キル前はクルー、キル後はインポスターの勝利を乗っ取る
                     if (Stefinder.CheckWinOnGameEnd(originalWinnerTeam)) baseWinnerOverridden = true;
                     // 特異点: 収束で死んだ直後にゲームが終わったら、勝利を乗っ取る
-                    if (TownOfHostY.Roles.Neutral.Singularity.CheckWinOnGameEnd()) baseWinnerOverridden = true;
+                    if (TownOfHostZero.Roles.Neutral.Singularity.CheckWinOnGameEnd()) baseWinnerOverridden = true;
                     // スカーレット: 本命が勝っていて、2人とも生きていれば上書き
                     if (Scarlet.CheckWinOnGameEnd()) baseWinnerOverridden = true;
                     // ドロドロラバーズ: 勝てるターンなら勝利優先度で勝つ(普通のラバーズの勝ちはしない)
@@ -521,7 +521,7 @@ namespace TownOfHostY
                     CustomWinnerHolder.WinnerRoles.Add(CustomRoles.Demiage);
                     CustomWinnerHolder.WinnerRoles.Add(CustomRoles.Creature);
                 }
-                else if (Zeus > 0 && TownOfHostY.Roles.Neutral.Zeus.CheckWinByLivingPlayers()) //ゼウス勝利(設定数のキル・キルできる人が全滅)
+                else if (Zeus > 0 && TownOfHostZero.Roles.Neutral.Zeus.CheckWinByLivingPlayers()) //ゼウス勝利(設定数のキル・キルできる人が全滅)
                 {
                     reason = GameOverReason.ImpostorsByKill;
                 }

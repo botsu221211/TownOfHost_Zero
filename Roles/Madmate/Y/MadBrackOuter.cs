@@ -2,9 +2,9 @@ using AmongUs.GameOptions;
 using Hazel;
 using InnerNet;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 public sealed class MadBrackOuter : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =

@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 /// <summary>
 /// スカーレット / Scarlet (TOH_Zero・Nebula on the Ship から移植)

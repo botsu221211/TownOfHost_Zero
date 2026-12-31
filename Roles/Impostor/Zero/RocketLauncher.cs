@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// ロケットランチャー / RocketLauncher (TOH_Zero・ネタ役・ファントム置き換えのインポスター。SuperNewRoles のロケットランチャーを、ホストだけで動くように作り直した)
@@ -324,12 +324,12 @@ public sealed class RocketLauncher : RoleBase, IImpostor
     private bool CanLoad(PlayerControl t)
         => t != null && t.IsAlive() && t.PlayerId != Player.PlayerId && !CustomNetObject.Is(t)
             && !t.inVent && !t.onLadder && !t.inMovingPlat && !IsOtherRocketTarget(t)
-            && (BrawlMode.InGame || t.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor);
+            && (BrawlMode.InGame || !t.Is(CustomRoleTypes.Impostor));
 
     /// <summary>爆発に巻き込まれる人 (インポスターは設定・大乱闘の時だけ)</summary>
     private bool CanBlast(PlayerControl t)
         => t != null && t.IsAlive() && t.PlayerId != Player.PlayerId && !CustomNetObject.Is(t) && !t.inVent && !t.inMovingPlat
-            && (BrawlMode.InGame || OptionKillImpostors.GetBool() || t.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor);
+            && (BrawlMode.InGame || OptionKillImpostors.GetBool() || !t.Is(CustomRoleTypes.Impostor));
 
     /// <summary>ほかのロケットランチャーがもう詰めている人</summary>
     private bool IsOtherRocketTarget(PlayerControl t)

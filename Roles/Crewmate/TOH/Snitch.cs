@@ -3,9 +3,9 @@ using System.Linq;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 public class Snitch : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -89,7 +89,7 @@ public class Snitch : RoleBase
     /// <returns></returns>
     private static bool IsSnitchTarget(PlayerControl target)
     {
-        return target.Is(CustomRoleTypes.Impostor)
+        return target.GetCustomRole().IsImpostor()
             || (CanFindNeutralKiller && target.IsNeutralKiller());
     }
     /// <summary>
@@ -102,7 +102,7 @@ public class Snitch : RoleBase
     public static bool IsCannotConfirmKillRoles(PlayerControl seer, PlayerControl target)
     {
         return CannotConfirmKillRoles && seer.Is(CustomRoles.Snitch)
-                && (target.Is(CustomRoleTypes.Impostor) || target.IsNeutralKiller());
+                && (target.GetCustomRole().IsImpostor() || target.IsNeutralKiller());
     }
 
     /// <summary>
@@ -120,7 +120,7 @@ public class Snitch : RoleBase
         seen ??= seer;
 
         //キラーじゃなければ無し
-        if (!IsSnitchTarget(seer)) return "";
+        if (!IsSnitchTarget(seer) || Roles.Impostor.Thanatophobia.IsHidden(seer)) return ""; // 自覚していないタナトフォビアには出さない
         //タスクが進んでいなければ無し
         if (ExposedList.Count == 0) return "";
 

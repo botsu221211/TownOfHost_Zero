@@ -1,11 +1,11 @@
 using AmongUs.GameOptions;
 using Hazel;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using static TownOfHostY.Options;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 public sealed class Mare : RoleBase, IImpostor
 {

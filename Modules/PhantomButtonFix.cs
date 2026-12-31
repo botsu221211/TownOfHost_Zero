@@ -3,7 +3,7 @@ using AmongUs.GameOptions;
 using Hazel;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ほかの人にクルーに見せているファントムの役職 (ノックアウター・執行官など) のボタンの直し (TOH_Zero)。

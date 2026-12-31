@@ -1,4 +1,4 @@
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 設定画面の数字の箱を押すと、数字を直接打ち込める (TOH_Zero)。打ち方は NumberOptionInput と同じ (Enter で決定・Esc でやめる)

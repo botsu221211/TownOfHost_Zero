@@ -3,10 +3,10 @@ using System.Linq;
 using AmongUs.GameOptions;
 using Hazel;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral
+namespace TownOfHostZero.Roles.Neutral
 {
     public sealed class GingerMan : RoleBase, IKiller, IAdditionalWinner
     {

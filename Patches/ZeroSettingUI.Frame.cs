@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 設定画面の「枠」(TOH_Zero)。文字だけが並ぶ所を、角の丸い四角で囲んでまとまりを見せる。

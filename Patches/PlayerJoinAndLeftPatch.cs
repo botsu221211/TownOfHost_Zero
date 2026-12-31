@@ -5,14 +5,14 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using InnerNet;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Neutral;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Neutral;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameJoined))]
     class OnGameJoinedPatch

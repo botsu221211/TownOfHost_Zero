@@ -4,7 +4,7 @@ using HarmonyLib;
 using TMPro;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// ルーム設定の数値(＋/－で変える項目)の数字をクリック(タップ)すると、数字を直接打ち込めるようにする (TOH_Zero)。

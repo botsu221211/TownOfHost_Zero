@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 人狼モード (TOH_Zero)。タスクターンが無く、会議だけで進むモード

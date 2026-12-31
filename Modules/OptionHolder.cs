@@ -5,16 +5,16 @@ using System.Threading.Tasks;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Unit;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.AddOns.Impostor;
-using TownOfHostY.Roles.AddOns.Crewmate;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Unit;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.AddOns.Impostor;
+using TownOfHostZero.Roles.AddOns.Crewmate;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 [Flags]
 public enum CustomGameMode
@@ -911,7 +911,7 @@ public static class Options
             .SetGameMode(CustomGameMode.All); // TOH_Zero: 初めて来た人に /g
         Modules.ReadyCheck.SetupCustomOption((int)offsetId.System + 370); // TOH_Zero: 準備OK のまだの人のお知らせ (370〜372)
         SuffixMode = StringOptionItem.Create((int)offsetId.System + 400, "SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetHidden(true); // TOH_Zero: 選べるのが「なし」だけなので、設定画面に出さない
         NameChangeMode = StringOptionItem.Create((int)offsetId.System + 500, "NameChangeMode", nameChangeModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         ChangeNameToRoleInfo = StringOptionItem.Create((int)offsetId.System + 600, "ChangeNameToRoleInfo", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)

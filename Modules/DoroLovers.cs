@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Options;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ドロドロラバーズ (TOH_Zero・属性)「あなたなんていらない」

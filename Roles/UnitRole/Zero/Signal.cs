@@ -1,10 +1,10 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Unit;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Unit;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// シグナル (TOH_Zero) / シグナル＆コーリングのインポスター側

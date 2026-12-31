@@ -4,10 +4,10 @@ using System.Text;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 /// <summary>
 /// ゼウス / Zeus (TOH_Zero)

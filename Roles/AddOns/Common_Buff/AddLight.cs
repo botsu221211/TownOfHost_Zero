@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Options;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Options;
 using AmongUs.GameOptions;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 
 public static class AddLight
 {

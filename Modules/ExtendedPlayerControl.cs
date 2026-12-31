@@ -6,17 +6,17 @@ using Hazel;
 using InnerNet;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Impostor;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Neutral;
-using TownOfHostY.Roles.AddOns.Impostor;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Impostor;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Neutral;
+using TownOfHostZero.Roles.AddOns.Impostor;
+using static TownOfHostZero.Translator;
 using AmongUs.Data;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 static class ExtendedPlayerControl
 {
@@ -476,7 +476,7 @@ static class ExtendedPlayerControl
                 ? n
                 : player?.Data?.PlayerName;
             // マッドアンノウンに姿を変えられた人は「？？？」
-            if (TownOfHostY.Roles.Madmate.MadUnknown.IsDisguised(player.PlayerId))
+            if (TownOfHostZero.Roles.Madmate.MadUnknown.IsDisguised(player.PlayerId))
                 return "？？？";
             if (Options.GetNameChangeModes() == NameChange.Crew)
                 return isMeeting ? cachedName : GetString("CustomRoleTypes.Crewmate");
@@ -593,6 +593,8 @@ static class ExtendedPlayerControl
     {
         //killerが死んでいる場合は実行しない
         if (!killer.IsAlive()) return;
+        // 自覚していないタナトフォビアの画面に、自動キルを止められた演出を出さない(自分がキルしようとしたと分かってしまう)
+        if (Roles.Impostor.Thanatophobia.IsHidden(killer)) return;
 
         if (target == null) target = killer;
         // Host
@@ -841,7 +843,8 @@ static class ExtendedPlayerControl
     //汎用
     public static bool Is(this PlayerControl target, CustomRoles role) =>
         role > CustomRoles.StartAddon ? target.GetCustomSubRoles().Contains(role) : target.GetCustomRole() == role;
-    public static bool Is(this PlayerControl target, CustomRoleTypes type) { return target.GetCustomRole().GetCustomRoleTypes() == type; }
+    // 自覚していないタナトフォビアは、正体がばれないようにクルーとして扱う (TOH_Zero)。本当の陣営は GetCustomRole() から見る
+    public static bool Is(this PlayerControl target, CustomRoleTypes type) { return (Roles.Impostor.Thanatophobia.IsHidden(target) ? CustomRoleTypes.Crewmate : target.GetCustomRole().GetCustomRoleTypes()) == type; }
     public static bool Is(this PlayerControl target, RoleTypes type) { return target.GetCustomRole().GetRoleTypes() == type; }
     public static bool Is(this PlayerControl target, CountTypes type) { return target.GetCountTypes() == type; }
     public static bool IsAlive(this PlayerControl target)

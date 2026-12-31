@@ -6,12 +6,12 @@ using System.Text.RegularExpressions;
 using HarmonyLib;
 using Hazel;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Madmate;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Madmate;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     /// <summary>
     /// TOH_Zero で足したチャットのコマンドと、その補助の関数。

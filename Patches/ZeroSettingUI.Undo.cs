@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 設定の「元に戻す」(TOH_Zero だけ)。設定画面・プリセット画面で変える前に、全部の設定の値を覚えておく

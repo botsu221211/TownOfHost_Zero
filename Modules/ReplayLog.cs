@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text;
 using HarmonyLib;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// リプレイ用の記録 (TOH_Zero・ホストだけ・ゲームの動きは変えない)

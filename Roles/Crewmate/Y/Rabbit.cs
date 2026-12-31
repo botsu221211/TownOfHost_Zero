@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 public sealed class Rabbit : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -87,7 +87,7 @@ public sealed class Rabbit : RoleBase
             if (IsTaskFinished) taskFinish.Add(Player);
         }
 
-        var Impostors = Main.AllAlivePlayerControls.Where(pc=>pc.Is(CustomRoleTypes.Impostor)).ToArray();
+        var Impostors = Main.AllAlivePlayerControls.Where(pc=>pc.GetCustomRole().IsImpostor()).ToArray();
         if (Impostors.Length == 0) return true;
         var target = Impostors[IRandom.Instance.Next(Impostors.Length)];
 

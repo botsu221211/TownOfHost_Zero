@@ -1,7 +1,7 @@
 using HarmonyLib;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 同じタスクが 2 つある時に、終えてもマップの黄色い印が消えないのを直す (TOH_Zero・MOD を入れた人の画面だけ)。

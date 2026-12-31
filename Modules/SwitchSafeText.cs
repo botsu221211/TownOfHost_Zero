@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// Switch でチャットの役職の説明が伏字 (＊＊＊) になることがあるので、説明を送る前に行を短く折り返す (TOH_Zero)。
@@ -105,7 +105,7 @@ public static class SwitchSafeText
     private static bool IsDigit(char ch) => ch is >= '0' and <= '9' or >= '０' and <= '９';
 
     private static bool IsSoftBreak(char ch) => ch is '、' or '。' or '・' or '，' or '．' or ',' or ' ' or '　' or '/' or '／'
-        or '）' or ')' or '］' or ']' or '」' or '』' or '】' or '：' or ':' or '！' or '!' or '？' or '?';
+        or '）' or ')' or '］' or ']' or '」' or '』' or '】' or '：' or ':' or '！' or '!' or '？' or '?' or '×';
 
     /// <summary>i より前の、タグでない最後の文字 (無ければ空白)</summary>
     private static char PrevVisible(string line, int i)

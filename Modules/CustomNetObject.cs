@@ -7,9 +7,9 @@ using Il2CppInterop.Runtime;
 using Hazel;
 using InnerNet;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// MOD を入れていない人の画面にも見える「ダミー」(偽の PlayerControl)。ホストだけが作る。

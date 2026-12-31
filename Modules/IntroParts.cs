@@ -1,9 +1,9 @@
 using System;
 using TMPro;
 using UnityEngine;
-using Mathf = TownOfHostY.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
+using Mathf = TownOfHostZero.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 役職の発表の演出で使う、絵・文字・音の道具 (TOH_Zero)。執行官・戦車・ノックアウター・ゼウスなどの演出から使う。

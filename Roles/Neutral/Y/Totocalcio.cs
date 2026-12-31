@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 using System.Linq;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-namespace TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+namespace TownOfHostZero.Roles.Neutral;
 
 public sealed class Totocalcio : RoleBase, IKiller, IAdditionalWinner
 {

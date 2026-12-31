@@ -2,10 +2,10 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// サンタ / Santa (TOH_Zero・SuperNewRoles から移植。TownOfHost-Pko の実装を参考)
@@ -228,7 +228,7 @@ public sealed class Santa : RoleBase, IKiller
     {
         var before = target.GetCustomRole();
         // もとが本人の画面でだけインポスター(シェリフ・噛み殺しモードの番犬・プレゼントモードのサンタ)か
-        var wasDesync = before.GetRoleInfo()?.IsDesyncImpostor == true || GuardDog.IsBiting(target) || IsInPresentMode(target) || GoldStar.IsInStarMode(target) || Crown.IsKillerNow(target);
+        var wasDesync = before.GetRoleInfo()?.IsDesyncImpostor == true || GuardDog.IsBiting(target) || IsInPresentMode(target) || GoldStar.IsInStarMode(target) || Crown.IsKillerNow(target) || before == CustomRoles.Thanatophobia;
         // エクスプレスでなくなる時は速さを戻す
         if (before == CustomRoles.Express && role != CustomRoles.Express)
             Main.AllPlayerSpeed[target.PlayerId] = Main.NormalOptions.PlayerSpeedMod;

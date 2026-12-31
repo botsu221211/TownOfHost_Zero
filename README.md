@@ -11,6 +11,8 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
 この Mod は非公式のものであり、この Mod の開発に関して Among Us の開発元である"Innersloth"は一切関与していません。<br>
 この Mod の問題などに関して公式に問い合わせないでください。<br>
 
+This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.<br>
+
 - **TOH_Y・本家TOHを含む**、別MODとの共存はできません。必ず1つのMODを共有して使用してください。
 - ホストのみの導入でプレイできます。ホスト以外の導入はサポートしていません。
 - Innersloth の [Among Us Mod Policy](https://www.innersloth.com/among-us-mod-policy/) に従ってご利用ください。
@@ -82,12 +84,18 @@ TOH_Zeroに関する不具合・質問を TOH_Y や本家TOH の開発者・Disc
 - TownOfHost-Pko
   - ペットを撫でて能力を使う仕組み・ペットの自動付与
   - /h r の役職説明の見せ方
+  - 自動スタート・試合後に自動で部屋に戻る
+- TownOfHost-hamo
   - モデレーター
-  - GM の詳細設定・自動スタート・試合後に自動で部屋に戻る
+  - GM の詳細設定・CO コマンド (参考)
+- More-Roles-Plus (もとは EndlessHostRoles・Aeterna-End-K-not・TownOfNext)
+  - チャットの入力
 - TownOfHost-K
   - 勝利優先度の仕組み
   - バルーナー
 - [TownOfHost_L](https://github.com/haru03741-glitch/TownOfHost_L)
+  - キルミー・ヘイトキラー(もとは TownOfHost-Pko の役職)
+  - タナトフォビア
   - ダミー(CustomNetObject)の仕組み
   - ダミーの体を画面の外に置いて、名前の絵だけを見せるやり方(ブーメラン使いのブーメラン)
   - 死んだ人を生き返らせる仕組み(L では開発者用の /dev revive。Zero ではホストの /revive)

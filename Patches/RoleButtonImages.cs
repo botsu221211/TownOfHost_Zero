@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 役職専用のボタンの絵。自分の役職に合わせて、キル・能力・ペットのボタンの絵を差し替える。
@@ -36,7 +36,6 @@ public static class RoleButtonImages
         [CustomRoles.Jackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JackalAbility.png") },
         [CustomRoles.Stefinder] = new[] { (Slot.Kill, "Button.StefinderKill.png") },
         [CustomRoles.Bestie] = new[] { (Slot.Kill, "Button.BestieKill.png") },
-        [CustomRoles.Ballooner] = new[] { (Slot.Ability, "Button.BalloonerAbility.png") }, // TownOfHost-K の絵
         [CustomRoles.Knockouter] = new[] { (Slot.Ability, "Button.KnockouterAbility.png") }, // ファントムに絵を入れないと赤い絵になる
         [CustomRoles.WaveCannon] = new[] { (Slot.Ability, "Button.WaveCannon.png") },
         [CustomRoles.WaveCannonJackal] = new[] { (Slot.Kill, "Button.JackalKill.png"), (Slot.Ability, "Button.JWaveCannonAbility.png") },

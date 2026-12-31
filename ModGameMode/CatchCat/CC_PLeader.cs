@@ -1,9 +1,9 @@
 using System.Linq;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.CatchCat.Option;
-using static TownOfHostY.CatchCat.Common;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.CatchCat.Option;
+using static TownOfHostZero.CatchCat.Common;
 
-namespace TownOfHostY.CatchCat;
+namespace TownOfHostZero.CatchCat;
 
 static class LeaderPlayer
 {

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// /rb: 役職ごとの勝率の一覧 (TOH_Zero)。どの役職が勝ちすぎ・負けすぎかを見て、設定の調整に使う。

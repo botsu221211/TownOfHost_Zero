@@ -1,6 +1,6 @@
 using System;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public abstract class ValueRule<T>
     {

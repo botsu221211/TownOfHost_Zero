@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-using static TownOfHostY.Options;
-using static TownOfHostY.Translator;
-using static TownOfHostY.Utils;
-using TownOfHostY.Attributes;
+using static TownOfHostZero.Options;
+using static TownOfHostZero.Translator;
+using static TownOfHostZero.Utils;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 
 public static class Sending
 {
@@ -46,7 +46,7 @@ public static class Sending
         if (ExiledPlayer == null) return string.Empty;
 
         var ExiledPlayerName = ExiledPlayer.Data.PlayerName;
-        if (ExiledPlayer.Is(CustomRoleTypes.Impostor))
+        if (ExiledPlayer.GetCustomRole().IsImpostor())
             return ColorString(RoleColor, string.Format(GetString("isImpostor"), ExiledPlayerName));
         else
             return ColorString(RoleColor, string.Format(GetString("isNotImpostor"), ExiledPlayerName));

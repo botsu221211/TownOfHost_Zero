@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 
-using static TownOfHostY.Options;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.AddOns.Impostor
+namespace TownOfHostZero.Roles.AddOns.Impostor
 {
     public static class LastImpostor
     {
@@ -47,6 +47,7 @@ namespace TownOfHostY.Roles.AddOns.Impostor
                 and not CustomRoles.SerialKiller
                 and not CustomRoles.Greedier
                 and not CustomRoles.Charger
+                and not CustomRoles.HateKiller
                 and not CustomRoles.RiftKiller;
 
         public static void SetSubRole()

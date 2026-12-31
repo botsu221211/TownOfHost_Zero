@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ゼウスの天罰の稲妻 (TOH_Zero)。天罰が当たった時:

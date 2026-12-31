@@ -1,11 +1,11 @@
 using System.Linq;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 
 /// <summary>
 /// マッドレーザー / MadLaser (TOH_Zero)

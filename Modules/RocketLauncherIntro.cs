@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using Mathf = TownOfHostY.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
+using Mathf = TownOfHostZero.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Modules.IntroKit;
-using static TownOfHostY.Modules.IntroStage;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Modules.IntroKit;
+using static TownOfHostZero.Modules.IntroStage;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ロケットランチャーを引いたホストの役職の発表の演出 (TOH_Zero)。「飛べ！命よ！！」:

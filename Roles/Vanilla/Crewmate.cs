@@ -1,7 +1,7 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-namespace TownOfHostY.Roles.Vanilla;
+using TownOfHostZero.Roles.Core;
+namespace TownOfHostZero.Roles.Vanilla;
 
 public sealed class Crewmate : RoleBase
 {

@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace TownOfHostY.Templates;
+namespace TownOfHostZero.Templates;
 
 public sealed class TMPTemplate
 {

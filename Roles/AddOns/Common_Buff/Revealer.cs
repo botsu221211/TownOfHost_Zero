@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Attributes;
-using static TownOfHostY.Options;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Attributes;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 
 public static class Revealer
 {

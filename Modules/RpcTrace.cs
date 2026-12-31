@@ -2,7 +2,7 @@ using System.Text;
 using HarmonyLib;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 送った通信の記録 (TOH_Zero)。直近の 200 件だけを覚えておき、ホストが「Hacking」で切断された時だけログに書き出す

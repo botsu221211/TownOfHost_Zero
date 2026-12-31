@@ -2,10 +2,10 @@ using System.Text;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor
+namespace TownOfHostZero.Roles.Impostor
 {
     public sealed class Insider : RoleBase, IImpostor
     {
@@ -75,7 +75,7 @@ namespace TownOfHostY.Roles.Impostor
             => IsAbilityAvailable(target)
             && target.GetCustomRole().GetCustomRoleTypes() switch
             {
-                CustomRoleTypes.Impostor => canSeeImpostorAbilities,
+                CustomRoleTypes.Impostor => canSeeImpostorAbilities && !Thanatophobia.IsHidden(target),
                 CustomRoleTypes.Madmate => canSeeMadmates && MyState.GetKillCount(true) >= killCountToSeeMadmates,
                 _ => false,
             };

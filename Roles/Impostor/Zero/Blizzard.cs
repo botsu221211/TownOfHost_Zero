@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// ブリザード / Blizzard (TOH_Zero・クリスマス役職。12月は普通の役職、1月からはネタ役)
@@ -272,7 +272,7 @@ public sealed class Blizzard : RoleBase, IImpostor
         foreach (var target in Main.AllAlivePlayerControls.ToArray())
         {
             if (target == null || target.PlayerId == Player.PlayerId || CustomNetObject.Is(target)) continue;
-            if (target.GetCustomRole().GetCustomRoleTypes() == CustomRoleTypes.Impostor) continue;
+            if (target.Is(CustomRoleTypes.Impostor)) continue;
             if (target.inVent || Vector2.Distance(target.GetTruePosition(), pos) > HitRadius)
             {
                 touching.Remove(target.PlayerId);

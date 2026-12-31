@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Mathf = TownOfHostY.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
+using Mathf = TownOfHostZero.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
 using V2 = System.Numerics.Vector2;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Modules.IntroKit;
-using static TownOfHostY.Modules.IntroStage;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Modules.IntroKit;
+using static TownOfHostZero.Modules.IntroStage;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ブリザードを引いたホストの役職の発表の演出 (TOH_Zero)。白銀の世界:

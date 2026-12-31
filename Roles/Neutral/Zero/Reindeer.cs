@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Crewmate;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Crewmate;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 /// <summary>
 /// 赤鼻のトナカイさん / トナカイ (TOH_Zero)

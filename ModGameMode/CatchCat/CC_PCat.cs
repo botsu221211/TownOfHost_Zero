@@ -1,11 +1,11 @@
 using System.Linq;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Utils;
-using static TownOfHostY.CatchCat.Option;
-using static TownOfHostY.CatchCat.Common;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Utils;
+using static TownOfHostZero.CatchCat.Option;
+using static TownOfHostZero.CatchCat.Common;
 using AmongUs.GameOptions;
 
-namespace TownOfHostY.CatchCat;
+namespace TownOfHostZero.CatchCat;
 
 static class CatPlayer
 {

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using System.Linq;
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Impostor;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Impostor;
 using static UnityEngine.GraphicsBuffer;
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 static class PlayerOutfitExtension
 {

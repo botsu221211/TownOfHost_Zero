@@ -6,18 +6,18 @@ using HarmonyLib;
 using Hazel;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Neutral;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.AddOns.Crewmate;
-using static TownOfHostY.Translator;
-using TownOfHostY.Roles.Impostor;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Neutral;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.AddOns.Crewmate;
+using static TownOfHostZero.Translator;
+using TownOfHostZero.Roles.Impostor;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckProtect))]
 class CheckProtectPatch
@@ -305,7 +305,7 @@ public static class PlayerControlCheckShapeshiftPatch
             float dis;
             foreach (var p in Main.AllAlivePlayerControls)
             {
-                if (p.Data.Role.Role != RoleTypes.Shapeshifter && !p.Is(CustomRoleTypes.Impostor) && !p.Is(targetRole))
+                if (p.Data.Role.Role != RoleTypes.Shapeshifter && !p.GetCustomRole().IsImpostor() && !p.Is(targetRole))
                 {
                     dis = Vector2.Distance(shapeshifterPosition, p.transform.position);
                     mpdistance.Add(p, dis);
@@ -1069,7 +1069,7 @@ class PlayerControlSetRolePatch
         bool isGhostConversion = roleType is RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost;
         if (isGhostConversion)
         {
-            var targetIsKiller = target.GetRoleClass() is IKiller;
+            var targetIsKiller = target.GetRoleClass() is IKiller && !Roles.Impostor.Thanatophobia.IsHidden(target);
             var ghostRoles = new Dictionary<PlayerControl, RoleTypes>();
             foreach (var seer in Main.AllPlayerControls)
             {

@@ -74,6 +74,8 @@ Ballooner	バルーナー
 Ember	エンバー
 Boomerang	ブーメラン使い
 RocketLauncher	ロケットランチャー
+Thanatophobia	タナトフォビア
+HateKiller	ヘイトキラー
 Blizzard	ブリザード
 Krampus	クランプス
 RiftKiller	リフトキラー
@@ -120,6 +122,8 @@ BalloonerInfo	膨らませて...ドッカーン！
 EmberInfo	火を点けろ、燃え残った全てに
 BoomerangInfo	投げたものは、必ず手元に戻ってくる。
 RocketLauncherInfo	飛べ！命よ！！
+ThanatophobiaInfo	自分を守るためだったんだ！
+HateKillerInfo	疑心こそが力となる
 BlizzardInfo	すべてを白銀の世界に沈めてあげよう
 KrampusInfo	タスクをしない悪い子にお仕置きしよう！
 RiftKillerInfo	画面外からこんにちは
@@ -163,6 +167,8 @@ BalloonerInfoLong	[インポスター陣営]\n歩くと風船がふくらむ。\
 EmberInfoLong	[インポスター陣営]\nキルしても死体が残らない。
 BoomerangInfoLong	[インポスター陣営]\nファントムでブーメランを投げる。\n通り道の人を倒して戻ってくる。\n手元にない間はキルできない。
 RocketLauncherInfoLong	[インポスター陣営]\nファントムで近くの人をロケットに詰める。\nもう一度押すと撃ち出し、当たった所で爆発する。
+ThanatophobiaInfoLong	[インポスター陣営]\n最初は自分をクルーメイトだと思っている。\n人の近くにいた時間の合計が設定の秒数になると、近くの人を勝手にキルする。\n設定の回数キルすると自覚して、普通にキルできるようになる。\n自覚するまでは、仲間のインポスターにも誰なのか分からない。
+HateKillerInfoLong	[インポスター陣営]\n会議で自分に入った票の数だけ、次のターンのキルクールが短くなる。\n短くなるのは1ターンだけで、次の会議が始まると元に戻る。
 BlizzardInfoLong	[インポスター陣営]\nファントムで大きな氷の結晶を出す。\n結晶に触れ続けた人は死亡する。\n結晶の近くは視界がせまくなる。
 KrampusInfoLong	[インポスター陣営]\nタスクをしていない人をキルすると、次のキルクールが短くなる。\n近くでタスクが終わると光ることがある。
 RiftKillerInfoLong	[インポスター陣営]\nファントムで一番近い人の所へワープしてキルする。\n普通のキルはできない。
@@ -181,7 +187,7 @@ MadConnecter	マッドコネクター
 MadUnknown	マッドアンノウン
 MadLaser	マッドレーザー
 MadSelfBomber	マッド自爆魔
-MadFriedPotato	マッドフライドチキン
+MadFriedPotato	マッドフライドポテト
 SKMadmate	サイドキックマッドメイト
 	
 MadmateInfo	インポスターの援助をしよう
@@ -197,7 +203,7 @@ MadConnecterInfo	インポスターと内通し合え
 MadUnknownInfo	さあ、正体不明の怪奇に怯えるがいい
 MadLaserInfo	レーザーで最後の悪あがきをせよ
 MadSelfBomberInfo	いっけーーっ！！
-MadFriedPotatoInfo	悪い悪いフライドチキン
+MadFriedPotatoInfo	悪い悪いフライドポテト
 SKMadmateInfo	あなたはマッドに任命された
 	
 MadmateInfoLong	(インポスター陣営):\nクルーだがインポスターの味方をする。\nインポスターと互いに認識できない。\nベントが使え、タスクはない。
@@ -212,7 +218,7 @@ MadConnecterInfoLong	[インポスター陣営]\nクルーだがインポスタ�
 MadUnknownInfoLong	[マッドメイト]\nキルボタンで人に印を付ける。\nファントムで印の人の色と名前を隠す。
 MadLaserInfoLong	[マッドメイト]\nインポスターが全滅すると、ファントムでレーザーが撃てる。\nレーザーが残っている間、クルーは勝てない。
 MadSelfBomberInfoLong	[マッドメイト]\nペットで自爆して、周りの人を巻き込む。
-MadFriedPotatoInfoLong	[インポスター陣営(マッドメイト)]\n判定はクルー。個人秘匿(/c)で送ると、名前が「フライドチキン」として届く(クルーのフライドチキンと見分けられない)。\nキルされると、次の会議で全員に通知される。\n設定でベントが使える。
+MadFriedPotatoInfoLong	[インポスター陣営(マッドメイト)]\n判定はクルー。個人秘匿(/c)で送ると、名前が「フライドポテト」として届く(クルーのフライドポテトと見分けられない)。\nキルされると、次の会議で全員に通知される。\n設定でベントが使える。
 SKMadmateInfoLong	(インポスター陣営):\n変身した際に一番近かった人がなれる役職。タスクはない。
 	
 # クルー役職	
@@ -236,7 +242,7 @@ Bakery	パン屋
 NBakery	(第三)覚醒パン屋
 Nekomata	猫又
 Express	エクスプレス
-FriedPotato	フライドチキン
+FriedPotato	フライドポテト
 SpeedStar	シフトスター
 MindReader	マインドリーダー
 Sophia	ソフィア
@@ -262,6 +268,7 @@ Stefinder	ステファインダー
 Neet	ニート
 DepriveLover	デプラバー
 FirstVictim	ファーストビィクティム
+KillMe	キルミー
 Chairman	チェアマン
 TaskManager	タスクマネージャー
 RainbowResize	<size=8><color=#ffff00>★</color></size><color=#ff0000>に</color><color=#ffa500>じ</color><color=#ffff00>い</color><color=#00ff00>ろ</color><color=#00ffff>ス</color><color=#0000ff>タ</color><color=#800080>ー</color><size=8><color=#ffff00>★</color></size>
@@ -280,6 +287,7 @@ NiceGuesser	ナイスゲッサー
 Accuser	糾弾者
 Enforcer	執行官
 ShieldMaster	シールドマスター
+Insurer	保険屋
 Dynamiter	ダイナマイト
 Crown	クラウン
 	
@@ -302,7 +310,7 @@ NBakeryInfo	みんなに【毒入り】パンを届けよう
 TaskManagerInfo	タスクの数を見張ろう
 NekomataInfo	人外まで道連れしたい
 ExpressInfo	気持ちよく駆け回ろう
-FriedPotatoInfo	僕はフライドチキン!
+FriedPotatoInfo	僕はフライドポテト!
 SpeedStarInfo	見ろ私のこの速さを
 CrownInfo	最後の希望、覚醒の時を待て
 MindReaderInfo	私に隠し事は無駄よ
@@ -329,6 +337,7 @@ StefinderInfo	一回だけ犯罪をしよう
 NeetInfo	全てを他の人に任せて、宇宙の旅を楽しもう
 DepriveLoverInfo	君の愛を僕のものに...
 FirstVictimInfo	何がなんでも初手死してやる
+KillMeInfo	貴方の手で、殺して欲しくて...
 ChairmanInfo	会議開閉を操ろう
 SillySheriffInfo	ごめん、ちょっと調子悪いみたい
 SympathizerInfo	ふたりで白をとり合おう
@@ -347,6 +356,7 @@ NormalJudgeInfo	会議で裁きを下そう。
 AccuserInfo	その罪を問いただせ
 EnforcerInfo	さぁ手を上げて降参するんだ
 ShieldMasterInfo	私にその手は通じないぞ
+InsurerInfo	もしもの時に、備えあり\n大切な人に保険をかけよう
 DynamiterInfo	派手に散るのが私の美学よ！
 	
 CustomCrewmateInfoLong	ホストが設定した属性を持つクルーメイト。
@@ -368,7 +378,7 @@ NBakeryInfoLong	[ニュートラル]\n覚醒して第三陣営になったパン
 TaskManagerInfoLong	(タスクマネージャー)[クルー陣営]\n全員の合計タスク完了数が分かる(役職名横()にて)。
 NekomataInfoLong	[クルー陣営]\n自身が吊られた際、ランダムな1人を道連れにする。
 ExpressInfoLong	[クルー陣営]\nただ足が速い。
-FriedPotatoInfoLong	[クルー陣営]\n個人秘匿の送り主の名前が「フライドチキン」になる。\nキルされると、次の会議で全員に知らされる。
+FriedPotatoInfoLong	[クルー陣営]\n個人秘匿の送り主の名前が「フライドポテト」になる。\nキルされると、次の会議で全員に知らされる。
 SpeedStarInfoLong	[クルー陣営]\n決まった秒数ごとに、足の速さがランダムに変わる。
 CrownInfoLong	[クルー陣営]\n覚醒するまで自分の役職が分からない。\nタスクを全部終えて、ほかのクルー陣営が設定の人数以下になり、クルー陣営以外の人数がクルー陣営以下なら覚醒する。\n覚醒するとキルできるようになり、設定によってベントや属性も使える。悪い属性は外れる。\nクルー陣営をキルしようとすると自分が死亡。\n自分以外のクルー陣営が全員いなくなると後追いする。
 MindReaderInfoLong	[クルー陣営]\nタスクを終えるまで自分の役職が分からない。\n目覚めると、ほかの人の個人秘匿が見えるようになる。
@@ -395,6 +405,7 @@ StefinderInfoLong	[ニュートラル]\n1回だけキルできる。\nキル前�
 DepriveLoverInfoLong	[ニュートラル]\n会議で自投票してからラバーズに投票すると、その人の恋人になる。\nラバーズでなければ別の役職に変わる。
 NeetInfoLong	[ニュートラル]\n何もできない。タスクも無く、ベントや機械も使えない。\n最後まで生き残ると追加勝利。
 FirstVictimInfoLong	[ニュートラル]\n最初のキルで死亡すると単独勝利。\n最初のキルで死亡しなかったら、自分も死亡する。
+KillMeInfoLong	[ニュートラル]\n会議で自投票してから投票した人を、キルしてほしい相手に選ぶ。\n選ばれた人には、そう望む人がいることだけが伝わる。\n選んだ人にキルされると単独勝利。\n占いと霊媒ではクルーと出る。
 ChairmanInfoLong	[クルー陣営]\nベントに入ると会議を開ける(サボ中は不可・通常のボタン回数も減る)。\n誰かに投票するとその会議を即終了する(スキップ扱い)。そのため普通の投票はスキップと自投票しかできない。
 SillySheriffInfoLong	[クルー陣営]\nちょっとおバカなシェリフ。\nたまに陣営を見間違えて、クルーをキルしたり自爆したりする。
 SympathizerInfoLong	[クルー陣営]\n共鳴者は必ず2人でしか設定できない。\n設定タスク数まで完了させると自身にしか見えない◎がつく。2人ともタスクが互いに設定数を超えた時、相手にも◎が付きもう1人の共鳴者が誰か分かる。
@@ -411,6 +422,7 @@ NiceGuesserInfoLong	(クルー陣営):\n会議中に他のプレイヤーの役�
 AccuserInfoLong	[クルー陣営]\n会議で自投票すると能力が使える。\nキルしたことがある人に投票すると、その人の役職を全員に公開する。
 EnforcerInfoLong	[クルー陣営]\nペットで銃を構え、ファントムで撃つ。\n当たった人がクルー以外ならキル、クルーなら自分が死亡。
 ShieldMasterInfoLong	[クルー陣営]\nペットで向いている方にシールドを構える。\n真後ろ以外からのキルを決まった回数防いで、相手を押し返す。
+InsurerInfoLong	[クルー陣営]\n会議で自投票してから投票した人に、保険をかける。\nその人が次のターン中にキルされると、試合が終わるまで自分の票が増える。\n追放・自殺・道連れでは増えない。\n同じターンに自分も死亡すると増えない。
 DynamiterInfoLong	[クルー陣営]\nベントに入ろうとすると大爆発して、周りの人を巻き込む。\n設定で、自分も巻き込まれる。
 	
 # ニュートラル役職	
@@ -939,7 +951,7 @@ ShowMarkTypeMadIsMadmate	マッド
 ShowMarkTypeMadIsCrewmate	クルー
 BakeryChangeChances	ニュートラルに変化する確率
 ExpressSpeed	スピード
-FriedPotatoHideNameInWhisper	秘匿のフライドチキン
+FriedPotatoHideNameInWhisper	秘匿のフライドポテト
 FriedPotatoNotifyEaten	通知
 MadFriedPotatoCanVent	ベントを使える
 FriedPotatoEatenNotice	{0}が捕食された
@@ -1002,6 +1014,22 @@ ShieldMasterCantMove	シールドを構えている間は動けない
 ShieldMasterDurability	シールドの耐久値
 ShieldMasterPushDistance	ガードした時に押し返す距離
 ShieldMasterResetKillerCooldown	ガードした時にキラーのキルクールをリセット
+InsurerUses	保険をかけられる回数
+InsurerVotesPerPay	1回の保険金で増える投票数
+InsurerMaxVotes	増える投票数の上限
+InsurerAllowRepeat	同じ人に続けて保険をかけられる
+InsurerNotifyTarget	保険をかけた人に通知する
+InsurerNotifyAll	保険金が支払われたことを全員に通知する
+InsurerNeedTasks	タスクを終えるまで能力を使えない
+InsurerTaskCount	能力を使えるようになるタスク数
+InsurerVote	自投票→相手に投票で保険
+InsurerSelecting	保険をかける人に投票してください。\n(スキップでやめる・もう一度自投票すると普通の投票になる)
+InsurerCanceled	保険をかけるのをやめました。
+InsurerRepeat	前の会議と同じ人には、続けて保険をかけられません。\nほかの人に投票してください。
+InsurerInsured	{0} に保険をかけました。(残り {1} 回)\nもう一度投票できます。
+InsurerNotice	あなたに保険がかけられました。
+InsurerPaidAll	保険金が支払われた。
+InsurerPaid	保険金が支払われました。\nこれからは 1 人で {0} 票になります。
 CrownAwakenAliveCount	覚醒するための生存クルーメイト数
 CrownVentOnAwaken	覚醒時にベントを使用できる
 CrownBuffOnAwaken	覚醒時に属性を付与する
@@ -1949,6 +1977,17 @@ RocketLauncherExplosionRange	爆発範囲
 RocketLauncherLimitLoadedTime	搭載時間を制限する
 RocketLauncherLoadedTimeLimit	搭載時間上限
 RocketLauncherCanUseNormalKill	通常キルを使用できる
+ThanatophobiaNearSeconds	何秒近くにいるとキルしてしまうか
+ThanatophobiaRange	キルしてしまう範囲
+ThanatophobiaAwakenKills	自覚するキル数
+ThanatophobiaKillCooldown	自覚後のキルクール
+ThanatophobiaCanVent	自覚後にベントを使用できる
+ThanatophobiaCanSabotage	自覚後にサボタージュを使用できる
+ThanatophobiaKeepAutoKill	自覚した後も、近くの人を勝手にキルする
+HateKillerDecreaseKillCool	1票で短くなるキルクール
+HateKillerMinimumKillCool	キルクールの下限
+HateKillerCountImpostorVotes	仲間のインポスターの票も数える
+HateKillerCountSelfVotes	自分の票も数える
 MadLaserCooldown	レーザーのクール
 MadLaserUses	使用回数
 BlizzardLifetime	氷の結晶が消える秒数
@@ -2097,6 +2136,13 @@ InfectionerWinPriority	勝利優先度
 InfectionerVisualize	感染状況の可視化
 InfectionerAdditionalWin	追加勝利にする
 FirstVictimWinPriority	勝利優先度
+KillMeWinPriority	勝利優先度
+KillMeVote	自投票→相手に投票で選ぶ
+KillMeSelecting	キルしてほしい人に投票してください。\n(スキップでやめる・もう一度自投票すると普通の投票になる)
+KillMeCanceled	選ぶのをやめました。
+KillMePicked	{0} にキルされることを望みました。\nもう一度投票できます。
+KillMeWished	貴方にキルされることを望んでいる人がいるようです。
+KillMeWishedTitle	願い
 DepriveLoverChangeRole	失敗時の変化役職
 DepriveLoverDeadLoverWin	奪われて死んだラバーズも勝利できる
 NeetNoEmergency	緊急会議を起こせない
@@ -2346,7 +2392,7 @@ DynamiterTip	ベントに入ろうとすると爆発する。まわりのクル�
 EnforcerTip	クルーに当てると自分が死亡する。撃つ前に、線の先に誰がいるか確かめよう。
 FiveStarTip	採点が★1・2だと自分にデバフが付く。配るのを忘れず、会議で自投票しよう。
 FriedPotatoTip	個人秘匿を送っても、誰が送ったかは分からない。キルされると全員に知らされる。
-MadFriedPotatoTip	クルーのフライドチキンのふりができる。インポスターに勝ってもらおう。
+MadFriedPotatoTip	クルーのフライドポテトのふりができる。インポスターに勝ってもらおう。
 GoldStarTip	クルー以外に☆を付けようとすると、自分が死亡する。
 GuardDogTip	飼い主を決めないままだと死亡する。インポスターを選ぶとキルから守ってしまうので注意。
 CrownTip	覚醒した後にクルー陣営をキルしようとすると、自分が死亡する。仲間のクルーが全員いなくなっても死亡する。
@@ -2355,6 +2401,7 @@ NunTip	祈っている間は★で正体が分かる。危ない時に使おう�
 RudolphTip	インポスターに使うと自分が死亡する。使えるのは1回だけ。
 SantaTip	クルー以外にプレゼントすると自分が死亡する。
 ShieldMasterTip	真後ろからのキルは防げない。壁を背にしよう。
+InsurerTip	次に狙われそうな人を予想しよう。票が増えるほど自分も狙われやすくなる。
 SophiaTip	超えたタスクは次に持ち越さない。1ターンに必要な数だけ終えるとむだがない。
 SpeedStarTip	急に遅くなることがある。1人で離れた所に行かないようにしよう。
 ThiefTip	失敗すると自分が死亡することがある。
@@ -2402,6 +2449,8 @@ MimicTip	数字が0になると自分が死亡する。こまめに変身して�
 NoLimiterTip	キルクールが明けた時に誰も近くにいないと、自分が死亡する。
 RiftKillerTip	一番近い人の所へ飛ぶ。飛んだ先に人が集まっていないか気をつけよう。
 RocketLauncherTip	当たった所で爆発する。設定によっては仲間も巻き込む。
+ThanatophobiaTip	近くの人が勝手に倒れたら、自分かもしれない。自覚するまでは仲間のインポスターもキルしてしまう。
+HateKillerTip	疑われるほどキルクールが短くなる。追放されない程度に票を集めよう。
 SmasherTip	使える回数に限りがあり、使うと次のキルクールが長くなる。
 TankTip	戦車は目立つ。見た人を残さないようにしよう。
 WaveCannonTip	ためている間は動けない。撃つ向きをよく確かめよう。
@@ -2447,6 +2496,7 @@ CreatureTip	ディミアージュが死亡すると自分も死亡する。デ�
 DemiageTip	自分ではキルできない。自分が死亡するとクリーチャーも死亡する。
 DepriveLoverTip	ラバーズでない人に使うと、別の役職に変わる。よく見きわめてから投票しよう。
 FirstVictimTip	最初にキルされないと自分も死亡する。早く1人になろう。
+KillMeTip	キルできない人を選ぶと勝てない。キルできそうな人を見きわめて選ぼう。
 GingerManTip	正体を明かした相手には知られてしまう。決まった人数まで急いで明かそう。
 InfectionerTip	感染は投票で広がる。なるべく多くの人と票がつながる人に投票しよう。
 KitsuneSpiritTip	おなかが空になると死亡する。おあげの場所を覚えて、早めに食べよう。

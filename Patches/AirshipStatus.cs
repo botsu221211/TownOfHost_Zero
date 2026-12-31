@@ -1,9 +1,9 @@
 using HarmonyLib;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Patches;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Patches;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     //参考元:https://github.com/yukieiji/ExtremeRoles/blob/master/ExtremeRoles/Patches/AirShipStatusPatch.cs
     [HarmonyPatch(typeof(AirshipStatus), nameof(AirshipStatus.PrespawnStep))]

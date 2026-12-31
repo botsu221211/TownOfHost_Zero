@@ -55,6 +55,7 @@ def main():
     # 役職の一覧
     zero_list = set(re.findall(r"CustomRoles\.(\w+)", read("Patches/ZeroSettingUI.cs").split("ZeroOriginalRoles = new()", 1)[1].split("};", 1)[0]))
     role_ids = {}
+    ported = read("Modules/RoleFrom.cs")
     for path in sorted(glob.glob(os.path.join(ROOT, "Roles", "**", "*.cs"), recursive=True)):
         rel = os.path.relpath(path, ROOT)
         # バニラの役職(Default)とコンビの役職(UnitRole)は、ID の共有・説明なしが正しい
@@ -84,6 +85,8 @@ def main():
                             used_ids[rid] = (role, f"offsetId.{offset} + {num + d}")
             if f"{os.sep}Zero{os.sep}" in rel and role not in zero_list and role not in ("Brawler", "Creature"):  # 乱闘者は大乱闘モード専用・クリーチャーはディミアージュが作る役職なので闇鍋には入れない
                 warnings.append(f"Zero の役職 {role} が Zero闇鍋のリスト(ZeroSettingUI.ZeroOriginalRoles)にありません")
+            if re.search(r"^///.*(から移植|を移植)", src, re.M) and f"[CustomRoles.{role}]" not in ported:
+                warnings.append(f"移植した役職 {role} が Modules/RoleFrom.cs の Ported にありません(説明の From が TownOfHost Zero になります)")
             for k in (role, role + "Info", role + "InfoLong"):
                 if k not in tsv_keys:
                     warnings.append(f"翻訳がありません: {k} ({rel})")

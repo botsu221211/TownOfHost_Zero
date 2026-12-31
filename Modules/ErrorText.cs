@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using static TownOfHostY.Translator;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public class ErrorText : MonoBehaviour
     {

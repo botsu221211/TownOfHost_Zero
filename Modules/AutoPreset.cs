@@ -1,7 +1,7 @@
 using System.Linq;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 人数でプリセットを自動で切り替える (TOH_Zero・MOD の設定のプリセットの下)。

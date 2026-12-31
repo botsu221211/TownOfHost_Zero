@@ -1,10 +1,10 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 /// <summary>
 /// 波動砲ジャッカル / WaveCannonJackal (TOH_Zero・SuperNewRoles から移植。見せ方は TownOfHost-Pko を参考)

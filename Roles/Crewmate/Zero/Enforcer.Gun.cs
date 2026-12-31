@@ -1,9 +1,9 @@
 using System.Text;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// 執行官の銃の見た目。執行官の名前の上の行に銃の絵を足して描く (名前は体にくっついて動くので、歩いている間も出る)。

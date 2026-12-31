@@ -2,7 +2,7 @@
 using System.Linq;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ロビー鬼ごっこ (/oni) (TOH_Zero)

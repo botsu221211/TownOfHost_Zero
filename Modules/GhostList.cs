@@ -2,7 +2,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// /gh: 死んだ人のための役職の早見 (TOH_Zero)。全員の役職・生死・死因を、打った本人にだけまとめて出す。

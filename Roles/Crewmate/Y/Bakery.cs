@@ -4,11 +4,11 @@ using System.Text;
 using UnityEngine;
 
 using AmongUs.GameOptions;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
-using static TownOfHostY.Utils;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
+using static TownOfHostZero.Utils;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 public sealed class Bakery : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =

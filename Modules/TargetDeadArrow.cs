@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Madmate;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Madmate;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public static class TargetDeadArrow
 {

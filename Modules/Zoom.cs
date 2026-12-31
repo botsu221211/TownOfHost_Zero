@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 using UnityEngine;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     // https://github.com/tugaru1975/TownOfPlus/TOPmods/Zoom.cs 
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]

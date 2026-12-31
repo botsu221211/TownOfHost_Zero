@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using HarmonyLib;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 [HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
 class SelectRolesCCModePatch

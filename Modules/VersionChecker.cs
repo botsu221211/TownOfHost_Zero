@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 public static class VersionChecker
 {

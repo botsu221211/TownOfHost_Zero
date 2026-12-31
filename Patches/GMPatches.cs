@@ -3,10 +3,10 @@ using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Patches;
+namespace TownOfHostZero.Patches;
 
 /// <summary>
 /// GM の詳細設定の動き (TOH_Zero・TownOfHost-hamo を参考)

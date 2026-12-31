@@ -2,8 +2,8 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-namespace TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+namespace TownOfHostZero.Roles.Neutral;
 
 public sealed class Workaholic : RoleBase
 {

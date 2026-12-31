@@ -4,10 +4,10 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// /revive: 死んだ人を生き返らせる(ホストだけ・テストプレイのデバッグ用)。
@@ -180,6 +180,7 @@ public static class Revive
         }
 
         if (pc.GetRoleClass() is Roles.Crewmate.Crown crown) crown.OnRevived();
+        if (pc.GetRoleClass() is Roles.Impostor.Thanatophobia thanatophobia) thanatophobia.OnRevived();
 
         // 残った死体はホストの画面で消す(死体を探す役職・矢印に拾われないように)。ほかの人の画面には残る
         try
@@ -278,7 +279,7 @@ public static class Revive
 
         if (viewer.PlayerId == pc.PlayerId)
             // ホストが自分の画面でだけインポスターの役職の時、ホストの画面ではクルー(キルボタンは MOD が出す)
-            return pc.AmOwner && desync ? RoleTypes.Crewmate : baseRole;
+            return pc.AmOwner && desync ? RoleTypes.Crewmate : Roles.Impostor.Thanatophobia.OwnViewRole(pc, baseRole);
         if (desync)
             // ホストの画面では科学者(配った時と同じ)、ほかの人の画面ではクルー
             return viewer.AmOwner ? RoleTypes.Scientist : RoleTypes.Crewmate;

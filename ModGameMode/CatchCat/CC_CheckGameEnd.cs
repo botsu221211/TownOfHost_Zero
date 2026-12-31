@@ -1,8 +1,8 @@
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.CatchCat;
+namespace TownOfHostZero.CatchCat;
 
-class GameEndPredicate : TownOfHostY.GameEndPredicate
+class GameEndPredicate : TownOfHostZero.GameEndPredicate
 {
     public override bool CheckForEndGame(out GameOverReason reason)
     {

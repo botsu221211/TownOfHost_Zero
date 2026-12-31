@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ゲスト(ホスト以外)が使えるコマンドのオン/オフ (TOH_Zero)。オフのコマンドを使うと、本人にだけ「使えない」と出す

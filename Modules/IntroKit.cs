@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using TMPro;
 using UnityEngine;
-using Mathf = TownOfHostY.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
+using Mathf = TownOfHostZero.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
 using V2 = System.Numerics.Vector2;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 役職の発表の演出の共通部分 (TOH_Zero)。MOD を入れているホストの画面だけ。試合には影響しない。

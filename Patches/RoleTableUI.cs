@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 役職タブ(インポスター〜コンビネーション)を「役職名・出現確率・最大数・？・⚙」の表で表示する

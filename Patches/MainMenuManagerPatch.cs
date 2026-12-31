@@ -1,10 +1,10 @@
 using System;
 using HarmonyLib;
-using TownOfHostY.Modules;
-using TownOfHostY.Templates;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Templates;
 using UnityEngine;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(MainMenuManager))]
     public class MainMenuManagerPatch

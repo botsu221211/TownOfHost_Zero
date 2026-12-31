@@ -3,10 +3,10 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// ボマー / Bomber (ExtremeRoles から移植・ファントム置き換えのインポスター)
@@ -144,7 +144,7 @@ public sealed class Bomber : RoleBase, IImpostor
         var me = Player.GetTruePosition();
         var target = Main.AllAlivePlayerControls
             .Where(p => p != Player && !CustomNetObject.Is(p) && !p.inVent
-                && p.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor
+                && !p.Is(CustomRoleTypes.Impostor)
                 && bombs.All(b => b.TargetId != p.PlayerId)
                 && Vector2.Distance(me, p.GetTruePosition()) <= KillRange
                 && !PhysicsHelpers.AnythingBetween(me, p.GetTruePosition(), Constants.ShipAndObjectsMask, false))
@@ -224,7 +224,7 @@ public sealed class Bomber : RoleBase, IImpostor
             if (CustomNetObject.Is(pc) || pc.inVent) continue;
             if (pc.PlayerId != center.PlayerId && Vector2.Distance(pos, pc.GetTruePosition()) > BlastRadius) continue;
             // インポスターは必ず生き残る (ボマー本人は巻き込まれる)
-            if (pc.PlayerId != Player.PlayerId && pc.GetCustomRole().GetCustomRoleTypes() == CustomRoleTypes.Impostor) continue;
+            if (pc.PlayerId != Player.PlayerId && pc.Is(CustomRoleTypes.Impostor)) continue;
             // 爆弾を付けられた本人は必ず死ぬ。ほかは確率
             if (pc.PlayerId != center.PlayerId && IRandom.Instance.Next(100) >= chance) continue;
             victims.Add(pc);

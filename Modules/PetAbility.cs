@@ -4,10 +4,10 @@ using HarmonyLib;
 using Hazel;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// ペットを撫でて能力を使う仕組み (TownOfHost-Pko の Petactionpatch を参考)。

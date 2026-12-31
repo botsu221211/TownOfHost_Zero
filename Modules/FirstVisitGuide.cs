@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 初めて部屋に入ってきた人に、自動で /g (はじめての人向けの案内) を出す (TOH_Zero・MOD の設定でオンオフ)。

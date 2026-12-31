@@ -38,6 +38,7 @@ cp <出力先>/TownOfHost_Zero.dll "$G/BepInEx/plugins/"
 - Zero で足した処理は、できるだけ Zero 用のファイル(`Modules/` の新しいファイルなど)に書き、本家 Y のファイルには呼び出しを 1 行足すだけにする(本家の更新を取り込みやすくするため)
 
 ## 本家 TownOfHost_Y の取り込み
+- コードの中の名前(namespace)は、本家の `TownOfHostY` から `TownOfHostZero` に変えてある。取り込む時は、先に本家のコードの `TownOfHostY` を `TownOfHostZero` に置き換えてから比べる
 - 本家のファイルとの差分が小さいほど取り込みが楽。本家のファイルを大きく書き換えたり分けたりしない
 - 取り込む前に `git branch` などで戻せる場所を残す
 - 本家が消した機能でも Zero で使っているもの(RPC の同期など)は残す

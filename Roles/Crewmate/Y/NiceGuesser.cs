@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Class;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Class;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 public sealed class NiceGuesser : VoteGuesser
 {
     public static readonly SimpleRoleInfo RoleInfo =

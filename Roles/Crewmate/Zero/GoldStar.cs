@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// ゴールドスター / Gold Star (TOH_Zero・ネタ役)「さぁ、キミも輝くんだ！」

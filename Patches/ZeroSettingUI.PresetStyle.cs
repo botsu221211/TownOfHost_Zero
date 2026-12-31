@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using TownOfHostY.Templates;
+using TownOfHostZero.Templates;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// プリセット画面の見た目 (TOH_Zero)。ボタンの後ろに「板」(角の丸い四角) を敷いて、何が押せるか・どれを選んでいるかを見せる

@@ -1,7 +1,7 @@
 using AmongUs.GameOptions;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 public sealed class MadScientist : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =

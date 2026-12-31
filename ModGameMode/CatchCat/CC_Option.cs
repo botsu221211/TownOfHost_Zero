@@ -1,9 +1,9 @@
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Modules;
 using UnityEngine;
 using static Il2CppSystem.Uri;
 
-namespace TownOfHostY.CatchCat;
+namespace TownOfHostZero.CatchCat;
 
 static class Option
 {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// MOD 設定の欄(見出しごと)を、見出しを押して畳む/開く (TOH_Zero)。

@@ -1,11 +1,11 @@
 using System.Linq;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.AddOns.Common;
 using UnityEngine;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 public sealed class ChainShifter : RoleBase
 {

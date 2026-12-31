@@ -1,8 +1,8 @@
 using System;
-using TownOfHostY.Modules;
+using TownOfHostZero.Modules;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 設定画面の近未来風の見た目 (TOH_Zero)

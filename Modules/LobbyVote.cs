@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using AmongUs.GameOptions;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ロビー投票 (TOH_Zero)

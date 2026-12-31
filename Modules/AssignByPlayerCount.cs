@@ -3,11 +3,11 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Roles;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 人数ごとのアサイン数 (TOH_Zero)

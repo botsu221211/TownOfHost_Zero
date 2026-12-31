@@ -4,10 +4,10 @@ using System.Text;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// ファイブスター / Five Star (TOH_Zero・クルー陣営)「あなたに最高の料理をお届け！」

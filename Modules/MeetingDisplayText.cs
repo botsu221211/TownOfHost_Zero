@@ -1,12 +1,12 @@
 using System.Linq;
 using System.Text;
 using UnityEngine;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Madmate;
-using TownOfHostY.Roles.Impostor;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Madmate;
+using TownOfHostZero.Roles.Impostor;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 public static class MeetingDisplayText
 {

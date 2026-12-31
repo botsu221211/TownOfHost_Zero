@@ -1,7 +1,7 @@
 using System;
 using AmongUs.GameOptions;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public abstract class OptionBackupValue
     {

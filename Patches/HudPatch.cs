@@ -2,13 +2,13 @@ using System;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using static TownOfHostZero.Translator;
 using TMPro;
-using TownOfHostY.Templates;
+using TownOfHostZero.Templates;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 [HarmonyPatch(typeof(HudManager))]
 class HudManagerPatch

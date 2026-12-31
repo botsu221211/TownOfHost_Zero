@@ -6,10 +6,10 @@ using HarmonyLib;
 using Hazel;
 using InnerNet;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public enum CustomRPC
     {

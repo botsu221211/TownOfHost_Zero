@@ -6,14 +6,14 @@ using HarmonyLib;
 using Hazel;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Neutral;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Neutral;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 
 
@@ -1198,6 +1198,7 @@ public static class StandardIntroHelper
             {
                 if (role.GetCustomRoleTypes() != CustomRoleTypes.Impostor) continue;
                 if (seen.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor) continue;
+                if (Roles.Impostor.Thanatophobia.IsHidden(pc) || Roles.Impostor.Thanatophobia.IsHidden(seen)) continue; // 自覚するまで仲間に見せない
                 if (role.GetRoleInfo()?.IsDesyncImpostor == true) continue;
                 if (seen.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true) continue;
                 if (pc.GetCustomRole().GetRoleTypes() == RoleTypes.Phantom) continue;

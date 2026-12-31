@@ -1,7 +1,7 @@
 using System;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public class IntegerOptionItem : OptionItem
     {

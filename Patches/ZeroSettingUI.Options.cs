@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Templates;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Templates;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// MOD の設定タブ (MODの設定・インポスター〜属性) の画面。本編の設定の行は使わず、全部ここで作る

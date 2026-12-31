@@ -1,10 +1,10 @@
 using System.Text;
 using AmongUs.GameOptions;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// やることカード /card (TOH_Zero)。自分の役職の「勝ち方」「ボタンの使い方」「気をつけること」だけを短く、打った本人にだけ出す。

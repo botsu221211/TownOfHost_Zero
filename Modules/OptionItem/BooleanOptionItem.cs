@@ -1,8 +1,8 @@
 using System;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 using UnityEngine; // ScriptableObject 用
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public class BooleanOptionItem : OptionItem
     {

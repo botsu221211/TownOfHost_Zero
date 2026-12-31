@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Roles
+namespace TownOfHostZero.Roles
 {
     public static class RoleAssignManager
     {

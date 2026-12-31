@@ -5,10 +5,10 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
 class SetUpRoleTextCoBeginPatch
@@ -363,7 +363,7 @@ class BeginImpostorPatch
                 foreach (var pc in Main.AllPlayerControls)
                 {
                     if (pc.AmOwner || yourTeam.Contains(pc)) continue;
-                    if (pc.GetCustomRole().GetCustomRoleTypes() == CustomRoleTypes.Impostor) yourTeam.Add(pc);
+                    if (pc.Is(CustomRoleTypes.Impostor)) yourTeam.Add(pc);
                 }
             }
             return true;

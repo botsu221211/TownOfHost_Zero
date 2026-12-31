@@ -3,11 +3,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// ブーメラン使い / Boomerang (TOH_Zero・ファントム置き換えのインポスター)
@@ -278,7 +278,7 @@ public sealed class Boomerang : RoleBase, IImpostor
     /// <summary>当たる人 (自分・インポスター陣営・ダミー・ベントの中などは当たらない)</summary>
     private bool CanHit(PlayerControl t)
         => t != null && t.IsAlive() && t.PlayerId != Player.PlayerId && !CustomNetObject.Is(t)
-            && !t.inVent && !t.inMovingPlat && (BrawlMode.InGame || t.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor)
+            && !t.inVent && !t.inMovingPlat && (BrawlMode.InGame || !t.Is(CustomRoleTypes.Impostor))
             && !(Christmas.LoversBombOnly && Christmas.IsProtectedLover(t));
 
     private bool Kill(PlayerControl target)

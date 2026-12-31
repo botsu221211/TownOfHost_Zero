@@ -2,10 +2,10 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// バルーナー / Ballooner (TownOfHost-K から移植・ファントム置き換えのインポスター)
@@ -143,7 +143,7 @@ public sealed class Ballooner : RoleBase, IImpostor
         var victims = Main.AllAlivePlayerControls
             .Where(p => !CustomNetObject.Is(p)
                 && (p.PlayerId != Player.PlayerId || suicide)
-                && (p.PlayerId == Player.PlayerId || OptionTargetImpostor.GetBool() || p.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor)
+                && (p.PlayerId == Player.PlayerId || OptionTargetImpostor.GetBool() || !p.Is(CustomRoleTypes.Impostor))
                 && Vector2.Distance(me, p.GetTruePosition()) <= range)
             .ToArray();
         Logger.Info($"{Player.GetNameWithRole()} : 風船が破裂 (範囲 {range}・{victims.Length} 人)", nameof(Ballooner));

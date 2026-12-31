@@ -5,9 +5,9 @@ using System.IO;
 using System.Net.Http;
 using System.Linq;
 using System.Runtime.InteropServices;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     class VoiceReader
     {

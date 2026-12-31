@@ -1,8 +1,8 @@
 using System.Linq;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 期間限定: クリスマス機能 (TOH_Zero)
@@ -14,6 +14,9 @@ namespace TownOfHostY.Modules;
 /// </summary>
 public static class Christmas
 {
+    /// <summary>クリスマス機能の欄を出すか。12月に true、1月に false にする(false の間は設定が無く、全部オフ)</summary>
+    private static readonly bool Enabled = false;
+
     private static OptionItem OptLoversBombOnly;
     private static OptionItem OptRoleNotice;
     private static OptionItem OptTouchBomb;
@@ -36,14 +39,15 @@ public static class Christmas
         CustomRoles.Blizzard,
         CustomRoles.Krampus,
         CustomRoles.GingerMan,
-        CustomRoles.FriedPotato,     // 期間限定でフライドチキン
-        CustomRoles.MadFriedPotato,  // 期間限定でマッドフライドチキン
+        CustomRoles.FriedPotato,     // 12月はフライドチキン
+        CustomRoles.MadFriedPotato,  // 12月はマッドフライドチキン
     };
     /// <summary>この試合の最初の会議で通知するか</summary>
     private static bool pendingRoleNotice;
 
     public static void SetupCustomOption(int id)
     {
+        if (!Enabled) return;
         TextOptionItem.Create(id, "Head.Christmas", TabGroup.ModMainSettings)
             .SetColor(new UnityEngine.Color32(60, 200, 90, 255))
             .SetGameMode(CustomGameMode.Standard);

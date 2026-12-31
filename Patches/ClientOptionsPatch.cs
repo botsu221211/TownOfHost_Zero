@@ -1,8 +1,8 @@
 using HarmonyLib;
 
-using TownOfHostY.Modules.ClientOptions;
+using TownOfHostZero.Modules.ClientOptions;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(OptionsMenuBehaviour), nameof(OptionsMenuBehaviour.Start))]
     public static class OptionsMenuBehaviourStartPatch

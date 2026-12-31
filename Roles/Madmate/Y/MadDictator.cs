@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 
 public sealed class MadDictator : RoleBase
 {

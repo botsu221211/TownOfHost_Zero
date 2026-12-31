@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 役職図鑑 (TOH_Zero)
@@ -251,7 +251,8 @@ public static class RoleCollection
                     continue;
                 }
                 changed = true;
-                if (NotifyNew) pendingNew[pc.PlayerId] = (role, key);
+                // 覚醒役職は、本人がまだ知らないので知らせない(図鑑には登録する)
+                if (NotifyNew && pc.GetRoleClass() is not Roles.Core.Interfaces.IAwakeningRole) pendingNew[pc.PlayerId] = (role, key);
                 var count = e.Roles.Count(r => AllRoles.Contains(r));
                 Logger.Info($"{e.Name} の図鑑に {role} を登録 ({count}個)", nameof(RoleCollection));
                 if (MilestoneEvery > 0 && count % MilestoneEvery == 0) pendingMilestones.Add((e.Name, count));

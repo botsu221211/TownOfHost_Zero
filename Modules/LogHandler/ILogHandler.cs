@@ -1,6 +1,6 @@
 using System;
 
-namespace TownOfHostY.Modules
+namespace TownOfHostZero.Modules
 {
     public interface ILogHandler
     {

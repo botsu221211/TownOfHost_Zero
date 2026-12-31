@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 名前の送信回数の計測 (TOH_Zero)

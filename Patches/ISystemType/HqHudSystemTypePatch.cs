@@ -1,11 +1,11 @@
 using HarmonyLib;
 using Hazel;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Neutral;
 
-namespace TownOfHostY.Patches.ISystemType;
+namespace TownOfHostZero.Patches.ISystemType;
 
 [HarmonyPatch(typeof(HqHudSystemType), nameof(HqHudSystemType.UpdateSystem))]
 public static class HqHudSystemTypeUpdateSystemPatch

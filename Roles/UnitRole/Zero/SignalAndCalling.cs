@@ -2,11 +2,11 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Impostor;
-using TownOfHostY.Roles.Madmate;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Impostor;
+using TownOfHostZero.Roles.Madmate;
 
-namespace TownOfHostY.Roles.Unit;
+namespace TownOfHostZero.Roles.Unit;
 
 /// <summary>
 /// シグナル＆コーリング (TOH_Zero) のコンビ設定

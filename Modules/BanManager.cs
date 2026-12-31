@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Text.RegularExpressions;
 using HarmonyLib;
-using TownOfHostY.Attributes;
-using static TownOfHostY.Translator;
-namespace TownOfHostY
+using TownOfHostZero.Attributes;
+using static TownOfHostZero.Translator;
+namespace TownOfHostZero
 {
     public static class BanManager
     {

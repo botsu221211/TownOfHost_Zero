@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Options;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Options;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 
 public static class TieBreaker
 {

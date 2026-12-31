@@ -4,10 +4,10 @@ using System.Text;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -107,7 +107,7 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable
     }
 
     // インポスターが誰か分かるタスク数に達しているか
-    private bool KnowsImpostor()
+    public bool KnowsImpostor()
         => KnowImpostorTasks != 0 &&
         VentEnterTask.NowTaskCountNow(Player.PlayerId) >= KnowImpostorTasks;
     // インポスターの役職が分かるタスク数に達しているか

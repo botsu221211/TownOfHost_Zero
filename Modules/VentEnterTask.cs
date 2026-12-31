@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Madmate;
-using static TownOfHostY.Utils;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Madmate;
+using static TownOfHostZero.Utils;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 static class VentEnterTask
 {
     public static List<byte> PlayerIdList = new();

@@ -2,7 +2,7 @@ using Hazel;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using InnerNet;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public class WriterProxy : ICustomWriter
     {

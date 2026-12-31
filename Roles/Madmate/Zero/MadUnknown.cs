@@ -5,10 +5,10 @@ using AmongUs.GameOptions;
 using Hazel;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 
 /// <summary>
 /// マッドアンノウン (TOH_Zero)

@@ -6,10 +6,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AmongUs.Data;
 using HarmonyLib;
-using TownOfHostY.Attributes;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Attributes;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public static class TemplateManager
     {

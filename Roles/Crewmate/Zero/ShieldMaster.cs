@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// シールドマスター / Shield Master (TOH_Zero・武器系)
@@ -149,7 +149,8 @@ public sealed class ShieldMaster : RoleBase
         durability--;
         Logger.Info($"{killer.GetNameWithRole()} のキルをガードした (耐久 残り {durability})", nameof(ShieldMaster));
         info.CanKill = false;
-        PushBack(killer, dir, OptionPushDistance.GetFloat());
+        // 自覚していないタナトフォビアは押し返さない(自分がキルしようとしたと分かってしまう)
+        if (!Impostor.Thanatophobia.IsHidden(killer)) PushBack(killer, dir, OptionPushDistance.GetFloat());
         if (OptionResetKillerCooldown.GetBool()) killer.SetKillCooldown();
         if (durability <= 0) CloseShield("耐久が 0");
         return false;

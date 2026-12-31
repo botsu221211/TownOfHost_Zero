@@ -3,7 +3,7 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 試合が始まる前の読み込み画面 (「他のプレイヤーを待っています」) を Zero の見た目にする (TOH_Zero・自分の画面だけ)

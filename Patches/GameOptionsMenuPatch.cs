@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public static class ModGameOptionsMenu
 {

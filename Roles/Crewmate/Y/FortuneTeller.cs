@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using AmongUs.GameOptions;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-using static TownOfHostY.Utils;
-using static TownOfHostY.Translator;
+using static TownOfHostZero.Utils;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 public sealed class FortuneTeller : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -159,6 +159,7 @@ public sealed class FortuneTeller : RoleBase
             || seen.Is(CustomRoles.GrudgeSheriff))) return;
 
         enabled = true;
+        if (seen.Is(CustomRoles.KillMe)) { roleText = TownOfHostZero.Roles.Neutral.KillMe.FortuneText(ConfirmCamp); return; } // クルーと出る
 
         if (!ConfirmCamp) return;   //役職表示
 

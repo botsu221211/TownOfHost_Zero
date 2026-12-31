@@ -1,7 +1,7 @@
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 廃村(引き分けで試合を終わらせる)

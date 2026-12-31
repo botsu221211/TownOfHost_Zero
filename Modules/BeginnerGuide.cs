@@ -1,4 +1,4 @@
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// はじめての人向けの案内 /guide (TOH_Zero)

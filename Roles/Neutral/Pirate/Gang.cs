@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 public sealed class Gang : RoleBase, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -65,7 +65,7 @@ public sealed class Gang : RoleBase, IAdditionalWinner
         if (!isComplete && IsTaskFinished)
         {
             isComplete = true;
-            foreach (var target in Main.AllPlayerControls.Where(pc=> pc.Is(CustomRoleTypes.Impostor)))
+            foreach (var target in Main.AllPlayerControls.Where(pc=> pc.GetCustomRole().IsImpostor()))
             {
                 NameColorManager.Add(pirate.PlayerId, target.PlayerId);
             }

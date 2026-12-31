@@ -5,9 +5,9 @@ using HarmonyLib;
 using Hazel;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     class RandomSpawn
     {

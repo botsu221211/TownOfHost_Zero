@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 using System.Linq;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 public static class JackalTeamSync
 {

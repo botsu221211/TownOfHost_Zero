@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public static class ObjectHelper
 {

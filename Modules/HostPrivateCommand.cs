@@ -1,4 +1,4 @@
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ホストの /cmd 付きコマンド (TOH_Zero)

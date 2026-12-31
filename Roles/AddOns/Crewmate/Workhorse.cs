@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Options;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.AddOns.Crewmate
+namespace TownOfHostZero.Roles.AddOns.Crewmate
 {
     public static class Workhorse
     {

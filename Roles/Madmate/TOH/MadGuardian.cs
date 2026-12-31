@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Options;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 public sealed class MadGuardian : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =

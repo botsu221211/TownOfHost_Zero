@@ -4,12 +4,12 @@ using HarmonyLib;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using static TownOfHostY.Translator;
-using static TownOfHostY.Utils;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using static TownOfHostZero.Translator;
+using static TownOfHostZero.Utils;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 public sealed class Telepathisters : RoleBase, IImpostor, IKillFlashSeeable
 {

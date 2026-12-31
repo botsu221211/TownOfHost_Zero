@@ -2,10 +2,10 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 /// <summary>
 /// スマッシャー / Smasher (ExtremeRoles から移植・ファントム置き換えのインポスター)
@@ -149,7 +149,7 @@ public sealed class Smasher : RoleBase, IImpostor
         var me = Player.GetTruePosition();
         var target = Main.AllAlivePlayerControls
             .Where(p => p != Player && !CustomNetObject.Is(p) && !p.inVent && !p.inMovingPlat && !p.onLadder
-                && p.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor
+                && !p.Is(CustomRoleTypes.Impostor)
                 && Vector2.Distance(me, p.GetTruePosition()) <= KillRange
                 && !PhysicsHelpers.AnythingBetween(me, p.GetTruePosition(), Constants.ShipAndObjectsMask, false))
             .OrderBy(p => Vector2.Distance(me, p.GetTruePosition()))

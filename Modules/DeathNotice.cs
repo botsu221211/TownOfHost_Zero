@@ -1,6 +1,6 @@
-using static TownOfHostY.Translator;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 何で死んだ？通知 (TOH_Zero・MOD の設定「幽霊設定」でオンオフ)。

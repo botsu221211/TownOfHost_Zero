@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 能力を使った時に、その場所に出す絵 (TOH_Zero)。ダミー (CustomNetObject) の名前の文字で描くので、MOD を入れていない人にも見える。

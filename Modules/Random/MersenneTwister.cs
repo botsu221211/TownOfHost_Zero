@@ -22,7 +22,7 @@
 
 using System;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public class MersenneTwister : IRandom
 {

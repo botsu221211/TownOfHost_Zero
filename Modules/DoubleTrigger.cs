@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 using UnityEngine;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     static class DoubleTrigger
     {

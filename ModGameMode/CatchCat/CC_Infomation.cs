@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Text;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Utils;
-using static TownOfHostY.Translator;
-using static TownOfHostY.CatchCat.Option;
-using static TownOfHostY.CatchCat.Common;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Utils;
+using static TownOfHostZero.Translator;
+using static TownOfHostZero.CatchCat.Option;
+using static TownOfHostZero.CatchCat.Common;
 using UnityEngine;
 
-namespace TownOfHostY.CatchCat;
+namespace TownOfHostZero.CatchCat;
 
 static class Infomation
 {

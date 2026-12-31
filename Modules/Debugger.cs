@@ -5,9 +5,9 @@ using System.IO;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
 using LogLevel = BepInEx.Logging.LogLevel;
-using TownOfHostY.Modules;
+using TownOfHostZero.Modules;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     class Webhook
     {

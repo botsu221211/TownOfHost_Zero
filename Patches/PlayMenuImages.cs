@@ -2,7 +2,7 @@ using System;
 using HarmonyLib;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 「プレイ」を押した後の「ローカル」「オンライン」ボタンの絵を TOH_Zero の絵に差し替える

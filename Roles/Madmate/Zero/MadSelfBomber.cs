@@ -2,9 +2,9 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 
 /// <summary>
 /// マッド自爆魔 / MadSelfBomber (TOH_Zero・ネタ役)

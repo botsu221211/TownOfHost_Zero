@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using TownOfHostY.Modules;
+using TownOfHostZero.Modules;
 
-namespace TownOfHostY.Attributes;
+namespace TownOfHostZero.Attributes;
 
 [AttributeUsage(AttributeTargets.Method)]
 public abstract class InitializerAttribute<T> : Attribute

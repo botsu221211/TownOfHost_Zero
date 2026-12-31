@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Unit;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Unit;
 
-namespace TownOfHostY.Roles.Madmate;
+namespace TownOfHostZero.Roles.Madmate;
 
 /// <summary>
 /// コーリング (TOH_Zero) / シグナル＆コーリングのマッドメイト側

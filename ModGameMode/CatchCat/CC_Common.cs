@@ -1,12 +1,12 @@
 using System;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Utils;
-using static TownOfHostY.CatchCat.Option;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Utils;
+using static TownOfHostZero.CatchCat.Option;
 using UnityEngine;
 using System.Collections.Generic;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY.CatchCat;
+namespace TownOfHostZero.CatchCat;
 
 static class Common
 {

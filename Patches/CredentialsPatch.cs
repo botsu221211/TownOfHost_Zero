@@ -5,13 +5,13 @@ using HarmonyLib;
 using TMPro;
 using UnityEngine;
 
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Templates;
-using static TownOfHostY.Translator;
-using TownOfHostY.Roles.Crewmate;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Templates;
+using static TownOfHostZero.Translator;
+using TownOfHostZero.Roles.Crewmate;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch]
     public static class CredentialsPatch

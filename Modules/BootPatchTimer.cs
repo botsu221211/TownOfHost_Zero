@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using HarmonyLib;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 起動時の Harmony の差し込み (TOH_Zero)。Harmony.PatchAll と同じ順で 1 クラスずつ差し込み、時間を測って、

@@ -3,10 +3,10 @@ using System.Linq;
 using Hazel;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 public sealed class Executioner : RoleBase, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -80,7 +80,7 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
         foreach (var target in Main.AllPlayerControls)
         {
             if (playerId == target.PlayerId) continue;
-            else if (!CanTargetImpostor && target.Is(CustomRoleTypes.Impostor)) continue;
+            else if (!CanTargetImpostor && target.GetCustomRole().IsImpostor()) continue;
             else if (!CanTargetNeutralKiller && target.IsNeutralKiller()) continue;
             if (target.Is(CustomRoles.GM)) continue;
 

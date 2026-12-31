@@ -4,10 +4,10 @@ using System.Reflection;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// シーフ / Thief (TOH_Zero・ネタ役)
@@ -210,7 +210,7 @@ public sealed class Thief : RoleBase
     {
         try
         {
-            var type = typeof(Thief).Assembly.GetType($"TownOfHostY.Roles.AddOns.Common.{role}");
+            var type = typeof(Thief).Assembly.GetType($"TownOfHostZero.Roles.AddOns.Common.{role}");
             var field = type?.GetField("playerIdList", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
             if (field?.GetValue(null) is List<byte> list) list.Remove(playerId);
             else Logger.Warn($"{role} の持ち主の一覧が見つからなかった", nameof(Thief));

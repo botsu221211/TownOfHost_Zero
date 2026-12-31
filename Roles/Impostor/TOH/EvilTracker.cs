@@ -4,11 +4,11 @@ using Hazel;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Roles.Impostor;
+namespace TownOfHostZero.Roles.Impostor;
 
 public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidekickable
 {
@@ -50,6 +50,12 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
                 TargetArrow.Add(playerId, targetId);
             }
         }
+    }
+
+    /// <summary>後から仲間だと分かったインポスター(自覚したタナトフォビア)への矢印を足す</summary>
+    public void AddImpostor(byte targetId)
+    {
+        if (targetId != Player.PlayerId && ImpostorsId.Add(targetId)) TargetArrow.Add(Player.PlayerId, targetId);
     }
 
     private static BooleanOptionItem OptionCanSeeKillFlash;

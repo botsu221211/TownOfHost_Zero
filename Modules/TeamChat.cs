@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 陣営チャット (TOH_Zero)。同じ陣営の仲間だけに届くメッセージを送る
@@ -75,7 +75,7 @@ public static class TeamChat
     private static bool IsMember(PlayerControl pc, Team team) => pc != null && team switch
     {
         // マッドメイトはインポスターが分からないので入れない
-        Team.Impostor => pc.GetCustomRole().GetCustomRoleTypes() == CustomRoleTypes.Impostor && pc.Is(CountTypes.Impostor),
+        Team.Impostor => pc.Is(CustomRoleTypes.Impostor) && pc.Is(CountTypes.Impostor),
         Team.Lovers => Lovers.playersList.Any(p => p != null && p.PlayerId == pc.PlayerId),
         Team.Jackal => pc.Is(CountTypes.Jackal),
         Team.Reindeer => pc.Is(CountTypes.Reindeer),

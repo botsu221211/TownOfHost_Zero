@@ -5,11 +5,11 @@ using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
-using static TownOfHostY.Translator;
-using TownOfHostY.Roles.Neutral;
-using TownOfHostY.Modules;
+using static TownOfHostZero.Translator;
+using TownOfHostZero.Roles.Neutral;
+using TownOfHostZero.Modules;
 
-namespace TownOfHostY.Roles.Core.Class;
+namespace TownOfHostZero.Roles.Core.Class;
 
 public abstract class VoteGuesser : RoleBase
 {

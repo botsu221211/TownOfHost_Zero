@@ -13,20 +13,20 @@ using AmongUs.GameOptions;
 using Il2CppInterop.Runtime.InteropTypes;
 using InnerNet;
 using Microsoft.VisualBasic;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.AddOns.Crewmate;
-using TownOfHostY.Roles.AddOns.Impostor;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Impostor;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.AddOns.Crewmate;
+using TownOfHostZero.Roles.AddOns.Impostor;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Impostor;
+using TownOfHostZero.Roles.Neutral;
 using UnityEngine;
-using static TownOfHostY.Translator;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public static class Utils
 {
@@ -416,7 +416,7 @@ public static class Utils
                     hasTasks = false;
                     break;
                 default:
-                    if (role.IsImpostor()) hasTasks = false;
+                    if (role.IsImpostor() && !Roles.Impostor.Thanatophobia.IsHidden(p.Object)) hasTasks = false;
                     break;
             }
             //タスクを勝利用にカウントしない
@@ -483,9 +483,9 @@ public static class Utils
 
         Color TextColor = Color.yellow;
         var info = GetPlayerInfoById(playerId);
-        var TaskCompleteColor = HasTasks(info) ? Color.green : GetRoleColor(state.GetNowMainRole()).ShadeColor(0.5f);
+        var TaskCompleteColor = HasTasks(info) || Roles.Impostor.Thanatophobia.IsHidden(info.Object) ? Color.green : GetRoleColor(state.GetNowMainRole()).ShadeColor(0.5f);
         //タスク完了後の色
-        var NonCompleteColor = HasTasks(info) ? Color.yellow : Color.white;
+        var NonCompleteColor = HasTasks(info) || Roles.Impostor.Thanatophobia.IsHidden(info.Object) ? Color.yellow : Color.white;
         //カウントされない人外は白色
         if (Workhorse.IsThisRole(playerId))
             NonCompleteColor = Workhorse.RoleColor;
@@ -564,7 +564,7 @@ public static class Utils
                 }
 
                 var subroleString = $"<size=85%>{GetString(subroleName)}</size>".Color(GetRoleColor(subRole).ToReadableColor());
-                var subroleInfoString = $"{Modules.SwitchSafeText.Wrap(GetString($"{subroleName}InfoLong"))}</line-height></size>";
+                var subroleInfoString = $"{Modules.SwitchSafeText.Wrap(Modules.RoleFrom.Append(GetString($"{subroleName}InfoLong"), subRole))}</line-height></size>";
 
                 sb.Append(subroleString).Append(formatTag).Append(subroleInfoString);
 
@@ -579,6 +579,7 @@ public static class Utils
     /// </summary>
     private static string AppendRoleHeader(StringBuilder sb, CustomRoles role, string roleNameKey, string infoLong)
     {
+        infoLong = Modules.RoleFrom.Append(infoLong, role); // 最後に「From 〇〇」
         var roleInfo = role.GetRoleInfo();
         var color = GetRoleColor(role).ToReadableColor();
         if (roleInfo == null && role.IsAddOn())
@@ -692,7 +693,7 @@ public static class Utils
     {
         string roleInfoLong = GetRoleInfoLongText(role);
 
-        return $"{GetString(role.ToString()).Color(GetRoleColor(role).ToReadableColor())}\n{roleInfoLong}";
+        return $"{GetString(role.ToString()).Color(GetRoleColor(role).ToReadableColor())}\n{Modules.RoleFrom.Append(roleInfoLong, role)}";
     }
 
     public static void ShowRoleInfoLong(CustomRoles role, byte PlayerId = byte.MaxValue)
@@ -747,8 +748,8 @@ public static class Utils
         {
             SendMessageAutoSplit(GetString("CurrentActiveSettingsHelp") + ":", true, sendTo: PlayerId);
             SendMessageAutoSplit(GetString("HideAndSeekInfo"), true, sendTo: PlayerId);
-            if (CustomRoles.HASFox.IsEnable()) { SendMessageAutoSplit(GetRoleName(CustomRoles.HASFox) + GetString("HASFoxInfoLong"), true, sendTo: PlayerId); }
-            if (CustomRoles.HASTroll.IsEnable()) { SendMessageAutoSplit(GetRoleName(CustomRoles.HASTroll) + GetString("HASTrollInfoLong"), true, sendTo: PlayerId); }
+            if (CustomRoles.HASFox.IsEnable()) { SendMessageAutoSplit(GetRoleName(CustomRoles.HASFox) + Modules.RoleFrom.Append(GetString("HASFoxInfoLong"), CustomRoles.HASFox), true, sendTo: PlayerId); }
+            if (CustomRoles.HASTroll.IsEnable()) { SendMessageAutoSplit(GetRoleName(CustomRoles.HASTroll) + Modules.RoleFrom.Append(GetString("HASTrollInfoLong"), CustomRoles.HASTroll), true, sendTo: PlayerId); }
         }
         else if (Options.IsCCMode)
         {
@@ -780,7 +781,7 @@ public static class Utils
             }
             if (filter == null && Options.EnableGM.GetBool())
             {
-                SendMessageAutoSplit($"{formatTag}{GetRoleName(CustomRoles.GM)}{GetString("GMInfoLong")}", false, "", PlayerId, formatTag);
+                SendMessageAutoSplit($"{formatTag}{GetRoleName(CustomRoles.GM)}{Modules.RoleFrom.Append(GetString("GMInfoLong"), CustomRoles.GM)}", false, "", PlayerId, formatTag);
             }
 
             foreach (var role in CustomRolesHelper.AllStandardRoles)// OneNight追加時にワンナイト役職も含める
@@ -814,7 +815,7 @@ public static class Utils
                 formatTag = "<size=70%><line-height=1.6pic>";
 
                 sb.Append($"<size=85%>{GetRoleName(role)}</size>".Color(GetRoleColor(role).ToReadableColor()))
-                    .Append(formatTag).Append('\n').Append(infoLongText);
+                    .Append(formatTag).Append('\n').Append(Modules.RoleFrom.Append(infoLongText, role));
                 SendMessageAutoSplitAndClearSB(PlayerId, sb, "", formatTag);
 
                 //setting
@@ -835,7 +836,7 @@ public static class Utils
                 formatTag = "<size=70%><line-height=1.6pic>";
 
                 sb.Append($"<size=85%>{GetRoleName(role)}</size>".Color(GetRoleColor(role).ToReadableColor()))
-                    .Append(formatTag).Append(GetString($"{addonName}InfoLong"));
+                    .Append(formatTag).Append(Modules.RoleFrom.Append(GetString($"{addonName}InfoLong"), role));
                 SendMessageAutoSplitAndClearSB(PlayerId, sb, "", formatTag);
 
                 //setting
@@ -856,7 +857,7 @@ public static class Utils
                 formatTag = "<size=70%><line-height=1.6pic>";
 
                 sb.Append($"<size=85%>{GetRoleName(role)}</size>".Color(GetRoleColor(role).ToReadableColor()))
-                    .Append(formatTag).Append(GetString($"{addonName}InfoLong"));
+                    .Append(formatTag).Append(Modules.RoleFrom.Append(GetString($"{addonName}InfoLong"), role));
 
                 SendMessageAutoSplit(sb.ToString(), false, "", PlayerId, formatTag);
             }
@@ -1753,6 +1754,8 @@ public static class Utils
                 || seer.Is(CustomRoles.Reindeer) // トナカイからはサンタが分かる
                 || seer.Is(CustomRoles.Unconscious) // 信頼のゲージ
                 || seer.Is(CustomRoles.Zeus) // 死んだ人の陣営
+                || seer.Is(CustomRoles.KillMe) // 選んだ相手の ♡
+                || seer.Is(CustomRoles.Insurer) // 保険をかけた相手の印
                 || Roles.Crewmate.GuardDog.NeedsOthersNames(seer)
                 || Roles.Crewmate.Bestie.NeedsOthersNames(seer)
                 || Roles.Neutral.Scarlet.NeedsOthersNames(seer)
@@ -1924,7 +1927,7 @@ public static class Utils
     }
     public static void CountAlivePlayers(bool sendLog = false)
     {
-        int AliveImpostorCount = Main.AllAlivePlayerControls.Count(pc => pc.Is(CustomRoleTypes.Impostor));
+        int AliveImpostorCount = Main.AllAlivePlayerControls.Count(pc => pc.GetCustomRole().IsImpostor());
         if (Main.AliveImpostorCount != AliveImpostorCount)
         {
             Logger.Info("生存しているインポスター:" + AliveImpostorCount + "人", "CountAliveImpostors");

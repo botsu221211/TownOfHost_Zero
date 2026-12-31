@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral
+namespace TownOfHostZero.Roles.Neutral
 {
     public sealed class Ogre : RoleBase, IKiller, ISchrodingerCatOwner, IAdditionalWinner
     {
@@ -105,7 +105,7 @@ namespace TownOfHostY.Roles.Neutral
             killer.ResetKillCooldown();
             target.ResetKillCooldown();
 
-            if (!killer.Is(CustomRoleTypes.Impostor)) //インポスター以外からのキル
+            if (!killer.GetCustomRole().IsImpostor()) //インポスター以外からのキル
             {
                 target.RpcMurderPlayer(killer);
             }

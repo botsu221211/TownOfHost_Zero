@@ -4,14 +4,14 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 
 using AmongUs.GameOptions;
-using TownOfHostY.Attributes;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Impostor;
-using TownOfHostY.Roles.Neutral;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Unit;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Impostor;
+using TownOfHostZero.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Unit;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public static class AntiBlackout
 {
@@ -129,7 +129,7 @@ public static class AntiBlackout
         lastHiddenExiledPlayerId = byte.MaxValue;
         int clientId = exiled.GetClientId();
         if (clientId == -1) return;
-        var ghost = exiled.GetCustomRole().IsImpostor() ? RoleTypes.ImpostorGhost : RoleTypes.CrewmateGhost;
+        var ghost = exiled.GetCustomRole().IsImpostor() && !Thanatophobia.IsHidden(exiled) ? RoleTypes.ImpostorGhost : RoleTypes.CrewmateGhost;
         exiled.RpcSetRoleDesync(ghost, clientId, canOverrideRole: true);
         logger.Info($"{exiled.Data?.PlayerName}: 本人の画面の役職を {ghost} に戻しました");
     }
@@ -199,7 +199,7 @@ public static class AntiBlackout
             sender.StartMessage(clientId);
             var count = 0;
 
-            foreach (var dummy in list)
+            foreach (var dummy in Thanatophobia.FilterDummies(list, pc, ExiledPlayerId))
             {
                 if (killer != null && dummy.PlayerId == pc.PlayerId) continue;
                 // 身代わりは客の画面でインポスター側の役職に見えないと意味がない

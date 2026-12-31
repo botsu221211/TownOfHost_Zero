@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Neutral;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 public static class ChainShifterAddon
 {
     //private static readonly int Id = (int)offsetId.AddonNeu + 100;

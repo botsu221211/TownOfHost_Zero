@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Madmate;
-using TownOfHostY.Roles.Crewmate;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Madmate;
+using TownOfHostZero.Roles.Crewmate;
 using System.Diagnostics.Metrics;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Neutral;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 public class MeetingVoteManager
 {
@@ -196,6 +196,7 @@ public class MeetingVoteManager
 
         // インフェクショナー: この会議の投票で感染を広げる
         Roles.Neutral.Infectioner.OnMeetingEnd(AllVotes);
+        Roles.Impostor.HateKiller.OnMeetingEnd(AllVotes); // 入った票でキルクールを短くする
         bool disablejudge = false;
         // スキップ・同数の時は exiled が null
         if (exiled != null && GingerMan.CheckExile(exiled.PlayerId) is false)

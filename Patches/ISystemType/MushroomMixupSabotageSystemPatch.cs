@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Hazel;
 
-namespace TownOfHostY.Patches.ISystemType;
+namespace TownOfHostZero.Patches.ISystemType;
 
 [HarmonyPatch(typeof(MushroomMixupSabotageSystem), nameof(MushroomMixupSabotageSystem.UpdateSystem))]
 public static class MushroomMixupSabotageSystemUpdateSystemPatch

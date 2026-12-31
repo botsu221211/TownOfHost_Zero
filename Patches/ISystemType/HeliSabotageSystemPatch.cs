@@ -1,9 +1,9 @@
 using HarmonyLib;
 using Hazel;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Patches.ISystemType;
+namespace TownOfHostZero.Patches.ISystemType;
 
 [HarmonyPatch(typeof(HeliSabotageSystem), nameof(HeliSabotageSystem.UpdateSystem))]
 public static class HeliSabotageSystemUpdateSystemPatch

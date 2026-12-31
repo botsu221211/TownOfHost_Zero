@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     static class VentSelect
     {

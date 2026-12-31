@@ -1,7 +1,7 @@
 using AmongUs.GameOptions;
 using HarmonyLib;
 
-namespace TownOfHost_Y.Patches
+namespace TownOfHostZero.Patches
 {
     [HarmonyPatch(typeof(LogicOptions), nameof(LogicOptions.GetKillDistance))]
     internal class KillDistancePatch

@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 [HarmonyPatch(typeof(GameSettingMenu))]
 public class GameSettingMenuPatch

@@ -1,10 +1,10 @@
 using System.Linq;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 using static UnityEngine.GraphicsBuffer;
 
-namespace TownOfHostY.Roles.Neutral;
+namespace TownOfHostZero.Roles.Neutral;
 
 public sealed class LoveCutter : RoleBase
 {
@@ -76,7 +76,7 @@ public sealed class LoveCutter : RoleBase
         if (!KnowKiller || !IsTaskFinished || !Player.IsAlive()) return true;
 
         foreach (var killer in Main.AllAlivePlayerControls
-            .Where(pc => pc.Is(CustomRoleTypes.Impostor) || pc.IsCrewKiller() || pc.IsNeutralKiller()))
+            .Where(pc => pc.GetCustomRole().IsImpostor() || pc.IsCrewKiller() || pc.IsNeutralKiller()))
         {
             NameColorManager.Add(Player.PlayerId, killer.PlayerId);
         }

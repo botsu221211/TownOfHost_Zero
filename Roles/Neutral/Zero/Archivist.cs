@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 using AmongUs.GameOptions;
 using HarmonyLib;
 using MS.Internal.Xml.XPath;
-using TownOfHostY.Attributes;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral
+namespace TownOfHostZero.Roles.Neutral
 {
     public sealed class Archivist : RoleBase, IKiller, IMeetingTimeAlterable
     {

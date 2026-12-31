@@ -6,12 +6,12 @@ using Il2CppSystem.Linq;
 using InnerNet;
 using Mathf = UnityEngine.Mathf;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Neutral;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Neutral;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.AddOns.Common;
 
-namespace TownOfHostY.Modules
+namespace TownOfHostZero.Modules
 {
     public class PlayerGameOptionsSender : GameOptionsSender
     {

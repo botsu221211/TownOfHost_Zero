@@ -2,12 +2,12 @@ using AmongUs.Data;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HarmonyLib;
 using System.Collections;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Crewmate;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Crewmate;
+using TownOfHostZero.Roles.Neutral;
 using AmongUs.GameOptions;
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     class ExileControllerWrapUpPatch
     {

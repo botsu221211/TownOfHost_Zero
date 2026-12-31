@@ -1,7 +1,7 @@
 using System.Text;
-using static TownOfHostY.Translator;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// /h のコマンド一覧 (TOH_Zero)。長い一覧を 1 度に出さず、よく使うものと番号付きの分け方を出して、/h 1 のように中身を見る。

@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// TOH_Zero のホーム画面(タイトル画面)

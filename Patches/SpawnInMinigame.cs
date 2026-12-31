@@ -1,8 +1,8 @@
 using System.Linq;
 using HarmonyLib;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Patches;
+namespace TownOfHostZero.Patches;
 
 // reference :: TOH-H Patches/SpawnInMinigamePatch.cs
 [HarmonyPatch(typeof(SpawnInMinigame), nameof(SpawnInMinigame.SpawnAt))]

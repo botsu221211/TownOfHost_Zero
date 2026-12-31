@@ -4,9 +4,9 @@ using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 大乱闘モード (TOH_Zero)。全員が「乱闘者」(全員をキルできる) になって戦う。会議は開けない・サボタージュはできない
@@ -105,7 +105,8 @@ public static class BrawlMode
         bool hasImpostor = false;
         foreach (var role in list)
         {
-            if (role > CustomRoles.StartAddon || role is CustomRoles.Crewmate or CustomRoles.Impostor or CustomRoles.NotAssigned) continue;
+            if (role > CustomRoles.StartAddon || role is CustomRoles.Crewmate or CustomRoles.Impostor or CustomRoles.NotAssigned
+                or CustomRoles.Thanatophobia) continue; // タナトフォビアは、自覚の仕組みが大乱闘に合わないので配らない
             // インポスター陣営どうしは攻撃し合えないので、1 人まで
             if (role.GetCustomRoleTypes() == CustomRoleTypes.Impostor)
             {

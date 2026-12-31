@@ -5,10 +5,10 @@ using HarmonyLib;
 using InnerNet;
 using Hazel;
 using UnityEngine;
-using TownOfHostY.Modules;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Modules;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     class CannotUsePublicRoom
     {

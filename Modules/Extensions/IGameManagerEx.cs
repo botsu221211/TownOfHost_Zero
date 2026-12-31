@@ -1,6 +1,6 @@
 using AmongUs.GameOptions;
 
-namespace TownOfHostY.Modules.Extensions
+namespace TownOfHostZero.Modules.Extensions
 {
     public static class IGameManagerEx
     {

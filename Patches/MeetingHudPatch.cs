@@ -4,14 +4,14 @@ using System.Text;
 using AmongUs.GameOptions;
 using HarmonyLib;
 using InnerNet;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.AddOns.Common;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Impostor;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.AddOns.Common;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Impostor;
+using TownOfHostZero.Roles.Neutral;
 using UnityEngine;
-using static TownOfHostY.Translator;
-namespace TownOfHostY;
+using static TownOfHostZero.Translator;
+namespace TownOfHostZero;
 
 [HarmonyPatch]
 public static class MeetingHudPatch
@@ -488,7 +488,7 @@ public static class MeetingHudPatch
                         // 追放を伏せた追放者は、本人の画面でクルーに見せたままにする(戻すと暗転する)
                         if (pc.PlayerId == AntiBlackout.HiddenExiledPlayerId) continue;
 
-                        var baseRole = roleInfo?.BaseRoleType?.Invoke() ?? RoleTypes.Crewmate;
+                        var baseRole = Roles.Impostor.Thanatophobia.OwnViewRole(pc, roleInfo?.BaseRoleType?.Invoke() ?? RoleTypes.Crewmate);
                         if (roleInfo?.IsDesyncImpostor == true)
                         {
                             // ホストは試合の始まりと同じくクルーのまま(キルボタンは MOD が出す)。

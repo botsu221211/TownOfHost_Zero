@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 using UnityEngine;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public class FallFromLadder
     {

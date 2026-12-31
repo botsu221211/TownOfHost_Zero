@@ -2,9 +2,9 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// ファントムが元の役職で、ほかの人の画面ではクルーに見せる役職を、ホストがやる時のアビリティボタン。

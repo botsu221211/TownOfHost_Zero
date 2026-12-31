@@ -5,7 +5,7 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// モデレーター (TownOfHost-hamo の Moderator を TOH_Zero 向けに移植・簡略化)

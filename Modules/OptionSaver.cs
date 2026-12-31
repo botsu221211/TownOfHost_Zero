@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 public static class OptionSaver
 {

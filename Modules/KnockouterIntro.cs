@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using TMPro;
 using UnityEngine;
-using Mathf = TownOfHostY.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
+using Mathf = TownOfHostZero.Modules.FastMath; // Unity の Mathf は遅いので (FastMath)
 using V2 = System.Numerics.Vector2;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Modules.IntroParts;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Modules.IntroParts;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ノックアウターを引いたホストの役職の発表の演出 (TOH_Zero)。MOD を入れているホストの画面だけ。試合には影響しない。

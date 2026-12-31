@@ -1,11 +1,11 @@
 using System;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// UnityEngine.Mathf と同じ使い方の計算 (TOH_Zero)。
 /// MOD から Unity の Mathf を呼ぶと 1 回ごとにゲーム本体を通るので遅い (発表の演出の絵を作るのに数秒かかっていた)。
-/// 発表の演出のファイルの先頭で `using Mathf = TownOfHostY.Modules.FastMath;` として使う
+/// 発表の演出のファイルの先頭で `using Mathf = TownOfHostZero.Modules.FastMath;` として使う
 /// </summary>
 public static class FastMath
 {

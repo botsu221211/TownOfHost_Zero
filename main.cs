@@ -9,13 +9,13 @@ using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using Il2CppInterop.Runtime.Injection;
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 using UnityEngine;
 
-[assembly: AssemblyFileVersionAttribute(TownOfHostY.Main.PluginVersion)]
-[assembly: AssemblyInformationalVersionAttribute(TownOfHostY.Main.PluginVersion)]
-namespace TownOfHostY;
+[assembly: AssemblyFileVersionAttribute(TownOfHostZero.Main.PluginVersion)]
+[assembly: AssemblyInformationalVersionAttribute(TownOfHostZero.Main.PluginVersion)]
+namespace TownOfHostZero;
 
 [BepInPlugin(PluginGuid, "Town Of Host_Zero", PluginVersion)]
 [BepInIncompatibility("jp.ykundesu.supernewroles")]
@@ -54,7 +54,7 @@ public class Main : BasePlugin
     // ==========
     //Sorry for many Japanese comments.
     public const string PluginGuid = "com.botsu221211.townofhostzero";
-    public const string PluginVersion = "1.0.6";
+    public const string PluginVersion = "1.0.7";
     // サポートされている最低のAmongUsバージョン
     public static readonly string LowestSupportedVersion = "2026.9.29";
     // このバージョンのみで公開ルームを無効にする場合
@@ -147,7 +147,7 @@ public class Main : BasePlugin
     {
         Instance = this;
         var bootWatch = System.Diagnostics.Stopwatch.StartNew(); // 起動時間の計測
-        TownOfHostY.Modules.OptionSaver.Initialize(); // オプション保存用ディレクトリ・ファイルを起動時に作成
+        TownOfHostZero.Modules.OptionSaver.Initialize(); // オプション保存用ディレクトリ・ファイルを起動時に作成
 
         //Client Options
         HideName = Config.Bind("Client Options", "Hide Game Code Name", "TOH_Zero");
@@ -156,12 +156,12 @@ public class Main : BasePlugin
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", "");
 
         Logger = BepInEx.Logging.Logger.CreateLogSource("TOH_Zero");
-        TownOfHostY.Logger.Enable();
-        TownOfHostY.Logger.Disable("NotifyRoles");
-        TownOfHostY.Logger.Disable("SendRPC");
-        TownOfHostY.Logger.Disable("ReceiveRPC");
-        TownOfHostY.Logger.Disable("SwitchSystem");
-        TownOfHostY.Logger.Disable("CustomRpcSender");
+        TownOfHostZero.Logger.Enable();
+        TownOfHostZero.Logger.Disable("NotifyRoles");
+        TownOfHostZero.Logger.Disable("SendRPC");
+        TownOfHostZero.Logger.Disable("ReceiveRPC");
+        TownOfHostZero.Logger.Disable("SwitchSystem");
+        TownOfHostZero.Logger.Disable("CustomRpcSender");
         //TownOfHost.Logger.isDetail = true;
 
         // 認証関連-初期化
@@ -260,19 +260,19 @@ public class Main : BasePlugin
 
             foreach (var roleClassType in roleClassArray)
                 roleClassType.GetField("RoleInfo")?.GetValue(type);
-            TownOfHostY.Logger.Info($"役職の読み込み: {bootWatch.ElapsedMilliseconds - rolesStart}ms", "BootTime");
+            TownOfHostZero.Logger.Info($"役職の読み込み: {bootWatch.ElapsedMilliseconds - rolesStart}ms", "BootTime");
         }
         catch (ArgumentException ex)
         {
-            TownOfHostY.Logger.Error("エラー:Dictionaryの値の重複を検出しました", "LoadDictionary");
-            TownOfHostY.Logger.Exception(ex, "LoadDictionary");
+            TownOfHostZero.Logger.Error("エラー:Dictionaryの値の重複を検出しました", "LoadDictionary");
+            TownOfHostZero.Logger.Exception(ex, "LoadDictionary");
             hasArgumentException = true;
             ExceptionMessage = ex.Message;
             ExceptionMessageIsShown = false;
         }
-        TownOfHostY.Logger.Info($"{Application.version}", "AmongUs Version");
+        TownOfHostZero.Logger.Info($"{Application.version}", "AmongUs Version");
 
-        var handler = TownOfHostY.Logger.Handler("GitVersion");
+        var handler = TownOfHostZero.Logger.Handler("GitVersion");
         handler.Info($"{nameof(ThisAssembly.Git.Branch)}: {ThisAssembly.Git.Branch}");
         handler.Info($"{nameof(ThisAssembly.Git.BaseTag)}: {ThisAssembly.Git.BaseTag}");
         handler.Info($"{nameof(ThisAssembly.Git.Commit)}: {ThisAssembly.Git.Commit}");
@@ -287,7 +287,7 @@ public class Main : BasePlugin
 
         var patchStart = bootWatch.ElapsedMilliseconds;
         Modules.BootPatchTimer.PatchAll(Harmony); // Harmony.PatchAll と同じ。差し込みごとの時間を測ってログに出す
-        TownOfHostY.Logger.Info($"翻訳など(InitializeAll): {initMs}ms / Harmony.PatchAll: {bootWatch.ElapsedMilliseconds - patchStart}ms / Load 全体: {bootWatch.ElapsedMilliseconds}ms", "BootTime");
+        TownOfHostZero.Logger.Info($"翻訳など(InitializeAll): {initMs}ms / Harmony.PatchAll: {bootWatch.ElapsedMilliseconds - patchStart}ms / Load 全体: {bootWatch.ElapsedMilliseconds}ms", "BootTime");
         Application.quitting += new Action(Utils.SaveNowLog);
     }
 }
@@ -347,6 +347,7 @@ public enum CustomWinner
     Workaholic = CustomRoles.Workaholic,
     Infectioner = CustomRoles.Infectioner,
     FirstVictim = CustomRoles.FirstVictim,
+    KillMe = CustomRoles.KillMe,
     Neet = CustomRoles.Neet,
     Reindeer = CustomRoles.Reindeer,
     Unconscious = CustomRoles.Unconscious,

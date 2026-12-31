@@ -3,13 +3,13 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.AddOns.Crewmate;
-using TownOfHostY.Roles.Crewmate;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.AddOns.Crewmate;
+using TownOfHostZero.Roles.Crewmate;
 using System.Linq;
-using TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Neutral;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.AddTasksFromList))]
     class AddTasksFromListPatch

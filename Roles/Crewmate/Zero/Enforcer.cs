@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using AmongUs.GameOptions;
 using UnityEngine;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// 執行官 / Enforcer (TOH_Zero オリジナル・ファントム置き換えのクルー。本人の画面でだけインポスター)

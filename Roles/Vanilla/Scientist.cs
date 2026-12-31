@@ -1,7 +1,7 @@
 using AmongUs.GameOptions;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Roles.Vanilla;
+namespace TownOfHostZero.Roles.Vanilla;
 
 public sealed class Scientist : RoleBase
 {

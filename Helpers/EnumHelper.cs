@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public static class EnumHelper
 {

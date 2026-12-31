@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Options;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 
 public static class AddWatch
 {

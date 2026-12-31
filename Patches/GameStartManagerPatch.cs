@@ -9,11 +9,11 @@ using InnerNet;
 using TMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using TownOfHostY.Modules;
-using static TownOfHostY.Translator;
-using TownOfHostY.Roles;
+using TownOfHostZero.Modules;
+using static TownOfHostZero.Translator;
+using TownOfHostZero.Roles;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public class GameStartManagerPatch
     {

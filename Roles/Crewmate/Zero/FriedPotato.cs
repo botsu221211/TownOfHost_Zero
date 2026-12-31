@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Translator;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 
 /// <summary>
 /// フライドポテト (TOH_Zero)
@@ -23,7 +23,7 @@ public sealed class FriedPotato : RoleBase
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewY + 2000,
             SetupOptionItem,
-            "フライドチキン", // 期間限定(1月にフライドポテトに戻す)。表示名は string.Japanese.tsv の FriedPotato 系
+            "フライドポテト",
             "#e8b84a"
         );
     public FriedPotato(PlayerControl player)
@@ -105,7 +105,7 @@ public sealed class MadFriedPotato : RoleBase
             CustomRoleTypes.Madmate,
             (int)Options.offsetId.MadY + 1100,
             SetupOptionItem,
-            "マッドフライドチキン" // 期間限定(1月にマッドフライドポテトに戻す)
+            "マッドフライドポテト"
         );
     public MadFriedPotato(PlayerControl player)
     : base(

@@ -1,6 +1,6 @@
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 public static class DoorsReset
 {

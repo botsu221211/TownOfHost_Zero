@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Templates;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Templates;
 using UnityEngine;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// 役職の一覧・MODの設定の検索 (TOH_Zero)。「検索」の箱を押してから文字を打つと、名前・読みに合う役職だけを出す

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Options;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Options;
 using System.Linq;
-using TownOfHostY.Attributes;
+using TownOfHostZero.Attributes;
 
-namespace TownOfHostY.Roles.AddOns.Common;
+namespace TownOfHostZero.Roles.AddOns.Common;
 
 public static class Loyalty
 {
@@ -21,7 +21,7 @@ public static class Loyalty
     public static void Add(byte playerId)
     {
         playerIdList.Add(playerId);
-        foreach (var target in Main.AllPlayerControls.Where(x => x.GetCustomRole().IsImpostor()))
+        foreach (var target in Main.AllPlayerControls.Where(x => x.Is(CustomRoleTypes.Impostor)))
         {
             NameColorManager.Add(playerId, target.PlayerId);
         }

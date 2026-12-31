@@ -1,6 +1,6 @@
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// バニラ役 (TOH_Zero)。ネタ役と同じく、プリセット画面のボタンで表示/非表示を切り替える(プリセットごとに保存)。

@@ -3,9 +3,9 @@ using System.Linq;
 using UnityEngine;
 using Hazel;
 using AmongUs.GameOptions;
-using static TownOfHostY.Translator;
+using static TownOfHostZero.Translator;
 
-namespace TownOfHostY.Roles.Core;
+namespace TownOfHostZero.Roles.Core;
 
 public abstract class RoleBase : IDisposable
 {

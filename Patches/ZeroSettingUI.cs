@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
-using TownOfHostY.Modules;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Templates;
+using TownOfHostZero.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Templates;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>
 /// TOH_Zero 用のルーム設定画面の見た目(左メニュー・ヘッダー・プリセット画面)
@@ -206,6 +206,8 @@ public static partial class ZeroSettingUI
         CustomRoles.Blizzard,
         CustomRoles.Krampus,
         CustomRoles.RiftKiller,
+        CustomRoles.HateKiller, // TownOfHost_L から移植
+        CustomRoles.Thanatophobia,
         CustomRoles.Smasher, // ExtremeRoles から移植
         CustomRoles.Bomber, // ExtremeRoles から移植
         CustomRoles.Ballooner, // TownOfHost-K から移植
@@ -231,6 +233,7 @@ public static partial class ZeroSettingUI
         CustomRoles.Accuser,
         CustomRoles.Enforcer,
         CustomRoles.ShieldMaster,
+        CustomRoles.Insurer,
         CustomRoles.Dynamiter, // ネタ役
         CustomRoles.Caribou,
         CustomRoles.Reindeer,
@@ -250,6 +253,7 @@ public static partial class ZeroSettingUI
         CustomRoles.SignalAndCalling,
         CustomRoles.NoLimiter, // ネタ役(非表示の時は入らない)
         CustomRoles.FirstVictim, // ネタ役
+        CustomRoles.KillMe, // TownOfHost_L から移植
         CustomRoles.Thief, // ネタ役
     };
     /// <summary>プリセット画面のボタンの処理(確認なし)。ロビー投票(/gr)からも使う</summary>

@@ -3,11 +3,11 @@ using AmongUs.GameOptions;
 using Hazel;
 using InnerNet;
 
-using static TownOfHostY.Options;
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
+using static TownOfHostZero.Options;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
 
-namespace TownOfHostY.Roles.Neutral
+namespace TownOfHostZero.Roles.Neutral
 {
     public sealed class DarkHide : RoleBase, IKiller, ISchrodingerCatOwner
     {

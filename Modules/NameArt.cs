@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 名前の文字で描く絵 (TOH_Zero)。全員の画面に出せる数少ないやり方なので、役職の演出で使う。

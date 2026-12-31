@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 /// <summary>TOH_Zero: 起動時のロゴ画面の「最低でもこの秒数は見せる」待ちをなくす (読み込みが終わればすぐホームへ)</summary>
 [HarmonyPatch(typeof(SplashManager), nameof(SplashManager.Start))]

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// ネタ役 (TOH_Zero)

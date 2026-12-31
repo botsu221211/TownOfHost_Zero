@@ -3,9 +3,9 @@ using System.Linq;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using static TownOfHostY.Options;
+using static TownOfHostZero.Options;
 
-namespace TownOfHostY.Roles.Core;
+namespace TownOfHostZero.Roles.Core;
 
 public class SimpleRoleInfo
 {

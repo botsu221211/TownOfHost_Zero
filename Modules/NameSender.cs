@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Hazel;
 using InnerNet;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 名前(SetName)の送信をまとめて、ペースを守って送る (TOH_Zero)

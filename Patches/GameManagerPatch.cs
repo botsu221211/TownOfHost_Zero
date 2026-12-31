@@ -7,7 +7,7 @@ using System.Text;
 using System.IO;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.Serialize))]
     class GameManagerSerializeFix

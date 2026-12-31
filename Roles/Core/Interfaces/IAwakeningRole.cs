@@ -1,4 +1,4 @@
-namespace TownOfHostY.Roles.Core.Interfaces;
+namespace TownOfHostZero.Roles.Core.Interfaces;
 
 /// <summary>
 /// 覚醒役職 (TOH_Zero)。覚醒するまでは自分でも役職を自覚できず、自分の画面では「クルーメイト(?)」に見える。
@@ -26,6 +26,6 @@ public static class AwakeningRole
     /// <summary>自分の画面で見せる役職(覚醒前はクルーメイト。生きているバカシェリフはシェリフ)</summary>
     public static CustomRoles ShownRole(PlayerControl pc)
         => IsUnaware(pc) ? CustomRoles.Crewmate
-            : TownOfHostY.Roles.Crewmate.SillySheriff.ThinksSheriff(pc) ? CustomRoles.Sheriff
+            : TownOfHostZero.Roles.Crewmate.SillySheriff.ThinksSheriff(pc) ? CustomRoles.Sheriff
             : pc.GetCustomRole();
 }

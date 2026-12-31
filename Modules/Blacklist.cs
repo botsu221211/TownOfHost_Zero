@@ -11,7 +11,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.Networking;
 
-namespace TownOfHostY;
+namespace TownOfHostZero;
 
 public static class Blacklist
 {

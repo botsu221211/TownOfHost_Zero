@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using Hazel;
 
-using TownOfHostY.Attributes;
-using TownOfHostY.Roles.Core;
+using TownOfHostZero.Attributes;
+using TownOfHostZero.Roles.Core;
 
-namespace TownOfHostY
+namespace TownOfHostZero
 {
     public static class CustomWinnerHolder
     {

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 波動砲の砲台の絵 (SuperNewRoles の波動砲に寄せる)。ダミー (CustomNetObject) の名前の文字で描く。

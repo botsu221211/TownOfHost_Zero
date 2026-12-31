@@ -2,9 +2,9 @@ using System.Linq;
 using UnityEngine;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-namespace TownOfHostY.Roles.Neutral;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+namespace TownOfHostZero.Roles.Neutral;
 
 public sealed class God : RoleBase, ISystemTypeUpdateHook
 {

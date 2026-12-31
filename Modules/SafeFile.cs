@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 壊れにくいファイルの書き込み・読み込み (TOH_Zero)。設定の保存 (OptionSaver) で使う

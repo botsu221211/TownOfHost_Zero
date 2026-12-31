@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "TownOfHostY": {
+    "TownOfHostZero": {
       "commandName": "Executable",
       "executablePath": "%AmongUs%\\Among Us.exe",
       }

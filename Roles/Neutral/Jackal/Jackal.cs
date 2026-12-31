@@ -2,12 +2,12 @@ using System.Linq;
 using System.Collections.Generic;
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using TownOfHostY.Roles.Core.Interfaces;
-using TownOfHostY.Modules;
+using TownOfHostZero.Roles.Core;
+using TownOfHostZero.Roles.Core.Interfaces;
+using TownOfHostZero.Modules;
 using AmongUs.Data.Player;
 
-namespace TownOfHostY.Roles.Neutral
+namespace TownOfHostZero.Roles.Neutral
 {
     public sealed class Jackal : RoleBase, IKiller, ISchrodingerCatOwner
     {

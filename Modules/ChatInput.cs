@@ -4,7 +4,7 @@ using System;
 using HarmonyLib;
 using UnityEngine;
 
-namespace TownOfHostY.Modules;
+namespace TownOfHostZero.Modules;
 
 /// <summary>
 /// 自分のチャットの入力欄で、全角の数字・英字・記号(１ ２ Ａ ！ ／ など)や &lt; &gt; も打てるようにする。

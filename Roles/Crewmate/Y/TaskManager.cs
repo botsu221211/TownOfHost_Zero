@@ -1,9 +1,9 @@
 using AmongUs.GameOptions;
 
-using TownOfHostY.Roles.Core;
-using static TownOfHostY.Utils;
+using TownOfHostZero.Roles.Core;
+using static TownOfHostZero.Utils;
 
-namespace TownOfHostY.Roles.Crewmate;
+namespace TownOfHostZero.Roles.Crewmate;
 public sealed class TaskManager : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
